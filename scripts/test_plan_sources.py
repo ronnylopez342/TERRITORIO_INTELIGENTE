@@ -3,6 +3,7 @@ import base64
 import gzip
 import hashlib
 import json
+import re
 from pathlib import Path
 from import_plan_sources import build
 
@@ -49,5 +50,20 @@ for source in manifest['sources']:
                 assert activity['territory'] == row.get('AD' if source['id'] == '2025' else 'AB')
                 cols = ['AF','AG','AH','AI','AJ','AK','AL','AM','AN','AO','AP','AQ'] if source['id'] == '2025' else ['AD','AE','AF','AG','AH','AI','AJ','AK','AL','AM','AN','AO']
                 assert activity['monthsRaw'] == [row.get(c) for c in cols]
+        if source['id'] == '2026':
+            fields = dict(line='A', sector='B', programDNP='C', programPlan='D', bpin='E',
+                          project='F', description='G', responsible='H', productCode='I',
+                          product='J', indicatorCode='K', indicatorProduct='L', unit='M',
+                          metaName='O', metaType='P', baseline='Q', source='R', expected='S')
+            def normalized(value):
+                return re.sub(r'\s+', ' ', str(value)).strip() if value is not None else ''
+            for meta_id, info in data['info']['metas'].items():
+                records = [r for r in rows.values() if r.get('N') == int(meta_id)]
+                for field, col in fields.items():
+                    expected = {normalized(r.get(col)) for r in records} - {''}
+                    values = info.get(field)
+                    values = values if isinstance(values, list) else [values]
+                    actual = {normalized(v) for v in values} - {''}
+                    assert expected == actual, f'Meta {meta_id}: valores omitidos o añadidos en {field}'
 assert total == 99995
 print('FUENTES EXCEL: PASS; 3 archivos exactos, 24 hojas, 99.995 celdas y sus fórmulas conciliadas.')

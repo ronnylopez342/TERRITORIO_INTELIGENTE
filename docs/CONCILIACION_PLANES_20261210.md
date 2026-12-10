@@ -20,6 +20,10 @@ Total: **24 hojas y 99.995 celdas con valor**. El número de celdas no incluye f
 
 ## Reglas de lectura
 
+### Rectificación adicional de fichas y códigos
+
+Una segunda revisión independiente con un lector tipado de Excel comparó 5.678 campos de fichas, responsables por actividad y observaciones de 2025 y 2026. Detectó 17 campos incompletos en las fichas 2026: doce códigos de indicador, tres códigos de producto, una fuente y un nombre de meta. Se conservaba únicamente el valor de la fila resumen, omitiendo valores distintos registrados en las actividades. La importación ahora conserva todos los valores distintos por meta, como ya hacía la ficha 2025. En la meta 52 se muestran ambos textos del libro; no se decide por inferencia cuál sustituye al otro. Repetida la comparación, el resultado fue cero diferencias. La prueba automática de fuentes también verifica estos conjuntos completos para las 109 fichas 2026.
+
 El corte 2026 es enero–septiembre. Octubre–diciembre permanecen sin reporte. Las seis etapas presupuestales se registran una sola vez por meta. El porcentaje presupuestal BC corresponde a RP/saldo definitivo cuando el denominador permite contrastarlo. Un cero explícito de Excel se muestra como tal; no demuestra una división válida cuando el saldo es cero.
 
 Se mantienen las 49 diferencias entre la suma mensual y AP, el número almacenado como texto y las alertas de fórmulas e insumos documentadas en la auditoría anterior. Se reproducen los resultados almacenados del libro, sin recalcular ni corregir silenciosamente su contenido. Los encabezados heredados que mencionan 2025 en el libro 2026 continúan visibles en la fuente.

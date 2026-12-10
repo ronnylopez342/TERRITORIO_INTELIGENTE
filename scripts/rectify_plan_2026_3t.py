@@ -35,6 +35,25 @@ def numeric(value):
 for meta in data['period']['metas']:
     index, row = summary[meta['id']]
     meta['sourceRow'] = index
+    # La ficha debe conservar valores distintos de todas las filas de la meta,
+    # incluidos códigos alternos y diferencias entre resumen y actividades.
+    group = [r for r in rows.values() if r.get('N') == meta['id']]
+    info = data['info']['metas'][str(meta['id'])]
+    fields = dict(line='A', sector='B', programDNP='C', programPlan='D', bpin='E',
+                  project='F', description='G', responsible='H', productCode='I',
+                  product='J', indicatorCode='K', indicatorProduct='L', unit='M',
+                  metaName='O', metaType='P', baseline='Q', source='R', expected='S')
+    for field, col in fields.items():
+        values = []
+        for record in group:
+            value = record.get(col)
+            if value is None or not str(value).strip():
+                continue
+            if col in ['E', 'I', 'K']:
+                value = str(value).strip()
+            if value not in values:
+                values.append(value)
+        info[field] = values if len(values) > 1 else values[0] if values else None
     for field, col in dict(name='O', line='A', sector='B', program='D', agency='H', project='F', product='J', unit='M', type='P').items():
         meta[field] = row.get(col)
     for field, col in dict(base='Q', expected='S', pct='AU', budgetPct='BC').items():
