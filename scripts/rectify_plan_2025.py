@@ -34,7 +34,7 @@ for m in y['metas']:
   a['months']=[number(v) for v in a['monthsRaw']]
   a['people']=[number(ar.get(c)) for c in ['AS','AT','AU','AV']]
   a['evidenceRaw']=ar.get('AE')
-p.write_text(base64.b64encode(gzip.compress(json.dumps(d,ensure_ascii=False,separators=(',',':')).encode(),mtime=0)).decode()+'\n',encoding='ascii')
+p.write_text(base64.b64encode(gzip.compress(json.dumps(d,ensure_ascii=False,separators=(',',':')).encode(),mtime=0)).decode()+'\n',encoding='ascii',newline='\n')
 integrity=root/'docs/INTEGRIDAD_FUENTES_CRITICAS.json'
 manifest=json.loads(integrity.read_text(encoding='utf8'))
 raw=p.read_bytes()
