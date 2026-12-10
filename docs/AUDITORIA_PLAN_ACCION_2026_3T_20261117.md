@@ -1,5 +1,7 @@
 # Actualización de 3.3 Plan de Acción — Corte 2026 T3
 
+**Revisión posterior, 10/12/2026:** la [conciliación con las tres fuentes recibidas](CONCILIACION_PLANES_20261210.md) conserva los ceros explícitos de BC y la precisión del Excel. Son 109 porcentajes presupuestales numéricos, incluidos nueve ceros en metas sin saldo. Se añade consulta literal y descarga de las 24 hojas de los tres archivos. Los hallazgos originales del informe siguiente se mantienen como registro histórico.
+
 **Fuente aportada:** `Plan de Acción 2026 3T.xlsx`; hoja `1. Plan de Acción 2026`.
 **Huella SHA-256 del archivo:** `c67b3c9ad06c184208ceb563cd3669ccbbb5ac3d6cb3364c89695828b1e00206`.
 **Corte:** enero a septiembre de 2026 (tercer trimestre). **Ningún valor de octubre a diciembre**.

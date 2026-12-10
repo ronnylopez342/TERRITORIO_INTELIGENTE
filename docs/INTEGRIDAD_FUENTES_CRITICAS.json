@@ -41,9 +41,11 @@
     },
     {
       "path": "data/plan-accion-2025-2026.b64.txt",
-      "blobSha": "53c7bf3f61e8229997e51b25e54e5fcbd9c8fcba",
-      "bytes": 131620,
-      "reason": "Planes de Acción de 2025 y 2026 con 109 metas cada uno"
+      "blobSha": "7f65136acf4712fc970d61e5a0748a4506125b31",
+      "bytes": 139102,
+      "reason": "2025 rectificado desde Excel: precisión y territorios completos; 2026 vigente en paquete 3T separado",
+      "sourceSha256": "7a90d9821b55c92d6fdc7fbba03bad89b59e47a2962cca2aebe96d5613490c00",
+      "reviewDate": "2026-12-10"
     },
     {
       "path": "data/caracterizacion-kobo-2026-agregados.gz.b64",

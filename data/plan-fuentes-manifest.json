@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "id": "2025",
+      "label": "Plan de Acción 2025",
+      "source": "plan de acción 2025 - copia (1).xlsx",
+      "sha256": "7a90d9821b55c92d6fdc7fbba03bad89b59e47a2962cca2aebe96d5613490c00",
+      "archive": "/data/plan-fuente-2025.gz.b64.txt",
+      "download": "/assets/fuentes-plan-accion/plan-accion-2025.xlsx",
+      "sheets": 4,
+      "cells": 21266
+    },
+    {
+      "id": "2026",
+      "label": "Plan de Acción 2026 · tercer trimestre",
+      "source": "Plan de Acción 2026 3T (1).xlsx",
+      "sha256": "c67b3c9ad06c184208ceb563cd3669ccbbb5ac3d6cb3364c89695828b1e00206",
+      "archive": "/data/plan-fuente-2026.gz.b64.txt",
+      "download": "/assets/fuentes-plan-accion/plan-accion-2026-3t.xlsx",
+      "sheets": 5,
+      "cells": 17781
+    },
+    {
+      "id": "cuatrienio",
+      "label": "Matriz de Control 2024–2027",
+      "source": "Matriz de Control Cuatrienio 2024-2027 (2).xlsx",
+      "sha256": "8635f89f910f615fe6c61334b8f8dd990d6be672ab312a6ae721dc4da37f17ea",
+      "archive": "/data/plan-fuente-cuatrienio.gz.b64.txt",
+      "download": "/assets/fuentes-plan-accion/matriz-control-2024-2027.xlsx",
+      "sheets": 15,
+      "cells": 60948
+    }
+  ]
+}

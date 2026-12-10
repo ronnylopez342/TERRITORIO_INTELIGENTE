@@ -1,0 +1,13 @@
+.pa-source-open{margin:8px 0 12px;padding:10px 16px;border:1px solid #436784;border-radius:8px;background:#fff;color:#183f5e;font:inherit;cursor:pointer}
+.pa-source-dialog{width:min(1200px,94vw);max-height:90vh;padding:24px;border:1px solid #b5c5cf;border-radius:12px;color:#183647;background:#fff;overflow:auto}
+.pa-source-dialog::backdrop{background:rgb(10 30 45 / 65%)}
+.pa-source-dialog header{display:flex;justify-content:space-between;align-items:center;gap:20px}.pa-source-dialog h2{font-size:24px;margin:0}
+.pa-source-dialog button,.pa-source-dialog select,.pa-source-dialog input{font:inherit;min-height:40px;padding:7px 10px;border:1px solid #8197a6;border-radius:5px;background:white;color:#183647}
+.pa-source-dialog button{cursor:pointer}.pa-source-dialog button:disabled{opacity:.5;cursor:default}.pa-source-dialog [data-source-close]{font-size:26px}
+.pa-source-controls{display:flex;align-items:end;flex-wrap:wrap;gap:14px}.pa-source-controls label{display:grid;gap:5px;max-width:100%;flex:1 1 220px}.pa-source-controls select,.pa-source-controls input{max-width:100%;width:100%;box-sizing:border-box}
+.pa-source-controls a{padding:10px;color:#174f85;text-decoration:underline}.pa-source-provenance{font-size:14px;overflow-wrap:anywhere}
+.pa-source-scroll{max-height:48vh;overflow:auto;border:1px solid #c7d3dc}.pa-source-scroll table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+.pa-source-scroll th,.pa-source-scroll td{border-right:1px solid #d8e0e5;border-bottom:1px solid #d8e0e5;padding:8px;vertical-align:top;white-space:pre-wrap;min-width:85px;max-width:340px;overflow-wrap:anywhere}
+.pa-source-scroll thead th{position:sticky;top:0;background:#e8f0f5;z-index:2}.pa-source-scroll tbody th{position:sticky;left:0;background:#f2f5f7;min-width:45px}.pa-source-scroll tr:nth-child(even) td{background:#f8fafc}
+.pa-source-scroll code{white-space:pre-wrap}.pa-source-scroll details{font-size:12px;color:#315b78}.pa-source-blank{color:#6a7882}.pa-source-pages{display:flex;justify-content:center;align-items:center;gap:16px;padding-top:12px}
+@media(max-width:600px){.pa-source-dialog{padding:14px;box-sizing:border-box}.pa-source-dialog h2{font-size:20px}.pa-source-controls label{flex-basis:100%}}

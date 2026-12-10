@@ -41,7 +41,7 @@ for(const m of d.period.metas){
  }
 }
 assert.equal(physical,109);
-assert.equal(financial,100);
+assert.equal(financial,109); // BC contiene nueve ceros explícitos para metas sin saldo.
 assert.equal(monthlyErrors,49);
 const expected=[36773137993.15,32494080882.14,22270574421.38,15098401070.85,14098537045.85,4279057111.01];
 for(let i=0;i<6;i++)assert.ok(Math.abs(sum[i]-expected[i])<2,'Etapa presupuestal '+i+' no coincide con la fuente');
