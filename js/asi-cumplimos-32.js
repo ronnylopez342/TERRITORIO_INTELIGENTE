@@ -13,6 +13,35 @@
     ['dependencias', 'Dependencias'], ['metas', 'Metas'], ['indicadores', 'Indicadores']
   ];
   const colorYear = ['#07884d','#f7c137','#ec8430','#789d9a'];
+  // Pictogramas decorativos: no cambian etiquetas, datos ni controles existentes.
+  const visualPaths = {
+    target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m12 12 9-9M16 3h5v5"/>',
+    layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+    chart:'<path d="M4 3v18h17M8 16v-5M13 16V7M18 16V4"/>',
+    plan:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6M9 13h6M9 17h4"/>',
+    people:'<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3M5 5a3 3 0 0 0 0 6M2 20v-3a5 5 0 0 1 3-4M19 5a3 3 0 0 1 0 6M22 20v-3a5 5 0 0 0-3-4"/>',
+    money:'<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-1-1.7-6-1.5-6 1 0 3 6 1 6 4 0 2.5-5 2.7-6 1M12 5v14"/>',
+    home:'<path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/>',
+    branch:'<circle cx="6" cy="5" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 14h3a7 7 0 0 0 7-4"/>',
+    building:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 8h1m4 0h1M9 12h1m4 0h1M10 21v-5h4v5"/>',
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    document:'<path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h6"/>',
+    check:'<path d="m7 12 3 3 7-7"/><circle cx="12" cy="12" r="9"/>'
+  };
+  const visualIcon = key => '<svg class="asi32-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(visualPaths[key]||visualPaths.chart)+'</svg>';
+  const tabIcons = {inicio:'home',ejecutivo:'chart',plan:'plan',lineas:'branch',sectores:'layers',programas:'grid',dependencias:'building',metas:'target',indicadores:'chart'};
+  function decorateContent(node){
+    // Acerca cada etiqueta a su barra, conservando su valor y la altura original.
+    for(const column of node.querySelectorAll('.asi32-owner-col')){
+      const value=column.querySelector('.asi32-owner-value'),bar=column.querySelector('.asi32-owner-bar');
+      if(value&&bar)bar.append(value);
+    }
+    for(const heading of node.querySelectorAll('h3')){
+      const label=heading.textContent.toLocaleLowerCase('es');
+      const key=/presupuest|financi|pago|recurso/.test(label)?'money':/meta|avance|indicador/.test(label)?'target':/dependencia|secretar/.test(label)?'building':/fuente|document|matriz|hoja|metodolog/.test(label)?'document':/logro|evidencia|resultado/.test(label)?'check':tabIcons[state.tab]||'chart';
+      const symbol=document.createElement('span');symbol.className='asi32-heading-symbol';symbol.innerHTML=visualIcon(key);heading.prepend(symbol);
+    }
+  }
   const state = {year:'all',line:'all',sector:'all',program:'all',owner:'all',q:'',tab:'inicio',detailOwner:null};
   let catalog = null, goals = [], details = {}, returnTab = 'ejecutivo', sources=null, evidence=null;
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -57,7 +86,7 @@
     return {b,p:sum(valid.map(r=>r.paid[yi])),n:valid.length};
   }
   function financialRatio(rows,yi){const b=budget(rows,yi);return b.n&&b.b>0?b.p/b.b:null;}
-  function kpi(label,value,description){return '<article class="asi32-kpi"><span>'+esc(label)+'</span><strong class="asi32-kpi-val">'+esc(value)+'</strong><small>'+esc(description)+'</small></article>';}
+  function kpi(label,value,description){const keys={'Metas producto':'target','Líneas estratégicas':'branch','Sectores MGA':'layers','Programas':'plan','Dependencias':'people','Presupuesto programado':'money'};return '<article class="asi32-kpi"><span>'+esc(label)+'</span><strong class="asi32-kpi-val">'+esc(value)+'</strong><small>'+esc(description)+'</small><span class="asi32-kpi-symbol" aria-hidden="true">'+visualIcon(keys[label])+'</span></article>';}
   function topCards(rows){
     const s=stat(rows);const selection=state.year==='all'?'Cuatrienio 2024–2027':'Vigencia '+state.year;
     return '<div class="asi32-kpis" aria-label="Indicadores generales del filtro">'+
@@ -345,9 +374,9 @@
   function renderNav(){
     const nav=root.querySelector('[data-asi-tabs]');if(!nav)return;
     const active=state.tab==='detalle'?'dependencias':state.tab;
-    nav.innerHTML=sections.map(x=>'<button type="button" role="tab" id="asi32-tab-'+x[0]+'" aria-controls="asi32-panel" data-asi-tab="'+x[0]+'" aria-selected="'+(active===x[0])+'" tabindex="'+(active===x[0]?'0':'-1')+'">'+esc(x[1])+'</button>').join('');
+    nav.innerHTML=sections.map(x=>'<button type="button" role="tab" id="asi32-tab-'+x[0]+'" aria-controls="asi32-panel" data-asi-tab="'+x[0]+'" aria-selected="'+(active===x[0])+'" tabindex="'+(active===x[0]?'0':'-1')+'">'+visualIcon(tabIcons[x[0]])+'<span>'+esc(x[1])+'</span></button>').join('');
   }
-  function renderContent(){const dest=root.querySelector('[data-asi-body]');if(dest){dest.innerHTML=content(selectedRows());dest.setAttribute('aria-labelledby','asi32-tab-'+(state.tab==='detalle'?'dependencias':state.tab));}}
+  function renderContent(){const dest=root.querySelector('[data-asi-body]');if(dest){dest.innerHTML=content(selectedRows());decorateContent(dest);dest.setAttribute('aria-labelledby','asi32-tab-'+(state.tab==='detalle'?'dependencias':state.tab));}}
   function render(){renderFilters();renderTopCards();renderNav();renderContent();}
   root.addEventListener('change',event=>{
     const filter=event.target.closest('[data-asi-filter]');if(!filter)return;

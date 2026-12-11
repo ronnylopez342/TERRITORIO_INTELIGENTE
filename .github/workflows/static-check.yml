@@ -62,6 +62,8 @@ jobs:
         run: node scripts/smoke_plan33_full_tabs.cjs
       - name: Smoke interactivo de Asi cumplimos 3.2
         run: node scripts/smoke_asi_cumplimos32.cjs
+      - name: Conservar contenido y navegación de las 17 vistas de Así cumplimos
+        run: node scripts/smoke_asi32_visual_preservation.cjs
       - name: Guardar capturas de portada 2.3 sin letras partidas
         if: always()
         uses: actions/upload-artifact@v4

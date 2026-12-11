@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-11",
+  "baselineCommit": "bbf07617cb76cd420de5523264ff2625af634580",
+  "policy": "Inventario previo a la mejora visual. Conserva texto, controles, tablas, desplegables y valores de gráficos de cada vista.",
+  "views": {
+    "inicio": {
+      "sha256": "e653357a0a9f302c186324ec4649da2aca6606caa51be97a2b0d8a7a842e03cd",
+      "headings": 16,
+      "tables": 0,
+      "controls": 33,
+      "details": 8,
+      "chartValues": 17
+    },
+    "ejecutivo": {
+      "sha256": "5cfa20e9829b40d05fe00ca5762a75eb5c742f5a0455a42c952723e037a9a72a",
+      "headings": 7,
+      "tables": 0,
+      "controls": 19,
+      "details": 3,
+      "chartValues": 46
+    },
+    "plan": {
+      "sha256": "79d44c5a4ee940e6110b782f9d500106c155fb74e49c240075e6bf9bb2302942",
+      "headings": 5,
+      "tables": 5,
+      "controls": 231,
+      "details": 4,
+      "chartValues": 0
+    },
+    "lineas": {
+      "sha256": "2e6429f5a777d63240a4b0bc69fa12c03b95315489e55604ef2f03bee86efe78",
+      "headings": 7,
+      "tables": 0,
+      "controls": 6,
+      "details": 0,
+      "chartValues": 24
+    },
+    "sectores": {
+      "sha256": "a9458f93a56af14a94f603913998a2f70406ee82dc4a67671e61fa011606f902",
+      "headings": 20,
+      "tables": 0,
+      "controls": 19,
+      "details": 0,
+      "chartValues": 76
+    },
+    "programas": {
+      "sha256": "28b5b4ad6a80f21f438d01cdd022c6fe8560f305067b2ebafc5c06ed443bfac0",
+      "headings": 30,
+      "tables": 0,
+      "controls": 29,
+      "details": 0,
+      "chartValues": 116
+    },
+    "dependencias": {
+      "sha256": "4f378917c39f512e8057be5d18a698e12bbb09a4c4a82d130b25c82c76829c66",
+      "headings": 9,
+      "tables": 0,
+      "controls": 8,
+      "details": 0,
+      "chartValues": 32
+    },
+    "detalle-0": {
+      "sha256": "3d4b288e3e0843ca4b80a64087f830a5805a9c7e8bf52b9f88c46c2fdd71fc85",
+      "headings": 25,
+      "tables": 1,
+      "controls": 132,
+      "details": 17,
+      "chartValues": 108
+    },
+    "detalle-1": {
+      "sha256": "9c07140c1d615f86f6ed31fce732b334279e04a0a639fa3a36c7d10a581e75f5",
+      "headings": 33,
+      "tables": 1,
+      "controls": 186,
+      "details": 25,
+      "chartValues": 146
+    },
+    "detalle-2": {
+      "sha256": "2ed3072c5b3c137c89b531b00cc73aa6aa3a2e5d14415afdcfd973a6798aa386",
+      "headings": 10,
+      "tables": 1,
+      "controls": 12,
+      "details": 2,
+      "chartValues": 22
+    },
+    "detalle-3": {
+      "sha256": "7956ad5704c295cf930a6a5ba14099d9c476ed713f9ecd3ef77e1245b46ca4c5",
+      "headings": 39,
+      "tables": 1,
+      "controls": 239,
+      "details": 31,
+      "chartValues": 189
+    },
+    "detalle-4": {
+      "sha256": "373b8bb44d7741f785c7e90a0aef9a2f9562a2bf7e2bc423c535d4d31bed1847",
+      "headings": 23,
+      "tables": 1,
+      "controls": 116,
+      "details": 15,
+      "chartValues": 99
+    },
+    "detalle-5": {
+      "sha256": "a8135ab193343ef522d35bd0af3c74ee9c4b149a4037ad551d1a13bb50746b42",
+      "headings": 27,
+      "tables": 1,
+      "controls": 143,
+      "details": 19,
+      "chartValues": 117
+    },
+    "detalle-6": {
+      "sha256": "66959e8be1f107183761340e23104422635df127ae3d1a9966353d85d700adc5",
+      "headings": 14,
+      "tables": 1,
+      "controls": 44,
+      "details": 6,
+      "chartValues": 46
+    },
+    "detalle-7": {
+      "sha256": "1ea401013f07f4f33e2b91a4f38075577b55b1928b3c6e697386fdb44775e3f6",
+      "headings": 15,
+      "tables": 1,
+      "controls": 47,
+      "details": 7,
+      "chartValues": 44
+    },
+    "metas": {
+      "sha256": "4feb7214af41473e08668704ed483f60386fceb89d03885da5453c42e1d84152",
+      "headings": 111,
+      "tables": 1,
+      "controls": 656,
+      "details": 110,
+      "chartValues": 436
+    },
+    "indicadores": {
+      "sha256": "64282e95acd6d8c8cbe009ca09a35ada8b99699e7356c54b9301a6ecc617df95",
+      "headings": 3,
+      "tables": 3,
+      "controls": 126,
+      "details": 1,
+      "chartValues": 16
+    }
+  }
+}

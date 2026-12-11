@@ -1,0 +1,111 @@
+/* Mejora visual aditiva 3.2. Mantiene los componentes, sus datos y su geometría de gráficos. */
+#desarrollo-cumplimos .asi32{--ink:#153d38;--muted:#536c69;--border:#d9e5e1;background:#f4f7f8;font-family:Inter,Arial,sans-serif}
+#desarrollo-cumplimos .asi32 .asi32-icon{display:inline-block;width:23px;height:23px;flex-shrink:0;vertical-align:middle}
+#desarrollo-cumplimos .asi32 .asi32-hero--compact{padding:19px clamp(18px,2.7vw,44px);background:radial-gradient(ellipse at 84% 30%,#14866a66,transparent 45%),linear-gradient(110deg,#093e34,#08664b);border-bottom:3px solid #edbf38;min-height:112px}
+#desarrollo-cumplimos .asi32 .asi32-hero--compact h1{font-size:clamp(28px,3vw,42px);letter-spacing:-.035em;margin:4px 0 5px}
+#desarrollo-cumplimos .asi32 .asi32-hero-aside{flex-basis:230px}
+#desarrollo-cumplimos .asi32 .asi32-filters{gap:12px;padding-block:16px;background:#fff;grid-template-columns:1.35fr repeat(4,minmax(0,1fr)) 1.3fr auto}
+#desarrollo-cumplimos .asi32 .asi32-filter>span{font-size:11px;font-weight:750;color:#345b50}
+#desarrollo-cumplimos .asi32 .asi32-filter select,#desarrollo-cumplimos .asi32 .asi32-filter input{width:100%;max-width:none;height:42px;border-radius:9px;background:#f8fafb;border-color:#d3e0dc;font-size:12px;transition:border-color .15s,box-shadow .15s}
+#desarrollo-cumplimos .asi32 .asi32-filter select:hover,#desarrollo-cumplimos .asi32 .asi32-filter input:hover{border-color:#40977b}
+#desarrollo-cumplimos .asi32 .asi32-clear{height:42px;background:#f1f7f4;border-radius:9px}
+#desarrollo-cumplimos .asi32 .asi32-topmetrics{padding-block:16px;background:#edf3f3;border-bottom:1px solid #dbe5e2}
+#desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpis{gap:12px}
+#desarrollo-cumplimos .asi32 .asi32-kpi{--tone:#11865a;--tint:#edf8f1;position:relative;isolation:isolate;overflow:hidden}
+#desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpi{background:linear-gradient(120deg,#fff 45%,var(--tint));border:1px solid #d9e4e1;border-top:3px solid var(--tone);border-left-width:1px;border-radius:13px;padding:12px 14px;box-shadow:0 3px 12px #1c47330a;min-height:116px}
+#desarrollo-cumplimos .asi32 .asi32-kpi:nth-child(6n+2){--tone:#137cb2;--tint:#edf6ff}
+#desarrollo-cumplimos .asi32 .asi32-kpi:nth-child(6n+3){--tone:#7954bb;--tint:#f4effd}
+#desarrollo-cumplimos .asi32 .asi32-kpi:nth-child(6n+4){--tone:#c66620;--tint:#fff4e9}
+#desarrollo-cumplimos .asi32 .asi32-kpi:nth-child(6n+5){--tone:#986c0b;--tint:#fff9e5}
+#desarrollo-cumplimos .asi32 .asi32-kpi:nth-child(6n+6){--tone:#bb435d;--tint:#fff0f3}
+#desarrollo-cumplimos .asi32 .asi32-kpi-symbol{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;color:var(--tone);background:var(--tint);box-shadow:inset 0 0 0 1px #ffffffbd}
+#desarrollo-cumplimos .asi32 .asi32-kpi>span:first-child{padding-right:37px;color:#53665f;font-size:10px;line-height:1.4;min-height:28px}
+#desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpi .asi32-kpi-val{color:var(--tone);font-size:clamp(22px,2vw,30px);letter-spacing:-.035em;margin:7px 0 6px;line-height:1.1;overflow-wrap:normal}
+#desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpi:nth-child(6) .asi32-kpi-val{font-size:clamp(18px,1.35vw,24px);line-height:1.25;margin-top:7px}
+#desarrollo-cumplimos .asi32 .asi32-kpi small{line-height:1.45;color:#516a60}
+#desarrollo-cumplimos .asi32 .asi32-nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;overflow:visible;white-space:normal;padding:8px clamp(18px,2.7vw,44px);background:#fff;box-shadow:0 5px 16px #1f493b08;align-items:stretch}
+#desarrollo-cumplimos .asi32 .asi32-nav button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:66px;height:100%;padding:6px 5px;border:1px solid transparent;border-bottom:3px solid transparent;border-radius:10px;color:#516a63;background:#fff;font-size:11px;font-weight:750;line-height:1.3;white-space:normal;text-align:center;transition:background .15s,color .15s,border-color .15s}
+#desarrollo-cumplimos .asi32 .asi32-nav button>span{display:flex;justify-content:center;align-items:center;min-height:29px;max-width:100%;overflow-wrap:normal}
+#desarrollo-cumplimos .asi32 .asi32-nav button .asi32-icon{width:21px;height:21px;color:#477b6b}
+#desarrollo-cumplimos .asi32 .asi32-nav button:hover{background:#f0f7f4;border-color:#d8e8e0}
+#desarrollo-cumplimos .asi32 .asi32-nav button[aria-selected=true]{background:#e7f4ed;color:#07593f;border-color:#c8e4d5;border-bottom-color:#0c8961}
+#desarrollo-cumplimos .asi32 .asi32-nav button[aria-selected=true] .asi32-icon{color:#0b835c}
+#desarrollo-cumplimos .asi32 .asi32-body{padding-top:26px;scroll-margin-top:112px;background:linear-gradient(#f4f7f8,#f8faf9 850px)}
+#desarrollo-cumplimos .asi32 .asi32-blockhead{margin-bottom:18px}
+#desarrollo-cumplimos .asi32 .asi32-blockhead h2{font-size:clamp(23px,2.2vw,31px);letter-spacing:-.035em;line-height:1.2}
+#desarrollo-cumplimos .asi32 .asi32-blockhead p{font-size:13px;line-height:1.6;margin-top:7px}
+#desarrollo-cumplimos .asi32 .asi32-eyebrow{font-size:10px;letter-spacing:.11em}
+#desarrollo-cumplimos .asi32 .asi32-card,#desarrollo-cumplimos .asi32 .asi32-group,#desarrollo-cumplimos .asi32 .asi32-goal,#desarrollo-cumplimos .asi32 .asi32-home-main-grid .asi32-card,#desarrollo-cumplimos .asi32 .asi32-home-bottom-grid .asi32-card{border:1px solid #dce6e2;border-radius:15px;box-shadow:0 5px 20px #143c2e06;background:#fff;padding:22px}
+#desarrollo-cumplimos .asi32 .asi32-group,#desarrollo-cumplimos .asi32 .asi32-goal{border-top:3px solid #288c75}
+#desarrollo-cumplimos .asi32 .asi32-group:nth-child(3n+2),#desarrollo-cumplimos .asi32 .asi32-goal:nth-child(3n+2){border-top-color:#5789bd}
+#desarrollo-cumplimos .asi32 .asi32-group:nth-child(3n),#desarrollo-cumplimos .asi32 .asi32-goal:nth-child(3n){border-top-color:#a17bc1}
+#desarrollo-cumplimos .asi32 .asi32-heading-symbol{display:inline-grid;place-items:center;vertical-align:middle;width:33px;height:33px;border-radius:10px;background:#eaf5ef;color:#16815c;margin:0 9px 4px 0}
+#desarrollo-cumplimos .asi32 .asi32-heading-symbol .asi32-icon{width:19px;height:19px}
+#desarrollo-cumplimos .asi32 .asi32-home-finance .asi32-heading-symbol{background:#fff3df;color:#a66913}
+#desarrollo-cumplimos .asi32 .asi32-evidence-card .asi32-heading-symbol{background:#edf3fc;color:#4877b4}
+#desarrollo-cumplimos .asi32 .asi32-pending .asi32-heading-symbol{background:#f5effa;color:#8057a7}
+#desarrollo-cumplimos .asi32 .asi32-card h3,#desarrollo-cumplimos .asi32 .asi32-group h3{font-size:18px;line-height:1.45;letter-spacing:-.02em}
+#desarrollo-cumplimos .asi32 .asi32-goal h3{font-size:17px;line-height:1.5;letter-spacing:-.015em}
+#desarrollo-cumplimos .asi32 .asi32-home-lead{background:#eaf3ef;border:1px solid #d5e6dd;border-left:3px solid #168260;border-radius:10px;gap:10px;padding:12px 15px}
+#desarrollo-cumplimos .asi32 .asi32-action,#desarrollo-cumplimos .asi32 .asi32-owner-shortcut{border-radius:9px;min-height:40px;transition:background .15s,box-shadow .15s;line-height:1.4}
+#desarrollo-cumplimos .asi32 .asi32-action:not(.asi32-action--ghost){box-shadow:0 3px 8px #0b6e4e12}
+#desarrollo-cumplimos .asi32 .asi32-action:hover,#desarrollo-cumplimos .asi32 .asi32-owner-shortcut:hover{box-shadow:0 4px 13px #0b6e4e20}
+#desarrollo-cumplimos .asi32 .asi32-pill{background:#eff5f2;border:1px solid #dce9e1;border-radius:7px;font-size:11px}
+#desarrollo-cumplimos .asi32 .asi32-detail-banner{background:linear-gradient(115deg,#094d3c,#11795c)!important;border:1px solid #1d7a60;border-radius:15px;padding:23px}
+#desarrollo-cumplimos .asi32 .asi32-detail-banner h2{font-size:clamp(27px,3vw,40px);max-width:900px;line-height:1.15}
+#desarrollo-cumplimos .asi32 .asi32-table thead th{background:#edf4f3;border-bottom:2px solid #c6dbd3;color:#254e44}
+#desarrollo-cumplimos .asi32 .asi32-table tbody tr:nth-child(even){background:#f7fafb}
+#desarrollo-cumplimos .asi32 .asi32-table tbody tr:hover{background:#eef7f2}
+#desarrollo-cumplimos .asi32 .asi32-source-link{border-radius:7px;background:#f5faf8}
+#desarrollo-cumplimos .asi32 .asi32-empty{background:#f5f7fa;border-color:#bbcdd3;border-radius:11px;color:#4c6670}
+#desarrollo-cumplimos .asi32 .asi32-alert{background:#fff7e7;border-color:#d7a538;border-radius:8px;color:#785817}
+#desarrollo-cumplimos .asi32 .asi32-source{color:#536e62;line-height:1.65}
+#desarrollo-cumplimos .asi32 .asi32-owner-value{font-size:12px}
+#desarrollo-cumplimos .asi32 .asi32-owner-name{font-size:11px}
+#desarrollo-cumplimos .asi32 .asi32-owner-bar{box-shadow:none;border-radius:6px 6px 0 0;position:relative;overflow:visible}
+#desarrollo-cumplimos .asi32 .asi32-owner-bar .asi32-owner-value{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:max-content;min-height:0;line-height:19px;pointer-events:none}
+#desarrollo-cumplimos .asi32 .asi32-owner-topline{margin-bottom:14px}
+#desarrollo-cumplimos .asi32 :focus-visible{outline:3px solid #ba871a;outline-offset:3px}
+@media(max-width:1350px){
+ #desarrollo-cumplimos .asi32 .asi32-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #desarrollo-cumplimos .asi32 .asi32-filters .asi32-filter:nth-child(6){grid-column:auto}
+ #desarrollo-cumplimos .asi32 .asi32-clear{grid-column:4;grid-row:2;width:100%;align-self:end}
+ #desarrollo-cumplimos .asi32 .asi32-filters .asi32-filter:nth-child(5){grid-column:1;grid-row:2}
+ #desarrollo-cumplimos .asi32 .asi32-filters .asi32-filter:nth-child(6){grid-column:2/4;grid-row:2}
+ #desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #desarrollo-cumplimos .asi32 .asi32-nav button{font-size:11px}
+}
+@media(max-width:1000px){
+ #desarrollo-cumplimos .asi32 .asi32-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #desarrollo-cumplimos .asi32 .asi32-nav button{flex-direction:row;min-height:54px;gap:8px;padding:8px 7px}
+ #desarrollo-cumplimos .asi32 .asi32-nav button>span{min-height:29px}
+}
+@media(max-width:650px){
+ #desarrollo-cumplimos .asi32 .asi32-hero--compact{padding:16px;min-height:0;gap:8px}
+ #desarrollo-cumplimos .asi32 .asi32-hero--compact h1{font-size:30px}
+ #desarrollo-cumplimos .asi32 .asi32-hero-aside{flex-basis:auto}
+ #desarrollo-cumplimos .asi32 .asi32-hero-aside span{display:inline;font-size:10px;color:#d9eee4}
+ #desarrollo-cumplimos .asi32 .asi32-hero-aside strong{display:inline;font-size:11px;margin-right:6px}
+ #desarrollo-cumplimos .asi32 .asi32-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px;gap:10px}
+ #desarrollo-cumplimos .asi32 .asi32-filters .asi32-filter:nth-child(5){grid-column:auto}
+ #desarrollo-cumplimos .asi32 .asi32-filters .asi32-filter:nth-child(6){grid-column:1/-1;grid-row:4}
+ #desarrollo-cumplimos .asi32 .asi32-clear{grid-column:2;grid-row:3;min-height:42px;width:100%}
+ #desarrollo-cumplimos .asi32 .asi32-filters .asi32-filter:nth-child(5){grid-column:1;grid-row:3}
+ #desarrollo-cumplimos .asi32 .asi32-topmetrics{padding:12px 16px}
+ #desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpi{padding:12px;min-height:122px}
+ #desarrollo-cumplimos .asi32 .asi32-topmetrics .asi32-kpi .asi32-kpi-val{font-size:23px;overflow-wrap:normal}
+ #desarrollo-cumplimos .asi32 .asi32-kpi-symbol{width:29px;height:29px;right:9px;top:10px;border-radius:9px}
+ #desarrollo-cumplimos .asi32 .asi32-kpi-symbol .asi32-icon{width:19px;height:19px}
+ #desarrollo-cumplimos .asi32 .asi32-kpi>span:first-child{padding-right:25px;font-size:9px;min-height:26px}
+ #desarrollo-cumplimos .asi32 .asi32-nav{padding:7px 16px;gap:5px}
+ #desarrollo-cumplimos .asi32 .asi32-nav button{flex-direction:column;min-height:72px;font-size:10px;gap:4px;padding:7px 3px}
+ #desarrollo-cumplimos .asi32 .asi32-nav button>span{min-height:27px}
+ #desarrollo-cumplimos .asi32 .asi32-nav button .asi32-icon{width:20px;height:20px}
+ #desarrollo-cumplimos .asi32 .asi32-body{padding:22px 16px 36px}
+ #desarrollo-cumplimos .asi32 .asi32-card,#desarrollo-cumplimos .asi32 .asi32-group,#desarrollo-cumplimos .asi32 .asi32-goal,#desarrollo-cumplimos .asi32 .asi32-home-main-grid .asi32-card,#desarrollo-cumplimos .asi32 .asi32-home-bottom-grid .asi32-card{padding:17px;border-radius:12px}
+ #desarrollo-cumplimos .asi32 .asi32-heading-symbol{width:29px;height:29px;margin-right:7px}
+ #desarrollo-cumplimos .asi32 .asi32-card h3,#desarrollo-cumplimos .asi32 .asi32-group h3{font-size:17px}
+ #desarrollo-cumplimos .asi32 .asi32-blockhead h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){#desarrollo-cumplimos .asi32 *{transition:none!important;scroll-behavior:auto!important}}
