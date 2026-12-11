@@ -66,6 +66,8 @@ jobs:
         run: node scripts/smoke_asi_cumplimos32.cjs
       - name: Conservar contenido y navegación de las 17 vistas de Así cumplimos
         run: node scripts/smoke_asi32_visual_preservation.cjs
+      - name: Verificar tema oscuro completo y aislamiento de Así cumplimos
+        run: node scripts/smoke_asi32_dark.cjs
       - name: Guardar capturas de portada 2.3 sin letras partidas
         if: always()
         uses: actions/upload-artifact@v4
@@ -80,6 +82,7 @@ jobs:
           name: evidencia-asi-cumplimos-32
           path: |
             screenshots/asi32-inicio-desktop.png
+            screenshots/asi32-dark-*.png
             screenshots/asi32-secretaria-desktop.png
             screenshots/asi32-consolidado-desktop.png
             screenshots/asi32-consolidado-mobile.png

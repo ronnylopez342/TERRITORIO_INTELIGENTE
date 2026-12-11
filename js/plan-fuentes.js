@@ -67,6 +67,7 @@
   document.addEventListener('click', e => {
     const trigger=e.target.closest('[data-pa-source-open]');
     if (!trigger) return;
+    dialog.classList.toggle('asi32-source-dark',!!trigger.closest('#desarrollo-cumplimos'));
     dialog.showModal();
     select(trigger.dataset.paSourceYear || (document.querySelector('#pa-year-select')?.value === '2025' ? '2025' : '2026'));
   });

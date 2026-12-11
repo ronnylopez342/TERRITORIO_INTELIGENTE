@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-11",
+  "baselineCommit": "7e88a59469e47cd033de84a4898a60d3d75fafb5",
+  "scope": "Tema oscuro: igualdad exacta de textos, controles, tablas, desplegables y valores de gráficos",
+  "views": {
+    "inicio": "1aac12574686fb29d39da7bf39843facf0aefbb521c723f85d3fd87b8362e466",
+    "ejecutivo": "0a12b15ddc83d36ff7b45b31614c536a4076052973951750b1ce12fd1db4e852",
+    "plan": "ecafa5d217a75276da9701c8da39a5c697de9929f05312d38fc65354fc9f4cfc",
+    "lineas": "c4253e51b93b5eebe975a5f7e7476c32289ce534370974c67d093219e691faeb",
+    "sectores": "b413befdbabb15e12f5eb30fcebf977065b1b4ef299239351c8b3e6fb0c60d90",
+    "programas": "614b532e6e2e629215219a8dd79e63c617fa45879e0fa3035b0f306f1bc2a1fe",
+    "dependencias": "f1135f4cc645515b3c205dfd2ab5f37dd396de363ebc46f55e7b38eaa3bf74da",
+    "detalle-0": "c4bba4823d268e74130dfd2e768c9fac9103c752dd460c7828680777a84992ca",
+    "detalle-1": "2f52f05f498f215dcbfe82854be1820b7fc462ce71bad73e529eec60f10fafb1",
+    "detalle-2": "1e7d091f3a124c4048e682461a1912b7c22e241b27f34cac0043ab64e1d59f25",
+    "detalle-3": "ac0326c8d072a7568cfd9ba18a5af0ef53bb267fa12cd0a8426db1d128d75a39",
+    "detalle-4": "d6eab2f44c6a7456ffb3e0e9db1fef8b6290c401f546d11b4f15e5b5ecfdfc1c",
+    "detalle-5": "e217fcba8aadf93d074e6ea3c274c1892761a038711b340d6a7957cc816f7ec6",
+    "detalle-6": "916ce6b063d17dd9984b208e15735322e99c85205277882bcd873d76b8dbe0ca",
+    "detalle-7": "38624f3a4964844efbeb45060b312fb5a92a95b5eca067dfffa003fe6b1936ee",
+    "metas": "e5a3369dc6b874e8df578747b9273c96d14aeaee110e7d0fadfcb6663b97817b",
+    "indicadores": "319a1ac82d10ad4033d48bb933652649ef62319edf42788cc56c23e5872e3908"
+  }
+}

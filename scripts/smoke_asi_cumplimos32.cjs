@@ -84,11 +84,11 @@ async function run(){
   assert.match(await page.locator(rootSel+'[data-asi-evidence]').innerText(),/20 funcionarios/);
   assert.match(await page.locator(rootSel+'[data-asi-evidence]').innerText(),/30 de abril de 2025/);
   await page.locator(rootSel+'[data-asi-accumulation] summary').click();
-  assert.equal(await page.locator(rootSel+'[data-asi-accumulation] summary').evaluate(n=>getComputedStyle(n).color),'rgb(23, 77, 53)');
+  assert.equal(await page.locator(rootSel+'[data-asi-accumulation] summary').evaluate(n=>getComputedStyle(n).color),'rgb(143, 220, 242)');
   assert.match(await page.locator(rootSel+'[data-asi-accumulation]').innerText(),/35 metas acumulativas y 74 no acumulativas/);
   await page.locator(rootSel+'[data-asi-accumulation]').screenshot({path:path.join(dest,'asi32-metodologia-desktop.png'),style:'#siteHeader{visibility:hidden!important}'});
   await page.locator(rootSel+'[data-asi-accumulation] summary').click();
-  assert.equal(await page.locator(rootSel+'.asi32-evidence-card summary').first().evaluate(n=>getComputedStyle(n).color),'rgb(23, 77, 53)','Procedencia debe ser legible');
+  assert.equal(await page.locator(rootSel+'.asi32-evidence-card summary').first().evaluate(n=>getComputedStyle(n).color),'rgb(143, 220, 242)','Procedencia debe ser legible');
   await page.locator(rootSel+'[data-asi-evidence]').screenshot({path:path.join(dest,'asi32-resultados-desktop.png'),style:'#siteHeader,.skip-link{visibility:hidden!important}'});
   assert.equal(await page.locator(rootSel+'[data-asi-publication]').count(),1);
   assert.match(await page.locator(rootSel+'[data-asi-publications]').innerText(),/28 de agosto de 2025/i);
@@ -122,7 +122,7 @@ async function run(){
   assert.equal(await page.locator(rootSel+'[data-asi-requirement="estados"]').count(),1);
   assert.equal(await page.locator(rootSel+'[data-asi-requirement="facturacion"]').count(),1);
   await page.locator(rootSel+'[data-asi-requirement="estados"] summary').click();
-  assert.equal(await page.locator(rootSel+'[data-asi-requirement="estados"] summary').evaluate(n=>getComputedStyle(n).color),'rgb(23, 77, 53)');
+  assert.equal(await page.locator(rootSel+'[data-asi-requirement="estados"] summary').evaluate(n=>getComputedStyle(n).color),'rgb(143, 220, 242)');
   assert.match(await page.locator(rootSel+'[data-asi-requirement="estados"]').innerText(),/umbrales/);
   await page.locator(rootSel+'[data-asi-pending]').screenshot({path:path.join(dest,'asi32-fuentes-pendientes-desktop.png'),style:'#siteHeader{visibility:hidden!important}'});
   await page.locator(rootSel+'.asi32-stages').screenshot({path:path.join(dest,'asi32-finanzas-desktop.png')});
@@ -135,7 +135,7 @@ async function run(){
   assert.ok((await page.locator(rootSel+'.asi32-owner-value').allInnerTexts()).some(v=>v.includes('%')),'Faltan porcentajes visibles en columnas');
   const headingColor=await page.locator(rootSel+'[data-asi-owner-section] .asi32-blockhead h2')
     .evaluate(el=>getComputedStyle(el).color);
-  assert.equal(headingColor,'rgb(21, 63, 47)','Título de gráfica ilegible sobre fondo claro');
+  assert.equal(headingColor,'rgb(255, 255, 255)','Título de gráfica ilegible sobre fondo oscuro');
   await page.evaluate(()=>{
     const el=document.querySelector('#desarrollo-cumplimos [data-asi-owner-section]');
     window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-115,behavior:'instant'});
