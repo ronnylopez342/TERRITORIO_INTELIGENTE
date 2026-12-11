@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
+const {integrate}=require('../js/asi-cumplimos-2026.js');
+const read=name=>JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(__dirname,'../data',name),'utf8').trim(),'base64')));
+const matrix=read('asi-cumplimos-32.gz.b64.txt'),quarter=read('plan-accion-2026-3t.gz.b64.txt'),before=JSON.stringify(matrix);
+const merged=integrate(matrix,quarter);
+assert.equal(JSON.stringify(matrix),before,'No alterar la matriz original');
+assert.deepEqual(merged.o,matrix.o);assert.deepEqual(merged.l,matrix.l);assert.deepEqual(merged.sct,matrix.sct);assert.deepEqual(merged.pr,matrix.pr);
+let activities=0;
+for(const goal of merged.g){
+ const original=matrix.g.find(g=>g[0]===goal[0]),source=quarter.period.metas.find(m=>m.id===goal[0]);
+ assert.deepEqual(goal.slice(0,7),original.slice(0,7));assert.deepEqual(goal[8],original[8],'No sustituir la programación del Indicativo');
+ for(const col of [7,9,10])for(const year of [0,1,3])assert.equal(goal[col][year],original[col][year],'No alterar 2024, 2025 ni 2027');
+ assert.equal(goal[7][2],source.pct);assert.equal(goal[9][2],source.budget[0]);assert.equal(goal[10][2],source.budget[4]);
+ const detail=merged.details[goal[0]];
+ assert.deepEqual(detail.financial[2],source.budget.slice(0,5));
+ for(const i of [0,1,3])assert.deepEqual(detail.financial[i],matrix.details[goal[0]].financial[i]);
+ assert.deepEqual(detail.action2026.activities,source.activities);assert.equal(detail.action2026.sourceRow,source.sourceRow);
+ assert.ok(Number.isInteger(detail.action2026.ownerIndex));activities+=detail.action2026.activities.length;
+}
+assert.equal(activities,379);assert.equal(merged.execution2026.cutoff,'2026-09-30');
+assert.equal(merged.g.filter(g=>Number.isFinite(g[7][2])).length,109);
+const sum=col=>merged.g.reduce((n,g)=>n+g[col][2],0);
+assert.ok(Math.abs(sum(9)-36773137993.15)<.01);assert.ok(Math.abs(sum(10)-14098537045.85)<.01);
+assert.ok(Math.abs(merged.g.reduce((n,g)=>n+g[7][2],0)/109-.6488983684115848)<1e-12);
+const counts=merged.o.map((_,i)=>Object.values(merged.details).filter(d=>d.action2026.ownerIndex===i).length);
+assert.deepEqual(counts,[16,22,1,29,15,16,5,5],'Dependencias del Excel 2026, incluido cambio de responsable');
+assert.throws(()=>integrate(matrix,{...quarter,cutoff:'2026-12-31'}));
+assert.throws(()=>integrate(matrix,{...quarter,period:{metas:quarter.period.metas.slice(1)}}));
+console.log('ASI32 2026 3T: PASS; 109 metas, 379 actividades, ocho dependencias, valores exactos y años históricos intactos.');

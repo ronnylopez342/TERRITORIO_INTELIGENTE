@@ -35,6 +35,8 @@ jobs:
         run: node scripts/test_current_modules.cjs
       - name: Verificar matriz cuatrienal de Asi cumplimos 3.2
         run: node scripts/test_asi_cumplimos32.cjs
+      - name: Conciliar ejecución 2026 3T integrada en Así cumplimos
+        run: node scripts/test_asi32_2026.cjs
       - name: Verificar Plan de Acción 2026 tercer trimestre sin doble totalización
         run: node scripts/test_plan_accion_2026_3t.cjs
       - name: Conciliar las 24 hojas de los tres Excel originales

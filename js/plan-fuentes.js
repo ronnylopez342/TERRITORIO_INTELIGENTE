@@ -65,9 +65,10 @@
       <nav class="pa-source-pages" aria-label="Páginas de las filas originales"><button type="button" data-source-page="-1"${page === 0 ? ' disabled' : ''}>Anterior</button><span>${page + 1} / ${pages}</span><button type="button" data-source-page="1"${page + 1 === pages ? ' disabled' : ''}>Siguiente</button></nav>`;
   }
   document.addEventListener('click', e => {
-    if (!e.target.closest('[data-pa-source-open]')) return;
+    const trigger=e.target.closest('[data-pa-source-open]');
+    if (!trigger) return;
     dialog.showModal();
-    select(document.querySelector('#pa-year-select')?.value === '2025' ? '2025' : '2026');
+    select(trigger.dataset.paSourceYear || (document.querySelector('#pa-year-select')?.value === '2025' ? '2025' : '2026'));
   });
   dialog.addEventListener('click', e => {
     if (e.target === dialog || e.target.closest('[data-source-close]')) dialog.close();

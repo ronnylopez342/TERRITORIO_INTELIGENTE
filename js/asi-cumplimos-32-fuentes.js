@@ -16,9 +16,9 @@
       (rows.length?rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'">Sin registros para esta selección.</td></tr>')+'</tbody></table></div>';
   }
   window.TI32Sources={create(options){
-    const {root,getState,getDetails,navigate}=options;
-    let archive=null,dialog=null,viewer={sheet:0,goal:null,page:0},lastFocus=null;
-    const sheet=id=>archive.sheets[id];
+    const {root,getState,getDetails,getExecution2026,navigate}=options;
+    let archive=null,quarterSheet=null,dialog=null,viewer={sheet:0,goal:null,page:0},lastFocus=null;
+    const sheet=id=>id===15?quarterSheet:archive.sheets[id];
     const body=id=>sheet(id).rows.filter(r=>r.row>sheet(id).headerRow);
     const selected=(id,goals)=>{const ids=new Set(goals.map(g=>g.id));return body(id).filter(r=>ids.has(r.goal));};
     const orgFiltered=()=>['line','sector','program','owner'].some(k=>getState()[k]!=='all');
@@ -69,11 +69,12 @@
     }
     function goalInfo(g){
       const d=getDetails()[g.id]?.ods;
-      return '<small><strong>ODS:</strong> '+text(d?.name)+'</small><div class="asi32-goal-sources">'+[2024,2025,2026,2027].filter(annual).map(y=>button(y-2021,'Actividades y soportes '+y,g.id)).join('')+button(1,'Ficha POAI',g.id)+'</div>';
+      return '<small><strong>ODS:</strong> '+text(d?.name)+'</small><div class="asi32-goal-sources">'+[2024,2025,2026,2027].filter(annual).map(y=>button(y-2021,'Actividades y soportes '+y+(y===2026?' · matriz original':''),g.id)).join('')+(annual(2026)?button(15,'Actividades y soportes 2026 3T',g.id):'')+button(1,'Ficha POAI',g.id)+'</div>';
     }
     function coverage(){
       const locations=['Indicadores · fuentes','Plan de desarrollo · POAI','Todas las vistas de metas','Metas · actividades 2024','Metas · actividades 2025','Sin registros en el archivo','Sin registros en el archivo','Metas · contratos de esta matriz','Sin registros en el archivo','Plan de desarrollo · Gestión','Plan de desarrollo · registros complementarios, sin mapa','Plan de desarrollo · iniciativas','Indicadores · consulta auxiliar','Indicadores · articulación y catálogo','Indicadores · consulta auxiliar'];
       return '<section class="asi32-block asi32-source-coverage" id="asi32-cobertura">'+heading('Cobertura de las 15 hojas del Excel','Cada hoja tiene una consulta de sus celdas originales y una ubicación definida. Las hojas vacías no generan cifras. No es necesario convertir los catálogos auxiliares en gráficas.')+
+        '<article class="asi32-card" data-asi-quarter-coverage>'+heading('Fuente adicional · Plan de Acción 2026 3T','109 metas y 379 actividades, corte 30/09/2026. La ejecución 2026 procede de este libro independiente; la hoja 2026 de la matriz original se conserva vacía.')+button(15,'Consultar hoja completa 2026 3T')+'</article>'+
         table(['Hoja original','Filas con contenido','Ubicación y tratamiento','Consulta'],archive.sheets.map(s=>[esc(s.name),String(s.rows.length),esc(locations[s.id]),button(s.id,s.rows.length?'Consultar hoja':'Ver estado sin información')]),'Cobertura completa del Excel')+
         '<p class="asi32-source">Fuente: '+esc(archive.source)+'. «Consultar hoja» permite recorrer todas las filas con contenido, desplegar todos sus campos y descargar los valores almacenados. Esta consulta documental conserva las columnas y filas originales, sin los filtros del visor. Los listados analíticos de metas sí responden a los filtros generales. No se recalculan las fórmulas del libro ni se publica el mapa de la página 6 del Word.</p></section>';
     }
@@ -102,7 +103,7 @@
       const safe=v=>{let t=String(v??'');if(/^[=+@-]/.test(t)&&typeof v!=='number')t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
       const csv=[['Hoja','Fila','Celda','Encabezado','Valor almacenado'],...rows.flatMap(r=>Object.entries(r.cells).map(([c,v])=>[s.name,r.row,c+r.row,s.headers[c]||'',v]))].map(r=>r.map(safe).join(';')).join('\r\n');
       const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
-      const a=document.createElement('a');a.href=url;a.download='matriz-hoja-'+(s.id+1)+(viewer.goal?'-meta-'+viewer.goal:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const a=document.createElement('a');a.href=url;a.download=(viewer.sheet===15?'plan-accion-2026-3t':'matriz-hoja-'+(s.id+1))+(viewer.goal?'-meta-'+viewer.goal:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     root.addEventListener('click',event=>{
       const open=event.target.closest('[data-ti32-sheet]');
@@ -120,6 +121,15 @@
         const bytes=Uint8Array.from(atob((await response.text()).trim()),c=>c.charCodeAt(0));
         archive=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
         if(archive.schema!==1||archive.sheets.length!==15||archive.sha256!=='09a2cf3a3d2f9527c88b74511a8920ef492fce493e9c8d6186202bb3efbeeac2')throw Error('No coincide la fuente completa con la matriz auditada.');
+        const q3Response=await fetch('data/plan-fuente-2026.gz.b64.txt',{cache:'no-store'});
+        if(!q3Response.ok)throw Error('No se pudo consultar la fuente completa 2026 3T.');
+        const q3Bytes=Uint8Array.from(atob((await q3Response.text()).trim()),c=>c.charCodeAt(0));
+        const q3Archive=await new Response(new Blob([q3Bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+        if(q3Archive.sha256!==getExecution2026().sha256)throw Error('La consulta original 2026 no corresponde al corte integrado.');
+        const main=q3Archive.sheets[0];
+        quarterSheet={id:15,name:'Plan de Acción 2026 3T · '+main.name,headerRow:2,headers:main.rows.find(r=>r.row===2).cells,
+          note:q3Archive.source+' · corte 30/09/2026 · fuente independiente de la matriz',
+          rows:main.rows.map(r=>({...r,goal:Number.isInteger(r.cells.N)?r.cells.N:null}))};
         dialog=document.createElement('dialog');dialog.className='asi32-source-dialog';dialog.setAttribute('aria-labelledby','asi32-source-title');root.append(dialog);
         dialog.addEventListener('close',()=>lastFocus?.focus({preventScroll:true}));
       }

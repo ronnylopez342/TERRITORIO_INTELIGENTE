@@ -1,5 +1,7 @@
 # Mejora visual de Así cumplimos — 11 de diciembre de 2026
 
+**Revisión posterior de datos:** la [integración de 2026 3T](INTEGRACION_ASI32_2026_3T_20261211.md) añade el Excel independiente al consolidado y documenta los cambios autorizados de valores y procedencia. El inventario de esta mejora visual se conserva como referencia de componentes.
+
 Se enriqueció la presentación existente con iconos vectoriales coherentes, seis acentos de color para los indicadores principales, tarjetas y tablas con mayor jerarquía, controles que aprovechan su ancho y nueve pestañas distribuidas sobre todo el espacio disponible. La navegación conserva orden y dimensiones al cambiar de vista. En móvil y tableta se distribuye en filas completas sin eliminar pestañas.
 
 Los valores de las barras del comparativo por dependencia se sitúan junto a sus barras. Sus alturas, escalas, series, colores semánticos y resultados se conservan. Se mantienen también todas las aclaraciones, fuentes, evidencias, descargas, enlaces y estados sin información. No se incorporaron cifras ni fotografías del boceto del Word.

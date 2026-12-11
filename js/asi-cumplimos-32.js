@@ -1,6 +1,6 @@
 /* Territorio Inteligente / 3.2 Así cumplimos.
  * Origen: Matriz de Control Cuatrienio 2024-2027, hojas 3, 3.1 (2024) y 3.2 (2025).
- * La agregación física es orientativa. La ejecución no se inventa para 2026/2027.
+ * 2026: Plan de Acción 3T independiente. La agregación física es orientativa.
  */
 (() => {
   'use strict';
@@ -43,7 +43,7 @@
     }
   }
   const state = {year:'all',line:'all',sector:'all',program:'all',owner:'all',q:'',tab:'inicio',detailOwner:null};
-  let catalog = null, goals = [], details = {}, returnTab = 'ejecutivo', sources=null, evidence=null;
+  let catalog = null, goals = [], details = {}, returnTab = 'ejecutivo', sources=null, evidence=null, execution2026=null;
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const fmt = new Intl.NumberFormat('es-CO',{maximumFractionDigits:1});
   const quantity = new Intl.NumberFormat('es-CO',{maximumFractionDigits:10});
@@ -54,7 +54,10 @@
   const compact = n => !Number.isFinite(n)?'Sin dato':n>=1e9?'$ '+fmt.format(n/1e9)+' mil M':n>=1e6?'$ '+fmt.format(n/1e6)+' M':money.format(n);
   const ids = name => (name==='line'?'lines':name==='sector'?'sectors':name==='program'?'programs':'owners');
   const unique = arr => new Set(arr).size;
-  const sourceNote = 'Fuente: Matriz de Control Cuatrienio 2024–2027 · Plan Indicativo + Planes de Acción 2024 y 2025. Promedios físicos orientativos, no certificación oficial.';
+  const sourceNote = 'Fuentes: Matriz de Control 2024–2027 (programación y ejecución 2024–2025) y Plan de Acción 2026 3T (ejecución enero–septiembre, corte 30/09/2026). Promedios físicos orientativos, no certificación oficial.';
+  const yearLabel = year => Number(year)===2026?'2026 · 3T':String(year);
+  const ownerAt = (r,i) => i===2?details[r.id]?.action2026?.ownerIndex??r.owner:r.owner;
+  const ownerScope = (rows,index) => rows.filter(r=>ownerAt(r,latestReported())===index);
   function row(a) {return {id:a[0],line:a[1],sector:a[2],program:a[3],owner:a[4],name:a[5],bpin:a[6],physical:a[7],indicative:a[8],action:a[9],paid:a[10]};}
   function opt(value,label,selected) {return '<option value="'+esc(value)+'"'+(String(selected)===String(value)?' selected':'')+'>'+esc(label)+'</option>';}
   function selectedRows() {
@@ -63,16 +66,17 @@
       (state.line==='all'||String(g.line)===state.line)&&
       (state.sector==='all'||String(g.sector)===state.sector)&&
       (state.program==='all'||String(g.program)===state.program)&&
-      (state.owner==='all'||String(g.owner)===state.owner)&&
-      (!q||[g.id,g.name,g.bpin,catalog.lines[g.line],catalog.sectors[g.sector],catalog.programs[g.program],catalog.owners[g.owner]].join(' ').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
+      (state.owner==='all'||String(ownerAt(g,state.year==='all'?2:years.indexOf(Number(state.year))))===state.owner)&&
+      (!q||[g.id,g.name,g.bpin,catalog.lines[g.line],catalog.sectors[g.sector],catalog.programs[g.program],catalog.owners[ownerAt(g,latestReported())]].join(' ').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
     );
   }
   function yearsToDisplay(){return state.year==='all'?[0,1,2,3]:[years.indexOf(Number(state.year))];}
-  function latestReported(){return state.year==='all'?1:years.indexOf(Number(state.year));}
+  function latestReported(){return state.year==='all'?2:years.indexOf(Number(state.year));}
+  function executionNotice(){return '<aside class="asi32-home-lead" data-asi-2026-source role="note"><strong>2026 · Tercer trimestre incorporado</strong><span>109 metas y 379 actividades · enero–septiembre · corte 30/09/2026. La hoja 2026 de la matriz original está vacía; la ejecución procede del Excel independiente Plan de Acción 2026 3T. La programación sigue siendo la del Plan Indicativo. Se conservan las alertas de calidad del Excel, incluidas 49 diferencias entre suma mensual y total de actividad.</span><button type="button" class="asi32-action asi32-action--ghost" data-pa-source-open data-pa-source-year="2026">Consultar Excel 2026 3T</button></aside>';}
   function stat(rows){
     const selected=yearsToDisplay();
     return {
-      metas:rows.length,lines:unique(rows.map(x=>x.line)),sectors:unique(rows.map(x=>x.sector)),programs:unique(rows.map(x=>x.program)),owners:unique(rows.map(x=>x.owner)),
+      metas:rows.length,lines:unique(rows.map(x=>x.line)),sectors:unique(rows.map(x=>x.sector)),programs:unique(rows.map(x=>x.program)),owners:unique(rows.map(x=>ownerAt(x,latestReported()))),
       indicative:sum(rows.flatMap(x=>selected.map(i=>x.indicative[i]))),
       action:sum(rows.flatMap(x=>selected.map(i=>x.action[i]))),
       paid:sum(rows.flatMap(x=>selected.map(i=>x.paid[i]))),
@@ -100,7 +104,7 @@
   function goPlanButton(){return '<button class="asi32-action asi32-action--ghost" type="button" data-asi-go-plan>Consultar Planes de Acción 3.3 ↗</button>';}
   function ownerBar(rows){
     const yi=latestReported(),year=years[yi],items=catalog.owners.map((name,idx)=>{
-      const subset=rows.filter(r=>r.owner===idx);
+      const subset=rows.filter(r=>ownerAt(r,yi)===idx);
       if(!subset.length)return null;
       const fys=physical(subset,yi),bud=budget(subset,yi);
       const pay=bud.n&&bud.b>0?bud.p/bud.b:null;
@@ -126,23 +130,23 @@
       '<button type="button" class="asi32-chart-item" data-asi-owner="'+x.id+'" aria-label="Ver ficha de '+esc(x.name)+'">'+
         '<span class="asi32-label"><strong>'+esc(x.name)+'</strong><small>'+x.metas+' metas · '+(x.budget.n?'Con datos presupuestales':'Sin informe presupuestal')+'</small></span>'+
         mini(x.fys,year,'#f1bf2c')+mini(x.pay,year,'#19804b')+'<span aria-hidden="true">↗</span></button>').join('');
-    const title='Avance consolidado del Plan de Acción '+year+' · Secretarías y entidades';
+    const title='Avance consolidado del Plan de Acción '+yearLabel(year)+' · Secretarías y entidades';
     return '<section class="asi32-block asi32-owner-section" data-asi-owner-section>'+
-      pageTitle(title,'Comparativo físico y financiero basado en la matriz. Selecciona una entidad para consultar sus metas.','Seguimiento del Plan de Acción')+
+      pageTitle(title,'Comparativo físico y financiero con fuente y corte por vigencia. Selecciona una entidad para consultar sus metas.','Seguimiento del Plan de Acción')+
       '<article class="asi32-card asi32-owner-card">'+
-        '<div class="asi32-owner-topline"><div><strong>Comparación por responsable</strong><small>Vigencia: '+year+
+        '<div class="asi32-owner-topline"><div><strong>Comparación por responsable</strong><small>Vigencia: '+yearLabel(year)+
           (state.year==='all'?' · Último año con ejecución reportada':' · Filtro seleccionado')+'</small></div>'+
           '<div class="asi32-owner-legend"><span><i style="background:#f1bf2c"></i>Ejecución física promedio</span>'+
             '<span><i style="background:#19804b"></i>Pagos / saldo definitivo</span></div></div>'+
         (isEmpty?
           '<div class="asi32-empty asi32-owner-no-data" role="status"><strong>Sin reporte de ejecución para '+year+'.</strong>'+
-            '<p>La matriz tiene programación 2024–2027, pero no resultados físicos ni pagos documentados de esta vigencia. Puedes filtrar 2024 o 2025.</p></div>':
+            '<p>No hay resultados físicos ni pagos documentados de esta vigencia. Puedes consultar 2024, 2025 o el tercer trimestre de 2026.</p></div>':
           '<div class="asi32-owner-scroll" role="region" tabindex="0" aria-label="Gráfica de columnas de responsables">'+
             '<div class="asi32-owner-plot" style="--owner-max:'+ceiling+'">'+
               '<div class="asi32-owner-axis" aria-hidden="true"><span>'+pct(ceiling)+'</span><span>'+pct(ceiling*.75)+'</span>'+
                  '<span>'+pct(ceiling*.5)+'</span><span>'+pct(ceiling*.25)+'</span><span>0 %</span></div>'+
               '<div class="asi32-owner-groups">'+groups+'</div></div></div>')+
-        '<p class="asi32-source">Amarillo: promedio simple de porcentajes físicos reportados por las metas de cada entidad. Verde: pagos / saldo definitivo de esas metas en '+year+'. Son indicadores diferentes, no un porcentaje oficial de cumplimiento global. Los valores de ejemplo 2026 del Word no son resultados del Excel.</p>'+
+        '<p class="asi32-source">Amarillo: promedio simple de porcentajes físicos reportados por las metas de cada entidad. Verde: pagos / saldo definitivo de esas metas en '+yearLabel(year)+'. Son indicadores diferentes, no un porcentaje oficial de cumplimiento global. '+(year===2026?'Fuente: Excel Plan de Acción 2026 3T, corte 30/09/2026. Las dependencias son las registradas en ese archivo.':'Fuente: planes anuales de la matriz original.')+'</p>'+
       '</article>'+
       (!isEmpty?'<details class="asi32-owner-table"><summary>Ver comparación numérica detallada por secretaría</summary>'+
         '<div class="asi32-chart-list">'+list+'</div></details>':'')+
@@ -158,9 +162,9 @@
       '<div class="asi32-vcolumn"><strong>100 %</strong><div class="asi32-vtrack"><span style="height:100%;background:#087a4e"></span></div><b>Referencia anual</b><small>Escala, no ejecución</small></div>'+
       '<div class="asi32-home-annual">'+items.map(item=>'<div class="asi32-vcolumn asi32-home-annual-item"><strong class="'+(item.avg===null?'asi32-home-no-data':'asi32-home-annual-value')+'">'+pct(item.avg)+'</strong>'+
         '<div class="asi32-vtrack">'+(item.avg===null?'<div class="asi32-home-missing">Sin datos de ejecución</div>':'<span style="height:'+Math.min(100,item.avg*100).toFixed(4)+'%;background:'+colorYear[item.index]+'"></span>')+'</div>'+
-        '<b>'+item.year+'</b><small>'+(item.avg===null?'Sin reporte':item.count+' de '+rows.length+' metas con avance informado')+'</small></div>').join('')+
+        '<b>'+yearLabel(item.year)+'</b><small>'+(item.avg===null?'Sin reporte':item.count+' de '+rows.length+' metas con avance informado')+'</small></div>').join('')+
       '</div></div></div>'+
-      '<div class="asi32-home-method"><strong>Cómo interpretar este gráfico</strong><p>Los porcentajes son promedios simples de las metas que tienen dato; no representan el cumplimiento ponderado u oficial de todo el cuatrienio. '+(all?'2026 y 2027 están programados, pero no registran ejecución.':'El filtro muestra únicamente la vigencia seleccionada.')+'</p></div>'+
+      '<div class="asi32-home-method"><strong>Cómo interpretar este gráfico</strong><p>Los porcentajes son promedios simples de las metas que tienen dato; no representan el cumplimiento ponderado u oficial de todo el cuatrienio. '+(all?'2026 incluye enero–septiembre (tercer trimestre); 2027 aún no tiene ejecución reportada.':'El filtro muestra únicamente la vigencia seleccionada; 2026 corresponde al tercer trimestre.')+'</p></div>'+
       '<p class="asi32-source">'+esc(sourceNote)+'</p>'+accumulationMethod(rows)+'</article>';
   }
   function accumulationMethod(rows){
@@ -176,14 +180,14 @@
       '<div class="asi32-home-finance-rows">'+years.map((year,i)=>{
         if(!subset.includes(i))return '';
         const b=budget(rows,i),has=b.n>0,planned=amounts[i];
-        return '<div class="asi32-home-finance-row"><div class="asi32-home-finance-label"><strong>'+year+'</strong><span>Programado: $ '+fmt.format(planned/1e6)+' millones COP</span></div>'+
+        return '<div class="asi32-home-finance-row"><div class="asi32-home-finance-label"><strong>'+yearLabel(year)+'</strong><span>Programado: $ '+fmt.format(planned/1e6)+' millones COP</span></div>'+
           '<div class="asi32-home-finance-bars"><div title="Programado: '+money.format(planned)+'">'+bar(planned/max,'#128258')+'</div>'+
           (has?'<div title="Pagos informados: '+money.format(b.p)+'">'+bar(b.p/max,'#d7a619')+'</div><small class="asi32-home-paid">Pagos informados: $ '+fmt.format(b.p/1e6)+' millones COP</small>':
           '<small class="asi32-home-no-data">Pagos: sin reporte</small>')+'</div></div>';
       }).join('')+'</div>'+
       '<div class="asi32-legend"><span><i class="asi32-dot" style="background:#128258"></i>Presupuesto programado</span>'+
       '<span><i class="asi32-dot" style="background:#d7a619"></i>Pagos reportados</span></div>'+
-      '<p class="asi32-source">Programación del Plan Indicativo y pagos del Plan de Acción son conceptos distintos. 2026 y 2027 no tienen reportes de pagos en sus hojas.</p>'+
+      '<p class="asi32-source">Programación del Plan Indicativo y pagos del Plan de Acción son conceptos distintos. Los pagos de 2026 proceden del Plan de Acción 3T (enero–septiembre); 2027 continúa sin reporte.</p>'+
       goPlanButton()+'</article>';
   }
   function homeStructure(rows){
@@ -203,10 +207,10 @@
       '<div class="asi32-home-coverage-grid">'+years.map((year,i)=>{
         if(!subset.includes(i))return '';
         const count=rows.filter(r=>Number.isFinite(r.physical[i])).length;
-        return '<div class="asi32-home-coverage-item"><span>'+year+'</span><strong>'+(count?count+' / '+rows.length:'Sin reporte')+'</strong>'+
+        return '<div class="asi32-home-coverage-item"><span>'+yearLabel(year)+'</span><strong>'+(count?count+' / '+rows.length:'Sin reporte')+'</strong>'+
           '<small>'+(count?'Metas con porcentaje físico':'Hoja anual no diligenciada')+'</small></div>';
       }).join('')+'</div>'+
-      '<div class="asi32-home-method"><strong>Sobre los datos</strong><p>Los cuatro años están contemplados en la programación; únicamente 2024 y 2025 registran ejecución física en las hojas anuales de la matriz compartida. La ausencia de datos no se interpreta como cero.</p></div></article>';
+      '<div class="asi32-home-method"><strong>Sobre los datos</strong><p>La matriz aporta programación de los cuatro años y ejecución 2024–2025. El Excel independiente Plan de Acción 2026 3T aporta ejecución de enero a septiembre de 2026. La ausencia de datos en 2027 no se interpreta como cero.</p></div></article>';
   }
   function columns(items,label,formatValue=pct){
     const valid=items.map(x=>x.value).filter(Number.isFinite);
@@ -219,8 +223,8 @@
   function pairedExecution(rows){
     const items=yearsToDisplay().flatMap(i=>{
       const count=rows.filter(r=>Number.isFinite(r.physical[i])).length,b=budget(rows,i);
-      return [{label:years[i]+' · Física',value:physical(rows,i),color:'#e6b322',note:count+' de '+rows.length+' metas con reporte'},
-        {label:years[i]+' · Pagos / saldo',value:financialRatio(rows,i),color:'#138151',note:b.n+' de '+rows.length+' metas con ambos valores'}];
+      return [{label:yearLabel(years[i])+' · Física',value:physical(rows,i),color:'#e6b322',note:count+' de '+rows.length+' metas con reporte'},
+        {label:yearLabel(years[i])+' · Pagos / saldo',value:financialRatio(rows,i),color:'#138151',note:b.n+' de '+rows.length+' metas con ambos valores'}];
     });
     return '<article class="asi32-card asi32-paired"><h3>Ejecución física y presupuestal</h3><p class="asi32-sub">Dos columnas por vigencia, sin sumar porcentajes anuales.</p>'+columns(items,'Ejecución física y pagos respecto al saldo definitivo')+
       '<p class="asi32-source">Física: promedio simple de porcentajes de metas con reporte. Financiera: suma de pagos / suma del saldo definitivo de las mismas metas con ambos campos numéricos y denominador positivo. Son medidas diferentes. Escala compartida: de 0 % al mayor valor entre 100 % y los reportes visibles. Los años sin reporte se conservan vacíos.</p></article>';
@@ -233,9 +237,9 @@
       return {label,value:values.length?sum(values):null,color:tones[col],note:values.length+' de '+(rows.length*selected.length)+' campos meta–año'};
     });
     return '<article class="asi32-card asi32-stages"><h3>Gestión financiera · Cinco etapas del Plan de Acción</h3><p class="asi32-sub">'+
-      (state.year==='all'?'Cuatrienio seleccionado; importes reportados únicamente en 2024 y 2025.':'Vigencia '+state.year)+
+      (state.year==='all'?'Cuatrienio seleccionado; importes reportados en 2024, 2025 y 2026 3T.':'Vigencia '+yearLabel(state.year))+
       '</p>'+columns(items,'Cinco etapas financieras en millones de pesos',v=>Number.isFinite(v)?'$ '+fmt.format(v/1e6)+' M':'Sin reporte')+
-      '<p class="asi32-source">Valores en millones de COP; altura proporcional al mayor importe visible (base cero). Campos exactos AI:AM (2024) y AR:AV (2025), una fila resumen por meta. El saldo definitivo no se suma a la programación del Plan Indicativo. Obligaciones es causación de cuentas; la matriz no identifica una etapa independiente de facturación. Las etapas no se suman entre sí.</p></article>';
+      '<p class="asi32-source">Valores en millones de COP; altura proporcional al mayor importe visible (base cero). Campos AI:AM (2024), AR:AV (2025) de la matriz y AW:BA del Plan de Acción 2026 3T, una fila resumen por meta. El saldo definitivo no se suma a la programación del Plan Indicativo. Obligaciones es causación de cuentas; no es una etapa independiente de facturación. Las etapas no se suman entre sí.</p></article>';
   }
   function pendingSources(){
     const requested=['estados','facturacion'];
@@ -265,7 +269,7 @@
   function start(rows){
     return '<section class="asi32-block asi32-home-intro">'+
       pageTitle('Inicio · Seguimiento del cuatrienio 2024–2027',
-        'Consulta de metas producto con información física y financiera exclusivamente de la Matriz de Control.',
+        'Consulta de metas producto con información física y financiera de la matriz y del Plan de Acción 2026 3T.',
         'Así cumplimos · 3.2')+
       '<div class="asi32-home-lead"><strong>Vista general</strong><span>Elige vigencia, línea, sector, programa o dependencia para actualizar todas las cifras de esta página.</span><button class="asi32-owner-shortcut" data-asi-show-exec type="button">Ver gráfica de las 8 secretarías ↗</button>'+sources.shortcut()+'</div>'+
       '<div class="asi32-home-main-grid">'+homeProgress(rows)+homeFinance(rows)+'</div></section>'+
@@ -284,19 +288,19 @@
     return '<section class="asi32-block">'+pageTitle('Plan de Desarrollo · Programación y seguimiento por línea','Comparación por línea y vigencia. Desplázate dentro de la tabla para consultar todos los campos.','Plan 2024–2027')+
       '<div class="asi32-table-scroll" tabindex="0" role="region" aria-label="Matriz anual por línea estratégica"><table class="asi32-table asi32-plan-table"><thead><tr><th>Línea estratégica</th><th>Año</th><th>Reportes físicos</th><th>Promedio físico</th><th>Programación Indicativo COP</th><th>Saldo definitivo COP</th><th>Pagos COP</th><th>Pagos / saldo</th><th>Explorar</th></tr></thead><tbody>'+
       lines.map(x=>yearsToDisplay().map(i=>{const b=budget(x.rows,i),n=x.rows.filter(r=>Number.isFinite(r.physical[i])).length;
-        return '<tr><th scope="row">'+esc(x.name)+'</th><td>'+years[i]+'</td><td>'+n+' / '+x.rows.length+'</td><td>'+pct(physical(x.rows,i))+'</td><td>'+money.format(sum(x.rows.map(r=>r.indicative[i])))+'</td><td>'+esc(b.n?money.format(b.b):'Sin reporte')+'</td><td>'+esc(b.n?money.format(b.p):'Sin reporte')+'</td><td>'+pct(financialRatio(x.rows,i))+'</td><td><button type="button" class="asi32-action" data-asi-drill="line" data-index="'+x.id+'">Ver metas</button></td></tr>';
+        return '<tr><th scope="row">'+esc(x.name)+'</th><td>'+yearLabel(years[i])+'</td><td>'+n+' / '+x.rows.length+'</td><td>'+pct(physical(x.rows,i))+'</td><td>'+money.format(sum(x.rows.map(r=>r.indicative[i])))+'</td><td>'+esc(b.n?money.format(b.b):'Sin reporte')+'</td><td>'+esc(b.n?money.format(b.p):'Sin reporte')+'</td><td>'+pct(financialRatio(x.rows,i))+'</td><td><button type="button" class="asi32-action" data-asi-drill="line" data-index="'+x.id+'">Ver metas</button></td></tr>';
       }).join('')).join('')+'</tbody></table></div><p class="asi32-source">Programación: Plan Indicativo AV, CI, DU y FG. Ejecución: resúmenes de los planes de acción; blancos excluidos del promedio, nunca tratados como cero. La programación no equivale al saldo definitivo. Las cifras de cada línea respetan los filtros; el botón permite consultar sus metas.</p>'+goPlanButton()+'</section>'+sources.poai(rows)+sources.independent();
   }
   function grouping(rows,kind){
     const dict=catalog[ids(kind)];const title=kind==='line'?'Líneas estratégicas':kind==='sector'?'Sectores MGA':kind==='program'?'Programas':'Dependencias responsables';
     const desc='Explora '+title.toLowerCase()+' y profundiza hasta la ficha de cada meta.';
     return '<section class="asi32-block">'+pageTitle(title,desc,'Visor por clasificación')+'<div class="asi32-section-grid">'+dict.map((value,index)=>{
-      const sub=rows.filter(r=>r[kind]===index);if(!sub.length)return '';
+      const sub=kind==='owner'?ownerScope(rows,index):rows.filter(r=>r[kind]===index);if(!sub.length)return '';
       return '<article class="asi32-group"><span class="asi32-eyebrow">'+sub.length+' metas asociadas</span><h3>'+esc(value)+'</h3><div class="asi32-pills"><span class="asi32-pill">'+unique(sub.map(r=>r.sector))+' sectores</span><span class="asi32-pill">'+unique(sub.map(r=>r.program))+' programas</span></div>'+
         '<div class="asi32-class-chart" aria-label="Avance físico por vigencia">'+yearsToDisplay().map(i=>{
           const v=physical(sub,i),count=sub.filter(r=>Number.isFinite(r.physical[i])).length;
-          return '<div class="asi32-class-row" data-asi-class-row><b>'+years[i]+'</b>'+bar(v,colorYear[i])+'<strong>'+pct(v)+'</strong><small>'+count+' / '+sub.length+' reportes · Pagos / saldo: '+pct(financialRatio(sub,i))+'</small></div>';
-        }).join('')+'</div><p class="asi32-source">Física: promedio simple de metas informadas, escala de barras 0–100 % (valor exacto visible). Programado '+(state.year==='all'?'2024–2027':state.year)+': '+compact(stat(sub).indicative)+' · '+unique(sub.map(r=>r.owner))+' responsables. Pagos / saldo usa las mismas metas con ambos campos numéricos.</p>'+
+          return '<div class="asi32-class-row" data-asi-class-row><b>'+yearLabel(years[i])+'</b>'+bar(v,colorYear[i])+'<strong>'+pct(v)+'</strong><small>'+count+' / '+sub.length+' reportes · Pagos / saldo: '+pct(financialRatio(sub,i))+'</small></div>';
+        }).join('')+'</div><p class="asi32-source">Física: promedio simple de metas informadas, escala de barras 0–100 % (valor exacto visible). Programado '+(state.year==='all'?'2024–2027':state.year)+': '+compact(stat(sub).indicative)+' · '+unique(sub.map(r=>ownerAt(r,latestReported())))+' responsables. Pagos / saldo usa las mismas metas con ambos campos numéricos.</p>'+
         '<button class="asi32-action" type="button" data-asi-drill="'+kind+'" data-index="'+index+'">'+(kind==='owner'?'Ver ficha y todas las metas':'Explorar metas')+' ↗</button></article>';
     }).join('')+'</div></section>';
   }
@@ -304,14 +308,15 @@
     const meta=details[r.id];
     const which=yearsToDisplay();const annual=which.map(i=>{
       const p=r.physical[i],b=r.action[i],paid=r.paid[i];
-      return '<div class="asi32-finance"><strong>'+years[i]+'</strong>'+bar(p,colorYear[i])+'<strong>'+pct(p)+'</strong></div>'+
+      return '<div class="asi32-finance"><strong>'+yearLabel(years[i])+'</strong>'+bar(p,colorYear[i])+'<strong>'+pct(p)+'</strong></div>'+
         '<small>Programación física: '+esc(Number.isFinite(meta?.targets[i])?quantity.format(meta.targets[i])+' '+meta.unit:'Sin dato')+' · Programación presupuestal: '+compact(r.indicative[i])+'. '+(Number.isFinite(b)?'Saldo definitivo: '+compact(b)+' · Pagos: '+compact(paid):'Sin ejecución presupuestal registrada')+'</small>';
     }).join('');
     return '<article class="asi32-goal" id="asi32-meta-'+r.id+'" tabindex="-1"><div class="asi32-goal-meta"><span class="asi32-goal-number">META '+r.id+'</span><small>BPIN '+esc(r.bpin||'no informado')+'</small></div>'+
-      '<h3>'+esc(r.name)+'</h3><div class="asi32-pills"><span class="asi32-pill">'+esc(catalog.owners[r.owner])+'</span><span class="asi32-pill">'+esc(catalog.lines[r.line])+'</span></div>'+
+      '<h3>'+esc(r.name)+'</h3><div class="asi32-pills"><span class="asi32-pill">'+esc(catalog.owners[ownerAt(r,latestReported())])+'</span><span class="asi32-pill">'+esc(catalog.lines[r.line])+'</span></div>'+
       '<small><strong>Sector:</strong> '+esc(catalog.sectors[r.sector])+'</small><small><strong>Programa:</strong> '+esc(catalog.programs[r.program])+'</small>'+
       '<small><strong>Indicador '+esc(meta?.code)+':</strong> '+esc(meta?.indicator)+' · Unidad: '+esc(meta?.unit)+'</small>'+sources.goalInfo(r)+annual+
-      '<details class="asi32-source"><summary>Fuente y metodología de la meta</summary><p>Plan Indicativo, fila '+meta?.row+'. Línea base: '+esc(meta?.base??'Sin dato')+'; valor esperado del cuatrienio: '+esc(meta?.expected??'Sin dato')+' '+esc(meta?.unit)+'. Tipo: '+esc(meta?.type)+'; acumulación: '+esc(meta?.accumulation)+'. Fuente de línea base: '+esc(meta?.source||'No informada')+'.</p><p>Porcentajes físicos reportados en Acción 2024 AG'+meta?.actionRows[0]+' y Acción 2025 AP'+meta?.actionRows[1]+'. Finanzas: AI:AM / AR:AV en las mismas filas resumen. Los porcentajes físicos no se suman entre vigencias. La programación física y el porcentaje de actividades ejecutadas son medidas distintas.</p></details></article>';
+      (which.includes(2)?'<small data-asi-meta-2026><strong>2026 3T:</strong> corte 30/09/2026 · fila '+meta?.action2026?.sourceRow+' · '+(meta?.action2026?.activities.length||0)+' actividades. Responsable del corte: '+esc(meta?.action2026?.agency)+'. Porcentaje presupuestal del Excel: '+pct(meta?.action2026?.budgetPct)+' (RP / saldo). Códigos de indicador del archivo 3T: '+esc([meta?.action2026?.info?.indicatorCode].flat().filter(v=>v!=null).join(' · '))+'</small>':'')+
+      '<details class="asi32-source"><summary>Fuente y metodología de la meta</summary><p>Plan Indicativo, fila '+meta?.row+'. Línea base: '+esc(meta?.base??'Sin dato')+'; valor esperado del cuatrienio: '+esc(meta?.expected??'Sin dato')+' '+esc(meta?.unit)+'. Tipo: '+esc(meta?.type)+'; acumulación: '+esc(meta?.accumulation)+'. Fuente de línea base: '+esc(meta?.source||'No informada')+'.</p><p>Porcentajes físicos reportados en Acción 2024 AG'+meta?.actionRows[0]+' y Acción 2025 AP'+meta?.actionRows[1]+'. Finanzas: AI:AM / AR:AV en las mismas filas resumen. Para 2026: Plan de Acción 3T, columna AU y etapas AW:BA, fila '+meta?.action2026?.sourceRow+', corte 30/09/2026. Los porcentajes físicos no se suman entre vigencias. La programación física y el porcentaje de actividades ejecutadas son medidas distintas.</p></details></article>';
   }
   function metas(rows){
     return '<section class="asi32-block">'+pageTitle('Metas producto','Cada meta conserva su redacción del Excel, sector, programa, responsable, programación y ejecución por año.','Seguimiento desde la matriz')+
@@ -320,19 +325,19 @@
   function indicatorPage(rows){
     return '<section class="asi32-block">'+pageTitle('Indicadores de metas producto','Catálogo de indicadores del Plan Indicativo asociado a cada meta, con unidad, programación y procedencia.','Variables de la fuente')+
       '<p class="asi32-sub">'+rows.length+' asociaciones meta–indicador. Un código puede aparecer en varias metas; no se presenta este conteo como indicadores únicos.</p>'+
-      '<div class="asi32-table-scroll" tabindex="0" role="region" aria-label="Indicadores y programación física"><table class="asi32-table asi32-indicator-table"><thead><tr><th>Meta / código</th><th>Indicador</th><th>Unidad</th><th>Línea base</th><th>Esperado cuatrienio</th>'+yearsToDisplay().map(i=>'<th>'+years[i]+' · Programación / reporte físico</th>').join('')+'<th>Tipo y acumulación</th><th>Procedencia</th></tr></thead><tbody>'+
+      '<div class="asi32-table-scroll" tabindex="0" role="region" aria-label="Indicadores y programación física"><table class="asi32-table asi32-indicator-table"><thead><tr><th>Meta / código</th><th>Indicador</th><th>Unidad</th><th>Línea base</th><th>Esperado cuatrienio</th>'+yearsToDisplay().map(i=>'<th>'+yearLabel(years[i])+' · Programación / reporte físico</th>').join('')+'<th>Tipo y acumulación</th><th>Procedencia</th></tr></thead><tbody>'+
       rows.map(r=>{const d=details[r.id];return '<tr><th scope="row"><button type="button" class="asi32-meta-link" data-asi-open-meta="'+r.id+'">Meta '+r.id+'</button><br>'+esc(d.code)+'</th><td>'+esc(d.indicator)+'</td><td>'+esc(d.unit)+'</td><td>'+esc(d.base??'Sin dato')+'</td><td>'+esc(d.expected??'Sin dato')+'</td>'+yearsToDisplay().map(i=>'<td>'+esc(d.targets[i]??'Sin dato')+' '+esc(d.unit)+'<br>Reporte físico: '+pct(r.physical[i])+'</td>').join('')+'<td>'+esc(d.type)+' · '+esc(d.accumulation)+'</td><td>Plan Indicativo K'+d.row+':AA'+d.row+'<br>Fuente de línea base: '+esc(d.source||'Sin dato')+'</td></tr>';}).join('')+'</tbody></table></div><p class="asi32-source">Los valores esperados conservan la unidad del Excel. El reporte físico es el porcentaje de seguimiento del Plan de Acción; no se transforma en una cantidad ejecutada del indicador. Se requiere validación institucional para certificar resultados, ponderaciones o acumulados.</p></section>';
   }
   function detailOwner(rows){
     const idx=state.detailOwner;if(idx===null)return grouping(rows,'owner');
-    const label=catalog.owners[idx],sub=rows.filter(r=>r.owner===idx);
+    const label=catalog.owners[idx],sub=ownerScope(rows,idx);
     const fullLabel=label==='Secretaría de Gobierno'?'Secretaría General y de Gobierno':label;
     const s=stat(sub),yy=latestReported(),fin=budget(sub,yy);
     return '<section class="asi32-block"><button type="button" class="asi32-action asi32-action--ghost" data-asi-back>← Regresar al '+(returnTab==='ejecutivo'?'consolidado':'listado de dependencias')+'</button>'+
-      '<header class="asi32-detail-banner"><span class="asi32-eyebrow" style="color:#bdecd3">Detalle institucional · '+(state.year==='all'?'Cuatrienio 2024–2027':years[yy])+'</span><h2>'+esc(fullLabel)+'</h2><p>Información de la entidad y sus metas, según los filtros generales.'+(fullLabel!==label?' El Plan Indicativo identifica este responsable como «'+esc(label)+'»; los informes institucionales usan su nombre completo.':'')+'</p></header>'+
+      '<header class="asi32-detail-banner"><span class="asi32-eyebrow" style="color:#bdecd3">Detalle institucional · '+(state.year==='all'?'Cuatrienio 2024–2027':yearLabel(years[yy]))+'</span><h2>'+esc(fullLabel)+'</h2><p>Información de la entidad y sus metas, según los filtros generales. En cuatrienio completo, la cartera corresponde a responsables de 2026 3T y las series históricas muestran esas mismas metas.'+(fullLabel!==label?' El Plan Indicativo identifica este responsable como «'+esc(label)+'»; los informes institucionales usan su nombre completo.':'')+'</p></header>'+
       '<div class="asi32-grid-3"><article class="asi32-card"><h3>Información estratégica</h3><p class="asi32-sub">Estructura de la entidad dentro del plan</p>'+[
         [unique(sub.map(r=>r.line)),'Líneas estratégicas'],[unique(sub.map(r=>r.sector)),'Sectores MGA'],[unique(sub.map(r=>r.program)),'Programas'],[sub.length,'Metas producto']].map(x=>'<div class="asi32-finance" style="grid-template-columns:55px 1fr"><strong style="font-size:24px;color:#0b8653">'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('')+'</article>'+
-      '<article class="asi32-card"><h3>Presupuesto de la entidad</h3><p class="asi32-sub">Saldo definitivo del Plan de Acción '+years[yy]+(state.year==='all'?' · Última vigencia con reporte':'')+'</p><strong style="font-size:clamp(22px,2.5vw,34px);color:#106a47">'+compact(fin.n?fin.b:null)+'</strong><p>Pagos informados: <strong>'+compact(fin.n?fin.p:null)+'</strong></p><p class="asi32-source">'+fin.n+' de '+sub.length+' metas con datos financieros. Plan Indicativo '+(state.year==='all'?'2024–2027':state.year)+': '+compact(s.indicative)+' programados.</p></article>'+
+      '<article class="asi32-card"><h3>Presupuesto de la entidad</h3><p class="asi32-sub">Saldo definitivo del Plan de Acción '+yearLabel(years[yy])+(state.year==='all'?' · Última vigencia con reporte':'')+'</p><strong style="font-size:clamp(22px,2.5vw,34px);color:#106a47">'+compact(fin.n?fin.b:null)+'</strong><p>Pagos informados: <strong>'+compact(fin.n?fin.p:null)+'</strong></p><p class="asi32-source">'+fin.n+' de '+sub.length+' metas con datos financieros. Plan Indicativo '+(state.year==='all'?'2024–2027':state.year)+': '+compact(s.indicative)+' programados.</p></article>'+
       '<article class="asi32-card"><h3>Resultados y soportes</h3><p class="asi32-sub">'+evidenceRows(sub).length+' documentos revisados para esta selección</p><p>Los documentos se presentan con su entidad, actividad, periodo y fuente. No certifican por sí solos el cumplimiento total de la meta.</p><button type="button" class="asi32-action asi32-action--ghost" data-asi-results>Consultar resultados documentados</button></article></div></section><section class="asi32-block">'+pairedExecution(sub)+'</section>'+goalComparison(sub)+evidenceSection(sub)+metas(sub);
   }
   function goalComparison(rows){
@@ -340,7 +345,7 @@
       {label:'Meta '+r.id+' · Física',value:r.physical[i],color:'#e6b322',goal:r.id},
       {label:'Meta '+r.id+' · Pagos / saldo',value:Number.isFinite(r.paid[i])&&Number.isFinite(r.action[i])&&r.action[i]>0?r.paid[i]/r.action[i]:null,color:'#138151',goal:r.id}
     ]);
-    return '<section class="asi32-block"><article class="asi32-card asi32-goal-chart"><h3>Comparación de metas de la entidad · '+years[i]+'</h3><p class="asi32-sub">'+(state.year==='all'?'Última vigencia con ejecución documentada en la matriz. ':'')+rows.length+' metas. Desplázate horizontalmente y selecciona el número para abrir su ficha.</p>'+columns(items,'Avance físico y pagos por meta de la entidad')+'<p class="asi32-source">Dos columnas por meta: porcentaje físico reportado y pagos / saldo definitivo positivo. Cero informado se conserva como 0 %; un campo vacío o denominador cero se muestra sin reporte. Escala compartida de base cero, con referencia mínima de 100 %; los valores por encima de 100 % se conservan.</p></article></section>';
+    return '<section class="asi32-block"><article class="asi32-card asi32-goal-chart"><h3>Comparación de metas de la entidad · '+yearLabel(years[i])+'</h3><p class="asi32-sub">'+(state.year==='all'?'Última vigencia con ejecución documentada: 2026 3T. ':'')+rows.length+' metas. Desplázate horizontalmente y selecciona el número para abrir su ficha.</p>'+columns(items,'Avance físico y pagos por meta de la entidad')+'<p class="asi32-source">Dos columnas por meta: porcentaje físico reportado y pagos / saldo definitivo positivo. Cero informado se conserva como 0 %; un campo vacío o denominador cero se muestra sin reporte. Escala compartida de base cero, con referencia mínima de 100 %; los valores por encima de 100 % se conservan.</p></article></section>';
   }
   function content(rows){
     switch(state.tab){
@@ -360,7 +365,7 @@
   function renderFilters(){
     const node=root.querySelector('[data-asi-filters]');if(!node)return;
     const defs=[
-      ['year','Vigencia',[['all','Cuatrienio completo (2024–2027)'],...years.map(y=>[String(y),String(y)])]],
+      ['year','Vigencia',[['all','Cuatrienio completo (2024–2027)'],...years.map(y=>[String(y),yearLabel(y)])]],
       ['line','Línea estratégica',[['all','Todas las líneas'],...catalog.lines.map((s,i)=>[String(i),s])]],
       ['sector','Sector MGA',[['all','Todos los sectores'],...catalog.sectors.map((s,i)=>[String(i),s])]],
       ['program','Programa',[['all','Todos los programas'],...catalog.programs.map((s,i)=>[String(i),s])]],
@@ -376,7 +381,7 @@
     const active=state.tab==='detalle'?'dependencias':state.tab;
     nav.innerHTML=sections.map(x=>'<button type="button" role="tab" id="asi32-tab-'+x[0]+'" aria-controls="asi32-panel" data-asi-tab="'+x[0]+'" aria-selected="'+(active===x[0])+'" tabindex="'+(active===x[0]?'0':'-1')+'">'+visualIcon(tabIcons[x[0]])+'<span>'+esc(x[1])+'</span></button>').join('');
   }
-  function renderContent(){const dest=root.querySelector('[data-asi-body]');if(dest){dest.innerHTML=content(selectedRows());decorateContent(dest);dest.setAttribute('aria-labelledby','asi32-tab-'+(state.tab==='detalle'?'dependencias':state.tab));}}
+  function renderContent(){const dest=root.querySelector('[data-asi-body]');if(dest){dest.innerHTML=executionNotice()+content(selectedRows());decorateContent(dest);dest.setAttribute('aria-labelledby','asi32-tab-'+(state.tab==='detalle'?'dependencias':state.tab));}}
   function render(){renderFilters();renderTopCards();renderNav();renderContent();}
   root.addEventListener('change',event=>{
     const filter=event.target.closest('[data-asi-filter]');if(!filter)return;
@@ -420,7 +425,7 @@
   root.innerHTML='<header class="asi32-hero asi32-hero--compact" aria-label="Así cumplimos, visor del Plan de Desarrollo">'+
     '<div class="asi32-hero-content"><span class="asi32-kicker">SUBACHOQUE · EL MEJOR PLAN · 2024–2027</span>'+
     '<h1>Así cumplimos</h1><p>Seguimiento del Plan de Desarrollo con datos trazables de la matriz municipal.</p></div>'+
-    '<div class="asi32-hero-aside"><strong>Datos de la matriz</strong><span>Plan Indicativo · Planes de Acción</span></div></header>'+
+    '<div class="asi32-hero-aside"><strong>Cuatrienio + 2026 3T</strong><span>Matriz · Plan de Acción enero–septiembre 2026</span></div></header>'+
     '<div class="asi32-filters" data-asi-filters aria-label="Filtros del visor"></div>'+
     '<div class="asi32-topmetrics" data-asi-kpis aria-label="Indicadores generales de la selección"></div>'+
     '<nav class="asi32-nav" role="tablist" aria-label="Secciones de Así cumplimos" data-asi-tabs></nav>'+
@@ -438,14 +443,20 @@
       const base64=(await response.text()).trim();
       if(!base64||typeof DecompressionStream!=='function')throw new Error('No fue posible descomprimir los registros en este navegador.');
       const bytes=Uint8Array.from(atob(base64),ch=>ch.charCodeAt(0));
-      const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+      let data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
       if(data.s!==1||data.g.length!==109||data.o.length!==8||data.l.length!==6||data.sct.length!==19||data.pr.length!==29||Object.keys(data.details||{}).length!==109)throw new Error('La fuente no superó la verificación estructural.');
+      const q3Response=await fetch('data/plan-accion-2026-3t.gz.b64.txt',{cache:'no-store'});
+      if(!q3Response.ok)throw new Error('No se pudo cargar el Plan de Acción 2026 3T.');
+      const q3Bytes=Uint8Array.from(atob((await q3Response.text()).trim()),ch=>ch.charCodeAt(0));
+      const q3=await new Response(new Blob([q3Bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+      if(!window.TI32Execution2026)throw new Error('No se pudo cargar la integración del corte 2026.');
+      data=window.TI32Execution2026.integrate(data,q3);execution2026=data.execution2026;
       catalog={lines:data.l,sectors:data.sct,programs:data.pr,owners:data.o};
       details=data.details||{};
       goals=data.g.map(row);
       if(unique(goals.map(g=>g.id))!==109)throw new Error('Metas duplicadas o incompletas.');
       if(!window.TI32Sources)throw new Error('No se pudo cargar la consulta de hojas originales.');
-      sources=window.TI32Sources.create({root,getState:()=>state,getDetails:()=>details,navigate:tab=>{state.tab=tab;renderNav();renderContent();}});
+      sources=window.TI32Sources.create({root,getState:()=>state,getDetails:()=>details,getExecution2026:()=>execution2026,navigate:tab=>{state.tab=tab;renderNav();renderContent();}});
       await sources.load();
       const documentary=await fetch('data/asi-cumplimos-32-evidencias.json',{cache:'no-store'});
       if(!documentary.ok)throw new Error('No se pudo comprobar el inventario de soportes documentales.');

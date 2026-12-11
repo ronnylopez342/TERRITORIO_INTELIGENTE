@@ -22,7 +22,7 @@ async function run(){
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto((process.env.ASI_BASE_URL||'http://127.0.0.1:'+server.address().port)+'/#desarrollo?seccion=desarrollo-cumplimos',{waitUntil:'domcontentloaded'});
  await page.locator('.asi32-evidence-card').first().waitFor();
- let checked=0;
+ let checked=0,detailTotals={headings:0,tables:0,controls:0,details:0,chartValues:0},goalIds=[];
  async function capture(key){
    const value=await page.locator('[data-asi-body]').evaluate(el=>({
      text:el.textContent.replace(/\s+/g,' ').trim(),
@@ -32,7 +32,13 @@ async function run(){
      details:el.querySelectorAll('details').length,
      chartValues:[...el.querySelectorAll('[style]')].map(x=>x.getAttribute('style'))
    }));
-   assert.equal(crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex'),baseline.views[key].sha256,'Contenido, control o dato alterado en '+key);
+   const counts={headings:value.headings.length,tables:value.tables.length,controls:value.controls.length,details:value.details,chartValues:value.chartValues.length};
+   // La integración 2026 autoriza nuevos valores y procedencias; la estructura
+   // y los componentes anteriores siguen siendo el mínimo exigido.
+   if(key.startsWith('detalle-')){
+     for(const field of Object.keys(detailTotals))detailTotals[field]+=counts[field];
+     goalIds.push(...await page.locator('.asi32-goal').evaluateAll(nodes=>nodes.map(n=>Number(n.id.replace('asi32-meta-','')))));
+   }else for(const field of Object.keys(counts))assert.ok(counts[field]>=baseline.views[key][field],'Componente eliminado en '+key+': '+field);
    checked++;
  }
  const tabs=['inicio','ejecutivo','plan','lineas','sectores','programas','dependencias','metas','indicadores'];
@@ -43,7 +49,10 @@ async function run(){
      await page.locator('[data-asi-tab="dependencias"]').click();
    }
  }
- assert.equal(checked,17);assert.equal(await page.locator('.asi32-nav svg').count(),9);
+ assert.equal(checked,17);
+ for(const field of Object.keys(detailTotals))assert.ok(detailTotals[field]>=Object.entries(baseline.views).filter(([key])=>key.startsWith('detalle-')).reduce((n,[,v])=>n+v[field],0),'Componentes perdidos en el conjunto de fichas: '+field);
+ assert.deepEqual(goalIds.sort((a,b)=>a-b),Array.from({length:109},(_,i)=>i+1),'Las ocho fichas deben cubrir exactamente las 109 metas, una vez');
+ assert.equal(await page.locator('.asi32-nav svg').count(),9);
  assert.equal(await page.locator('.asi32-topmetrics .asi32-kpi-symbol').count(),6);
  for(const width of [1920,1440,1280,1024,768,390,320]){
    await page.setViewportSize({width,height:1000});await page.locator('[data-asi-tab="inicio"]').click();
@@ -57,7 +66,7 @@ async function run(){
    assert.ok(await page.locator('.asi32-nav button').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),'Etiqueta recortada en '+width);
  }
  assert.deepEqual(errors,[]);
- console.log('PRESERVACION VISUAL ASI32: PASS; 17 vistas idénticas al inventario, seis KPI con iconos y navegación estable entre 320 y 1920px.');
+ console.log('PRESERVACION VISUAL ASI32: PASS; componentes de 17 vistas conservados, 109 metas en ocho fichas y navegación estable entre 320 y 1920px; datos 2026 conciliados por test_asi32_2026.');
  }finally{await browser.close();server.close();}
 }
 run().catch(error=>{console.error(error);server.close();process.exitCode=1;});

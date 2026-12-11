@@ -5,6 +5,9 @@ const zlib=require('node:zlib');
 const root=path.resolve(__dirname,'..'),dest=path.join(root,'screenshots');
 const data=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'data/asi-cumplimos-32.gz.b64.txt'),'utf8').trim(),'base64')));
 const archive=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'data/asi-cumplimos-32-fuentes.gz.b64.txt'),'utf8').trim(),'base64')));
+const quarter=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'data/plan-accion-2026-3t.gz.b64.txt'),'utf8').trim(),'base64')));
+const merged=require('../js/asi-cumplimos-2026.js').integrate(data,quarter);
+const owner2026=id=>merged.details[id].action2026.ownerIndex;
 const evidence=JSON.parse(fs.readFileSync(path.join(root,'data/asi-cumplimos-32-evidencias.json'),'utf8'));
 const server=http.createServer((req,res)=>{
  const rel=decodeURIComponent((req.url||'/').split('?')[0]).replace(/^\/+/, '')||'index.html';
@@ -98,9 +101,10 @@ async function run(){
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:path.join(dest,'asi32-inicio-desktop.png'),fullPage:true});
   await page.locator(rootSel+'[data-asi-filter="year"]').selectOption('2026');
-  await page.waitForFunction(()=>document.querySelector('#desarrollo-cumplimos .asi32-home-annual')?.textContent.includes('Sin reporte'),null,{timeout:12000});
-  assert.equal(await page.locator(rootSel+'.asi32-home-annual-value').count(),0);
-  assert.equal(await page.locator(rootSel+'.asi32-home-missing').count(),1);
+  await page.waitForFunction(()=>document.querySelector('#desarrollo-cumplimos .asi32-home-annual')?.textContent.includes('64,9'),null,{timeout:12000});
+  assert.equal(await page.locator(rootSel+'.asi32-home-annual-value').count(),1);
+  assert.equal(await page.locator(rootSel+'.asi32-home-missing').count(),0);
+  assert.match(await page.locator(rootSel+'.asi32-home-finance').innerText(),/14.098,5/);
   assert.equal(await page.locator(rootSel+'.asi32-evidence-card').count(),0,'No inventar informes 2026');
   assert.equal(await page.locator(rootSel+'[data-asi-publication]').count(),0,'No trasladar noticias de 2025 a 2026');
   await page.locator(rootSel+'[data-asi-filter="year"]').selectOption('2024');
@@ -123,7 +127,7 @@ async function run(){
   await page.locator(rootSel+'[data-asi-pending]').screenshot({path:path.join(dest,'asi32-fuentes-pendientes-desktop.png'),style:'#siteHeader{visibility:hidden!important}'});
   await page.locator(rootSel+'.asi32-stages').screenshot({path:path.join(dest,'asi32-finanzas-desktop.png')});
   const title=await page.locator(rootSel+'[data-asi-owner-section] .asi32-blockhead h2').innerText();
-  assert.match(title,/2025/);
+  assert.match(title,/2026.*3T/);
   assert.match(title,/secretarías y entidades/i);
   const legend=await page.locator(rootSel+'.asi32-owner-legend').innerText();
   assert.match(legend,/Ejecución física/);
@@ -138,10 +142,14 @@ async function run(){
   });
   await page.screenshot({path:path.join(dest,'asi32-consolidado-desktop.png')});
   await page.locator(rootSel+'[data-asi-filter="year"]').selectOption('2026');
+  assert.equal(await page.locator(rootSel+'.asi32-owner-group').count(),8);
+  assert.equal(await page.locator(rootSel+'.asi32-owner-no-data').count(),0);
+  assert.equal(await page.locator(rootSel+'.asi32-stages .asi32-home-missing').count(),0);
+  assert.equal(await page.locator(rootSel+'.asi32-paired .asi32-home-missing').count(),0);
+  await page.locator(rootSel+'[data-asi-filter="year"]').selectOption('2027');
   assert.equal(await page.locator(rootSel+'.asi32-owner-group').count(),0);
-  assert.match(await page.locator(rootSel+'.asi32-owner-no-data').innerText(),/Sin reporte de ejecución para 2026/);
+  assert.match(await page.locator(rootSel+'.asi32-owner-no-data').innerText(),/Sin reporte de ejecución para 2027/);
   assert.equal(await page.locator(rootSel+'.asi32-stages .asi32-home-missing').count(),5);
-  assert.equal(await page.locator(rootSel+'.asi32-paired .asi32-home-missing').count(),2);
   await page.locator(rootSel+'[data-asi-filter="year"]').selectOption('2024');
   assert.equal(await page.locator(rootSel+'.asi32-owner-group').count(),8);
   assert.match(await page.locator(rootSel+'[data-asi-owner-section] .asi32-blockhead').innerText(),/2024/);
@@ -159,13 +167,13 @@ async function run(){
   // Cada una de las ocho fichas debe corresponder exactamente a sus metas de la fuente.
   for(let owner=0;owner<data.o.length;owner++){
     await page.locator(rootSel+'.asi32-owner-group[data-asi-owner="'+owner+'"]').click();
-    const expected=data.g.filter(g=>g[4]===owner).map(g=>g[0]);
+    const expected=data.g.filter(g=>owner2026(g[0])===owner).map(g=>g[0]);
     const actual=await page.locator(rootSel+'.asi32-goal').evaluateAll(nodes=>nodes.map(n=>Number(n.id.replace('asi32-meta-',''))));
     assert.deepEqual(actual,expected,'Metas incorrectas de '+data.o[owner]);
     const expectedName=data.o[owner]==='Secretaría de Gobierno'?'Secretaría General y de Gobierno':data.o[owner];
     assert.equal(await page.locator(rootSel+'.asi32-detail-banner h2').innerText(),expectedName);
     assert.equal(await page.locator(rootSel+'[data-asi-tab]').count(),9);
-    const supported=evidence.records.filter(r=>data.g.some(g=>g[0]===r.goal&&g[4]===owner));
+    const supported=evidence.records.filter(r=>data.g.some(g=>g[0]===r.goal&&owner2026(g[0])===owner));
     assert.equal(await page.locator(rootSel+'.asi32-evidence-card').count(),supported.length,'No atribuir soportes a otra entidad');
     if(owner===1){
       await page.locator(rootSel+'.asi32-goal-chart').screenshot({path:path.join(dest,'asi32-metas-entidad-desktop.png')});
@@ -294,8 +302,37 @@ async function run(){
   await page.locator(rootSel+'[data-asi-tab="ejecutivo"]').click();
   await page.locator(rootSel+'.asi32-owner-group').nth(1).click();
   await page.locator(rootSel+'.asi32-goal-chart').screenshot({path:path.join(dest,'asi32-metas-entidad-mobile.png')});
+  // El filtro y las 109 fichas leen el mismo corte 2026, no la hoja vacía.
+  await page.locator(rootSel+'[data-asi-filter="year"]').selectOption('2026');
+  await page.locator(rootSel+'[data-asi-tab="metas"]').click();
+  await page.locator(rootSel+'[data-asi-filter="owner"]').selectOption('4');
+  assert.equal(await page.locator(rootSel+'.asi32-goal').count(),15);
+  assert.equal((await page.locator(rootSel+'.asi32-kpi').nth(4).locator('strong').innerText()).trim(),'1');
+  await page.locator(rootSel+'[data-asi-filter="owner"]').selectOption('all');
+  const physical2026=await page.locator(rootSel+'.asi32-goal').evaluateAll(nodes=>nodes.map(n=>({id:Number(n.id.replace('asi32-meta-','')),pct:n.querySelector('.asi32-finance>strong:last-child').textContent.trim()})));
+  assert.equal(physical2026.length,109);
+  const percentFormat=new Intl.NumberFormat('es-CO',{maximumFractionDigits:1});
+  for(const actual of physical2026)assert.equal(actual.pct,percentFormat.format(quarter.period.metas.find(m=>m.id===actual.id).pct*100)+' %','Porcentaje 2026 distinto en meta '+actual.id);
+  await page.locator(rootSel+'#asi32-meta-101 [data-ti32-sheet="15"]').click();
+  assert.match(await page.locator(rootSel+'.asi32-source-dialog').innerText(),/2026 3T/);
+  assert.equal(await page.locator(rootSel+'.asi32-source-dialog tbody tr').count(),8,'Resumen y siete actividades de meta 101');
+  const export2026=page.waitForEvent('download');
+  await page.locator(rootSel+'[data-ti32-download]').click();
+  const downloaded2026=await export2026;
+  assert.equal(downloaded2026.suggestedFilename(),'plan-accion-2026-3t-meta-101.csv');
+  const stream2026=await downloaded2026.createReadStream(),chunks2026=[];
+  for await(const chunk of stream2026)chunks2026.push(chunk);
+  const csv2026=Buffer.concat(chunks2026).toString('utf8');
+  assert.ok(csv2026.includes('0.77812')&&csv2026.includes('2966034726.08'),'Exportación conserva AU y RP originales 2026');
+  await page.keyboard.press('Escape');
+  await page.locator(rootSel+'[data-asi-tab="inicio"]').click();
+  await page.locator(rootSel+'[data-pa-source-year="2026"]').click();
+  await page.waitForFunction(()=>document.querySelector('.pa-source-dialog [data-source-book]')?.value==='2026');
+  assert.equal(await page.locator('.pa-source-dialog [data-source-sheet] option').count(),5);
+  await page.keyboard.press('Escape');
+  await page.screenshot({path:path.join(dest,'asi32-2026-3t-mobile.png'),fullPage:true});
   assert.deepEqual(pageErrors,[],'Errores de ejecución del navegador');
-  console.log('ASÍ CUMPLIMOS 3.2: INICIO EN ORDEN, KPI ÚNICO, 109 METAS, 2024/2025 REALES, 2026/2027 SIN REPORTE Y MÓVIL: PASS.');
+  console.log('ASÍ CUMPLIMOS 3.2: INICIO EN ORDEN, KPI ÚNICO, 109 METAS, 2024/2025 REALES, 2026 3T INTEGRADO Y 2027 SIN REPORTE Y MÓVIL: PASS.');
  }finally{await browser.close();await new Promise(ok=>server.close(ok));}
 }
 run().catch(error=>{console.error(error);server.close();process.exitCode=1;});
