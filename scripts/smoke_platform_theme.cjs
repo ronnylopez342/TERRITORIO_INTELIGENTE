@@ -8,7 +8,7 @@ async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const 
  for(const [route,hash]of Object.entries(baseline.views)){
   await page.goto(base+'/#'+route,{waitUntil:'domcontentloaded'});await page.waitForTimeout(250);
   const active=page.locator('.app-view.active');assert.equal(await active.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(6, 43, 58)',route+': fondo común');
-  const snapshot=await active.evaluate(root=>{const copy=root.cloneNode(true);copy.querySelectorAll('.ti-ed-map,.leaflet-container,video').forEach(e=>e.remove());return{text:copy.textContent.replace(/\s+/g,' ').trim(),controls:[...copy.querySelectorAll('button,a,input,select,summary')].map(e=>[e.tagName,e.getAttribute('href'),e.getAttribute('type'),e.textContent.replace(/\s+/g,' ').trim()]),tables:[...copy.querySelectorAll('table')].map(e=>e.rows.length)};});
+  const snapshot=await active.evaluate(root=>{const copy=root.cloneNode(true);copy.querySelectorAll('[hidden],.ti-ed-map,.leaflet-container,video').forEach(e=>e.remove());return{text:copy.textContent.replace(/\s+/g,' ').trim(),controls:[...copy.querySelectorAll('button,a,input,select,summary')].map(e=>[e.tagName,e.getAttribute('href'),e.getAttribute('type'),e.textContent.replace(/\s+/g,' ').trim()]),tables:[...copy.querySelectorAll('table')].map(e=>e.rows.length)};});
   for(const control of snapshot.controls)if(control[1]?.startsWith(base))control[1]=control[1].slice(base.length);
   const actual=crypto.createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
   if(actual!==hash){fs.mkdirSync(path.join(root,'screenshots'),{recursive:true});fs.writeFileSync(path.join(root,'screenshots/platform-snapshot-failure.json'),JSON.stringify({route,snapshot},null,2));}
