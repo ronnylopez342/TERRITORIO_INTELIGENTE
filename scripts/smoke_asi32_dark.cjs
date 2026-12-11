@@ -74,10 +74,10 @@ async function run(){
  assert.equal(await page.locator('[data-asi-search]').evaluate(el=>getComputedStyle(el).outlineColor),'rgb(255, 208, 47)');
  await page.locator('[data-asi-tab="ejecutivo"]').hover();await audit('hover');
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:path.join(screenshots,'asi32-dark-inicio-mobile.png')});
- // La misma ventana mantiene el aspecto original al abrirse desde Plan de Acción.
+ // El tema global también cubre el visor abierto desde Plan de Acción.
  await page.locator('[data-asi-go-plan]').first().click();await page.locator('#desarrollo-accion [data-pa-source-open]').click();
  assert.equal(await page.locator('.pa-source-dialog').evaluate(el=>el.classList.contains('asi32-source-dark')),false);
- assert.equal(await page.locator('.pa-source-dialog').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');await page.keyboard.press('Escape');
+ assert.equal(await page.locator('.pa-source-dialog').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(10, 52, 69)');await page.keyboard.press('Escape');
  // Un error de consulta tampoco recupera los fondos claros de la ventana compartida.
  const failure=await browser.newPage({viewport:{width:1440,height:1000}});
  await failure.route('**/data/plan-fuentes-manifest.json',route=>route.fulfill({status:503,body:'Unavailable'}));

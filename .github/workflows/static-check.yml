@@ -68,6 +68,8 @@ jobs:
         run: node scripts/smoke_asi32_visual_preservation.cjs
       - name: Verificar tema oscuro completo y aislamiento de Así cumplimos
         run: node scripts/smoke_asi32_dark.cjs
+      - name: Verificar azul petróleo global y contenido de 33 vistas
+        run: node scripts/smoke_platform_theme.cjs
       - name: Guardar capturas de portada 2.3 sin letras partidas
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,6 +112,7 @@ jobs:
           name: evidencia-visual-plan33-cumplimiento42
           path: |
             screenshots/auditoria-plan33-2025.png
+            screenshots/platform-petroleum-*.png
             screenshots/auditoria-plan33-2026-3t.png
             screenshots/auditoria-plan33-movil.png
             screenshots/auditoria-plan33-tabs-2026-desktop.png
