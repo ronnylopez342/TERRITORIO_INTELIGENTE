@@ -617,8 +617,9 @@ async function configureHeroMedia() {
     console.info('Hero en modo ahorro de datos: se mantiene el poster estático.');
     return;
   }
-  if (await tryHeroVideo(HERO_REMOTE_VIDEO, 'Supabase')) return;
+  // La copia oficial servida con el portal evita esperar a un origen externo.
   if (await tryHeroVideo(HERO_LOCAL_VIDEO, 'local')) return;
+  if (await tryHeroVideo(HERO_REMOTE_VIDEO, 'Supabase')) return;
   activateHeroMode('none');
   console.warn('No se pudo cargar el hero desde Supabase ni desde el respaldo local. Se mantiene fondo oscuro.');
 }
