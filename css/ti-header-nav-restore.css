@@ -96,7 +96,10 @@
     grid-column: 3;
   }
 
-  body:has(.app-view[data-view="home"].active) #siteHeader:not(.scrolled) .menu-toggle {
+  /* El encabezado principal es compartido por TODAS las rutas:
+     no mostrar menú compacto hasta que exista desplazamiento real.
+     En móvil (<960px) se conserva el botón desde el inicio. */
+  #siteHeader:not(.scrolled) .nav-actions .menu-toggle {
     display: none !important;
   }
 
