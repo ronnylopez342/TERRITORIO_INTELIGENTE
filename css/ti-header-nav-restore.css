@@ -1,58 +1,84 @@
-/* Hotfix del encabezado principal.
-   El tema original escondia TODA la navegacion de escritorio desde 1399 CSS px.
-   Al haber retirado el logotipo, eso dejaba una franja vacia con solo lupa y hamburguesa.
-   Este ajuste conserva las rutas existentes y el menu movil debajo de 960px. */
-@media (min-width: 960px) and (max-width: 1399px) {
+#siteHeader .nav {
+  padding-inline: clamp(16px, 2.25vw, 44px) !important;
+}
+
+#siteHeader .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 16px);
+  margin-left: auto;
+}
+
+#siteHeader .nav-actions .nav-cta {
+  width: auto !important;
+  min-width: 86px !important;
+  height: 40px !important;
+  padding-inline: 18px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  background: #edf6fa !important;
+  color: #062b3a !important;
+  font-size: 13px !important;
+}
+
+#siteHeader .nav-actions .nav-cta:is(:hover, :focus-visible, .active) {
+  background: #bfe4ef !important;
+}
+
+#siteHeader .nav-actions .ti-header-search {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  color: #edf6fa;
+}
+
+#siteHeader .ti-header-search svg {
+  width: 25px;
+  height: 25px;
+}
+
+#siteHeader .nav-actions .menu-toggle {
+  margin-left: 0 !important;
+  width: 44px;
+  height: 44px;
+}
+
+@media (min-width: 960px) {
   #siteHeader .nav {
-    padding: 0 clamp(13px, 1.65vw, 26px) !important;
-    gap: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+    column-gap: 12px !important;
   }
+
   #siteHeader .nav-links {
+    grid-column: 2;
     display: flex !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
+    justify-content: center !important;
+    gap: clamp(16px, 2.2vw, 36px) !important;
     margin: 0 !important;
-    padding: 0 !important;
-    gap: clamp(7px, .7vw, 12px) !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    font-size: clamp(11px, .95vw, 13px) !important;
   }
+
   #siteHeader .nav-link {
     font-size: clamp(12px, 1.05vw, 15px) !important;
-    line-height: 1.2 !important;
-    white-space: nowrap !important;
-    padding: 8px 0 !important;
   }
-  #siteHeader .ti-nav-dropdown-trigger { gap: 4px !important; }
-  #siteHeader .ti-nav-chevron { width: 10px !important; height: 10px !important; }
-  #siteHeader .nav-cta {
-    flex: 0 0 auto !important;
-    width: clamp(107px, 10vw, 129px) !important;
-    min-width: clamp(107px, 10vw, 129px) !important;
-    max-width: clamp(107px, 10vw, 129px) !important;
-    height: 40px !important;
-    margin: 0 !important;
-    padding: 0 7px !important;
-    font-size: 12px !important;
+
+  #siteHeader .nav-actions {
+    grid-column: 3;
   }
-  #siteHeader .ti-header-search {
-    flex: 0 0 45px !important;
-    width: 45px !important;
-    min-width: 45px !important;
-    height: 46px !important;
-    margin: 0 0 0 9px !important;
+
+  #siteHeader .menu-toggle {
+    display: none !important;
   }
-  #siteHeader .menu-toggle { display: none !important; }
-  /* El desplegable del menu de escritorio estaba bloqueado bajo 1400px. */
-  #siteHeader .ti-nav-dropdown-menu:not([hidden]) { display: flex !important; }
-  #siteHeader #tiDataDropdown .ti-nav-dropdown-menu:not([hidden]) {
+
+  #siteHeader .ti-nav-dropdown-menu:not([hidden]) {
+    display: flex !important;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1399px) {
+  #siteHeader #tiDataDropdown .ti-nav-dropdown-menu {
     left: 0 !important;
     transform: none !important;
   }
-  #siteHeader .ti-nav-dropdown-menu[hidden] { display: none !important; }
-}
-/* Evita un segundo icono hamburguesa junto a los enlaces en pantallas grandes. */
-@media (min-width: 1400px) {
-  #siteHeader .menu-toggle { display: none !important; }
 }
