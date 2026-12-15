@@ -1,7 +1,7 @@
 'use strict';
 const {chromium,devices}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),baseline=require('../docs/INVENTARIO_TEMA_GLOBAL_20261211.json');
+const root=path.resolve(__dirname,'..'),baseline=require('../docs/INVENTARIO_TEMA_GLOBAL_20261215.json');
 const server=http.createServer((req,res)=>{let route;try{route=decodeURIComponent((req.url||'/').split('?')[0]);}catch{return res.writeHead(400).end();}const file=path.resolve(root,route==='/'?'index.html':route.replace(/^\/+/,''));if(!file.startsWith(root+path.sep))return res.writeHead(403).end();fs.stat(file,(e,s)=>{if(e||!s.isFile())return res.writeHead(404).end();res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);});});
 async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch();try{const page=await browser.newPage({viewport:{width:1440,height:1000}}),base=process.env.TI_BASE_URL||'http://127.0.0.1:'+server.address().port;
  const [initialVideoRequest] = await Promise.all([
