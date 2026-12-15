@@ -103,6 +103,21 @@
     display: none !important;
   }
 
+  #siteHeader#siteHeader:not(.scrolled) .nav-actions .ti-header-search {
+    /* Algunas hojas de sección ocultaban la lupa sin intención global. */
+    display: grid !important;
+  }
+
+  /* Los módulos 2.1 y 3.x aún aplicaban 64 px de margen para una
+     cabecera antigua. La altura real compartida es 84/98 px.
+     Nunca afectar el visor de datos embebido ni Práctica País. */
+  html:not(.ti-data-embed):not(.ti-practica-embed)
+  #mainContent#mainContent .app-view.active[data-view="data"],
+  html:not(.ti-data-embed):not(.ti-practica-embed)
+  #mainContent#mainContent .app-view.active[data-view="desarrollo"] {
+    padding-top: var(--v25-nav-h) !important;
+  }
+
   #siteHeader .ti-nav-dropdown-menu:not([hidden]) {
     display: flex !important;
   }
