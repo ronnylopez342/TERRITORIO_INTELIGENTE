@@ -8,19 +8,44 @@ async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const 
  const header = page.locator('#siteHeader');
  const login = header.getByRole('button', {name:'LOGIN', exact:true});
  const search = header.getByRole('button', {name:'Buscar en Territorio Inteligente'});
- await page.waitForFunction(() => getComputedStyle(document.querySelector('#siteHeader')).backgroundColor === 'rgba(6, 43, 58, 0.68)');
- assert.equal(await header.locator('img').count(), 0, 'encabezado sin logotipo');
+ const menuToggle = header.getByRole('button', {name:'Abrir menú'});
+ const mark = header.getByRole('link', {name:'Territorio Inteligente, inicio'});
+ const menu = page.locator('#mobileMenu');
+ const homeHeader = 'rgba(6, 43, 58, 0.43)';
+ const compactHeader = 'rgba(6, 43, 58, 0.64)';
+ const waitForHeaderColor = color => page.waitForFunction(
+   expected => getComputedStyle(document.querySelector('#siteHeader')).backgroundColor === expected, color
+ );
+ await waitForHeaderColor(homeHeader);
+ assert.equal(await mark.innerText(), 'TI', 'logotipo provisional');
+ assert.ok((await mark.boundingBox()).x < 60, 'logotipo en la esquina izquierda');
  const navigation = await header.getByRole('navigation').boundingBox();
  assert.ok(Math.abs(navigation.x + navigation.width / 2 - 720) < 2, 'menú centrado');
  assert.ok((await login.boundingBox()).x > navigation.x + navigation.width, 'LOGIN a la derecha del menú');
  assert.ok((await search.boundingBox()).x > (await login.boundingBox()).x, 'búsqueda a la derecha de LOGIN');
- await page.evaluate(() => window.scrollTo(0, 500));
- await page.waitForFunction(() => getComputedStyle(document.querySelector('#siteHeader')).backgroundColor === 'rgb(6, 43, 58)');
+ for (const width of [1440, 390]) {
+  await page.setViewportSize({width, height:844});
+  await page.evaluate(() => window.scrollTo({top:500, behavior:'instant'}));
+  await waitForHeaderColor(compactHeader);
+  assert.ok(await mark.isVisible(), 'logotipo visible al bajar');
+  assert.ok(await menuToggle.isVisible(), 'menú visible al bajar');
+  assert.ok((await menuToggle.boundingBox()).x > width - 85, 'menú en la esquina derecha');
+  assert.equal(await login.isVisible(), false, 'LOGIN oculto al bajar');
+  assert.equal(await search.isVisible(), false, 'búsqueda oculta al bajar');
+  assert.equal(await header.getByRole('navigation').isVisible(), false, 'enlaces ocultos al bajar');
+  await menuToggle.click();
+  await menu.getByRole('button', {name:/LOGIN/}).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.getAttribute('aria-hidden'), 'true');
+  await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
+  await waitForHeaderColor(homeHeader);
+ }
+ await page.setViewportSize({width:1440, height:1000});
  await login.click();
  await page.waitForURL('**/#login');
  await header.getByRole('button', {name:'Home', exact:true}).click();
  await page.waitForURL('**/#home');
- await page.waitForFunction(() => getComputedStyle(document.querySelector('#siteHeader')).backgroundColor === 'rgba(6, 43, 58, 0.68)');
+ await waitForHeaderColor(homeHeader);
 
  for(const [route,hash]of Object.entries(baseline.views)){
   await page.goto(base+'/#'+route,{waitUntil:'domcontentloaded'});await page.waitForTimeout(250);
