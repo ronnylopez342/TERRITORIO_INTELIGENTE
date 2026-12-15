@@ -1,7 +1,6 @@
 'use strict';
 
-const HERO_REMOTE_VIDEO = 'https://qnkjlfqulijqpjecfdpr.supabase.co/storage/v1/object/public/territorio-inteligente-media/asi-cumplimos-v1.mp4';
-const HERO_LOCAL_VIDEO = 'assets/video/asi-cumplimos-v1.mp4';
+const HERO_SUBACHOQUE_VIDEO = 'https://nlhbedssakkafrvvbqyt.supabase.co/storage/v1/object/public/practica-pais-videos/Subachoque_V6_web_1080p.mp4';
 
 const ROUTES = {
   equipo: { title: 'Nuestro equipo — Territorio Inteligente' },
@@ -622,11 +621,11 @@ async function configureHeroMedia() {
     console.info('Hero en modo ahorro de datos: se mantiene el poster estático.');
     return;
   }
-  // La copia oficial servida con el portal evita esperar a un origen externo.
-  if (await tryHeroVideo(HERO_LOCAL_VIDEO, 'local')) return;
-  if (await tryHeroVideo(HERO_REMOTE_VIDEO, 'Supabase')) return;
+  // Video institucional compartido con Subachoque Platform (Recursos).
+  // Si falla, conservar el poster y nunca reproducir el video antiguo.
+  if (await tryHeroVideo(HERO_SUBACHOQUE_VIDEO, 'Subachoque Platform')) return;
   activateHeroMode('none');
-  console.warn('No se pudo cargar el hero desde Supabase ni desde el respaldo local. Se mantiene fondo oscuro.');
+  console.warn('No se pudo cargar el video institucional de Subachoque Platform; se mantiene el poster de portada.');
 }
 
 function initImageFallbacks() {
