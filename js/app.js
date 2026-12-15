@@ -380,20 +380,20 @@ document.addEventListener('click',event=>{
     if(!tab||!panel||panel.dataset.panelGroup!=='cumplimiento')return;
     setTiUnitOpen(false);
     setTiMobileUnitOpen(false);
-    setRoute('cumplimiento',{historyMode:'push',focus:false,scroll:false});
+    setRoute('cumplimiento',{historyMode:'push',focus:false,scroll:true});
     tab.click(); /* Conserva URL, historial y pestaña elegida con module-structure.js. */
     syncTiUnitSelection(id);
     requestAnimationFrame(()=>{
-      const isConoce=id==='cumplimiento-conoce';
-      const layout=document.querySelector('[data-view="cumplimiento"] .ti34-layout');
-      const hero=isConoce?document.querySelector('[data-view="cumplimiento"] .ti34-hero'):null;
-      const target=hero||layout||panel;
-      const navHeight=header?.getBoundingClientRect().height||90;
-      const top=window.scrollY+target.getBoundingClientRect().top;
-      window.scrollTo({top:Math.max(0,top-navHeight-16),behavior:'instant'});
-      const focusTarget=(isConoce?hero?.querySelector('h1'):null)||panel;
+      /* La navegación global abre la portada al INICIO. El salto antiguo a
+         .ti34-layout era correcto con el menú lateral, pero desde el
+         rediseño horizontal salta cientos de píxeles y compacta el header. */
+      const view=document.querySelector('.app-view[data-view="cumplimiento"]');
+      const hero=view?.querySelector('.ti34-hero');
+      const visibleHero=hero&&getComputedStyle(hero).display!=='none';
+      const focusTarget=(visibleHero?hero.querySelector('h1'):null)||panel;
       focusTarget.setAttribute('tabindex','-1');
       focusTarget.focus({preventScroll:true});
+      window.scrollTo({top:0,left:0,behavior:'instant'});
     });
     return;
   }

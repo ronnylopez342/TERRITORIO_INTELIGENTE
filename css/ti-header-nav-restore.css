@@ -96,8 +96,26 @@
     grid-column: 3;
   }
 
-  body:has(.app-view[data-view="home"].active) #siteHeader:not(.scrolled) .menu-toggle {
+  /* El encabezado principal es compartido por TODAS las rutas:
+     no mostrar menú compacto hasta que exista desplazamiento real.
+     En móvil (<960px) se conserva el botón desde el inicio. */
+  #siteHeader:not(.scrolled) .nav-actions .menu-toggle {
     display: none !important;
+  }
+
+  #siteHeader#siteHeader:not(.scrolled) .nav-actions .ti-header-search {
+    /* Algunas hojas de sección ocultaban la lupa sin intención global. */
+    display: grid !important;
+  }
+
+  /* Los módulos 2.1 y 3.x aún aplicaban 64 px de margen para una
+     cabecera antigua. La altura real compartida es 84/98 px.
+     Nunca afectar el visor de datos embebido ni Práctica País. */
+  html:not(.ti-data-embed):not(.ti-practica-embed)
+  #mainContent#mainContent .app-view.active[data-view="data"],
+  html:not(.ti-data-embed):not(.ti-practica-embed)
+  #mainContent#mainContent .app-view.active[data-view="desarrollo"] {
+    padding-top: var(--v25-nav-h) !important;
   }
 
   #siteHeader .ti-nav-dropdown-menu:not([hidden]) {

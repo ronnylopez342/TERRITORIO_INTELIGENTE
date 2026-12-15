@@ -54,6 +54,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright
           npx playwright install chromium --with-deps
+      - name: Proteger el encabezado global en todas las páginas y al desplazarse
+        run: node scripts/smoke_header_navigation.cjs
       - name: Smoke de las cuatro vistas Data actuales
         run: node scripts/smoke_current_modules.cjs
       - name: Video solo en Conoce y titulares completos en la portada 2.3
