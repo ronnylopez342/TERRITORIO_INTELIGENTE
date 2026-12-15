@@ -39,9 +39,16 @@ async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const 
   assert.equal(await search.isVisible(), false, 'búsqueda oculta al bajar');
   assert.equal(await header.getByRole('navigation').isVisible(), false, 'enlaces ocultos al bajar');
   await menuToggle.click();
-  await menu.getByRole('button', {name:/LOGIN/}).waitFor();
+  await menu.getByRole('link', {name:'Territorio Inteligente', exact:true}).waitFor();
+  await menu.getByRole('button', {name:'LOGIN', exact:true}).waitFor();
+  const planMenu = menu.getByRole('button', {name:'Plan de Desarrollo', exact:true});
+  await planMenu.click();
+  await menu.getByRole('button', {name:'3.2 Así cumplimos', exact:true}).waitFor();
   await page.keyboard.press('Escape');
   assert.equal(await menu.getAttribute('aria-hidden'), 'true');
+  await menuToggle.click();
+  assert.equal(await planMenu.getAttribute('aria-expanded'), 'false');
+  await menu.getByRole('button', {name:'Cerrar menú'}).click();
   await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
   await waitForHeaderColor(homeHeader);
   assert.equal(await menuToggle.isVisible(), width < 960, 'menú según el ancho al volver arriba');
