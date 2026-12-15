@@ -431,10 +431,9 @@
  }
 }
 
-/* 2026-12-15 · A petición: quitar la fila de botones 4.1–4.4.
-   La navegación global mantiene las cuatro rutas operativas.
-   Los botones específicos del inventario 4.4.1–4.4.5 permanecen accesibles
-   únicamente dentro de 4.4; no eliminar nodos ni escuchas de eventos. */
+/* 2026-12-15 · Ocultar la barra secundaria de Unidad de Cumplimiento,
+   incluida la fila 4.4.1–4.4.5 en Inventario automotor.
+   No se borran paneles, datos ni controladores de navegación. */
 #mainContent#mainContent#mainContent
 .app-view[data-view="cumplimiento"].ti43-editorial-ready > .ti43-topnav,
 #mainContent#mainContent#mainContent
@@ -443,8 +442,7 @@
 }
 #mainContent#mainContent#mainContent
 .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-inventario > .ti43-topnav {
-  display: block !important;
-  padding: 9px clamp(12px,3.3vw,56px) !important;
+  display: none !important;
 }
 #mainContent#mainContent#mainContent
 .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav > .ti34-tab,
