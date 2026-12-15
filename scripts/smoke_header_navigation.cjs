@@ -124,6 +124,40 @@ async function run(){
     verified++;
    }finally{await page.close();}
   }
+  // Cambio real entre páginas desde el menú global: nunca saltar por encima
+  // de la portada ni activar la barra compacta sin desplazamiento del usuario.
+  for(const width of [1440,1024,390]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   try{
+    await page.goto(base+'#home',{waitUntil:'domcontentloaded'});
+    await page.mouse.wheel(0,700);
+    await page.waitForFunction(()=>document.querySelector('#siteHeader').classList.contains('scrolled'));
+    await page.locator('#menuToggle').click();
+    await page.locator('#tiMobileUnitToggle').click();
+    await page.locator('#tiMobileUnitMenu [data-cumplimiento-destination="cumplimiento-alumbrado"]').click();
+    await page.waitForFunction(()=>location.hash.includes('cumplimiento-alumbrado') && !document.querySelector('#siteHeader').classList.contains('scrolled'));
+    const state=await topMeasurements(page);
+    assert.equal(state.scrollY,0,width+': menú global abre Unidad al inicio de su portada');
+    assert.equal(state.route,'cumplimiento',width+': módulo correcto');
+    assert.equal(state.burger.visible,width<960,width+': hamburguesa según dispositivo al cambiar de módulo');
+    assert.equal(state.nav.visible,width>=960,width+': navegación completa al volver arriba');
+    verified++;
+   }finally{await page.close();}
+  }
+  {
+   const page=await browser.newPage({viewport:{width:1440,height:900}});
+   try{
+    await page.goto(base+'#home',{waitUntil:'domcontentloaded'});
+    await page.locator('#tiUnitDropdownTrigger').click();
+    await page.locator('#tiUnitDropdownMenu [data-cumplimiento-destination="cumplimiento-alumbrado"]').click();
+    await page.waitForFunction(()=>location.hash.includes('cumplimiento-alumbrado'));
+    await page.waitForTimeout(100);
+    const state=await topMeasurements(page);
+    assert.equal(state.scrollY,0,'menú horizontal de Unidad abre portada sin salto');
+    assert.equal(state.burger.visible,false,'las tres líneas no aparecen al navegar');
+    verified++;
+   }finally{await page.close();}
+  }
   for(const route of ['home','data?seccion=data-subachoque','cumplimiento?seccion=cumplimiento-alumbrado']){
    const page=await browser.newPage({viewport:{width:390,height:844}});
    try{
