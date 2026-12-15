@@ -480,7 +480,7 @@ function setRoute(route, { historyMode = 'push', focus = true, scroll = true } =
 
   setDataDropdownOpen(false);
   setTiUnitOpen(false);
-  header?.classList.add('force-dark');
+  header?.classList.toggle('force-dark', route !== 'home');
   document.title = ROUTES[route].title;
   setMenu(false, { restoreFocus: false });
 
@@ -489,6 +489,7 @@ function setRoute(route, { historyMode = 'push', focus = true, scroll = true } =
   if (historyMode === 'replace' && location.hash !== nextHash) history.replaceState({ route }, '', nextHash);
 
   if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+  header?.classList.toggle('scrolled', scrollY > 24);
   requestAnimationFrame(initReveals);
   if (focus) focusRouteHeading(target);
 }
@@ -529,7 +530,7 @@ addEventListener('hashchange', () => {
   const route = routeFromLocation();
   if (route !== currentRoute) setRoute(route, { historyMode: 'none', focus: true, scroll: true });
 });
-addEventListener('scroll', () => header?.classList.toggle('scrolled', scrollY > 24 || currentRoute !== 'home'), { passive: true });
+addEventListener('scroll', () => header?.classList.toggle('scrolled', scrollY > 24), { passive: true });
 
 function showToast(message) {
   if (!toast) return;

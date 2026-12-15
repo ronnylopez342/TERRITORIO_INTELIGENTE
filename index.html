@@ -93,7 +93,7 @@
 <link rel="stylesheet" href="css/subachoque-map.css?v=20261108-polygon-labels-v5"/>
 <link rel="stylesheet" href="css/subachoque-map-placements.css?v=20261108-ig-map-fill-v1"/>
 <link rel="stylesheet" href="css/ti-territory-evidence.css?v=20261108-layers-v1"/>
-<link rel="stylesheet" href="css/ti-header-nav-restore.css?v=20261108-nav-hotfix-v1"/>
+<link rel="stylesheet" href="css/ti-header-nav-restore.css?v=20261215-nav-layout"/>
 <link rel="stylesheet" href="css/ti-cumplimiento-42-shared.css?v=20261116-map-height-fix">
 <!-- Embedded Data Territorio only; the ordinary portal remains unchanged. -->
 <script>
@@ -273,7 +273,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <link rel="stylesheet" href="css/pp-caracterizacion-header.css?v=20261123-fast-framing-v6">
 <link rel="stylesheet" href="css/pp-tab-heroes.css?v=20261124-data-unmasked-v6">
 <link rel="stylesheet" href="css/pp-caracterizacion-results.css?v=20261123-tabs-v3">
-<link rel="stylesheet" href="css/ti-platform-petroleum.css?v=20261211-v1">
+<link rel="stylesheet" href="css/ti-platform-petroleum.css?v=20261215-nav-overlay">
 </head>
 <body data-build="territorio-demo-functional-v2.5-da-editorial-rebuild">
 <a class="skip-link" href="#mainContent">Saltar al contenido</a>
@@ -306,10 +306,12 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <button type="button" role="menuitem" class="ti-nav-dropdown-item" data-cumplimiento-destination="cumplimiento-inventario"><span>4.4 Inventario automotor</span></button>
 </div></div>
 <button class="nav-link route-link" data-route="politicas" type="button"><span class="nav-roll"><span class="nav-roll__first">Políticas Públicas</span><span class="nav-roll__next" aria-hidden="true">Políticas Públicas</span></span></button>
-<button class="nav-cta route-link" data-route="login" type="button"><span class="nav-roll"><span class="nav-roll__first">Iniciar sesión</span><span class="nav-roll__next" aria-hidden="true">Iniciar sesión</span></span></button>
 </nav>
+<div class="nav-actions">
+<button class="nav-cta route-link" data-route="login" type="button"><span class="nav-roll"><span class="nav-roll__first">LOGIN</span><span class="nav-roll__next" aria-hidden="true">LOGIN</span></span></button>
 <button type="button" class="ti-header-search" id="tiHeaderSearch" aria-label="Buscar en Territorio Inteligente" aria-controls="assistantPanel" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none"><circle cx="13.5" cy="13.5" r="8.4" stroke="currentColor" stroke-width="3"/><path d="M19.6 19.6L27 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
 <button aria-controls="mobileMenu" aria-expanded="false" aria-label="Abrir menú" class="menu-toggle" id="menuToggle" type="button"><span></span></button>
+</div>
 </div>
 </header>
 <div aria-hidden="true" class="mobile-menu" id="mobileMenu" inert="">
@@ -344,7 +346,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-inventario"><span class="ti-mobile-data-label">4.4 Inventario automotor</span><span aria-hidden="true">↗</span></button>
 </div></div>
 <button class="route-link" data-route="politicas" type="button"><small>05</small><span>Políticas Públicas</span><b>→</b></button>
-<button class="route-link" data-route="login" type="button"><small>06</small><span>Iniciar sesión</span><b>→</b></button>
+<button class="route-link" data-route="login" type="button"><small>06</small><span>LOGIN</span><b>→</b></button>
 </nav>
 </div>
 <main id="mainContent">
@@ -961,7 +963,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <aside aria-hidden="true" class="assistant-panel" id="assistantPanel" inert=""><div class="assistant-head"><div><strong>Asistente TI</strong><small>Consulta información estructurada del portal</small></div><button aria-label="Cerrar asistente" id="assistantClose" type="button">×</button></div><form id="assistantForm"><label for="assistantQuery">¿Qué necesitas encontrar?</label><div class="assistant-input-row"><input autocomplete="off" id="assistantQuery" placeholder="Ej. predial, DANE, cronograma" type="search"/><button type="submit">Buscar</button></div></form><div aria-live="polite" class="assistant-results" id="assistantResults"></div></aside>
 <section aria-label="Modo editor local" class="editor-panel" hidden="" id="editorPanel"><div><strong>Modo editor local</strong><span>Importa/exporta contenido de prueba. La persistencia central requiere conexión de autenticación y base de datos.</span></div><div><label class="text-button">Importar JSON<input accept="application/json,.json" hidden="" id="editorImport" type="file"/></label><button class="text-button" id="editorExport" type="button">Exportar snapshot</button><button class="text-button" id="editorReset" type="button">Restablecer local</button></div></section>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script defer="" src="js/app.js?v=20261108-conoce-scroll-v2"></script>
+<script defer="" src="js/app.js?v=20261215-nav-scroll"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script defer src="js/data-core.js?v=data-fix-01"></script>
 <script defer src="js/subachoque-map.js?v=20261108-visible-vereda-labels-v7"></script>
