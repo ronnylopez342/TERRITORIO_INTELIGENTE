@@ -2,6 +2,26 @@
   padding-inline: clamp(16px, 2.25vw, 44px) !important;
 }
 
+#siteHeader .nav-mark {
+  flex: 0 0 44px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  place-items: center;
+  border: 1px solid #83c9d7;
+  border-radius: 6px;
+  background: #103e50;
+  color: #edf6fa;
+  font: 800 17px/1 Arial, sans-serif;
+  letter-spacing: .04em;
+  text-decoration: none;
+}
+
+#siteHeader:not(.scrolled) .nav-link {
+  text-shadow: 0 1px 4px #03151e, 0 0 10px #03151e;
+}
+
 #siteHeader .nav-actions {
   display: flex;
   align-items: center;
@@ -39,15 +59,24 @@
 }
 
 #siteHeader .nav-actions .menu-toggle {
+  display: grid !important;
   margin-left: 0 !important;
   width: 44px;
   height: 44px;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+#siteHeader .nav-actions .menu-toggle span,
+#siteHeader .nav-actions .menu-toggle span::before,
+#siteHeader .nav-actions .menu-toggle span::after {
+  width: 24px;
 }
 
 @media (min-width: 960px) {
   #siteHeader .nav {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
     column-gap: 12px !important;
   }
 
@@ -67,12 +96,14 @@
     grid-column: 3;
   }
 
-  #siteHeader .menu-toggle {
-    display: none !important;
-  }
-
   #siteHeader .ti-nav-dropdown-menu:not([hidden]) {
     display: flex !important;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1199px) {
+  #siteHeader .nav-actions .menu-toggle {
+    display: none !important;
   }
 }
 
@@ -81,4 +112,24 @@
     left: 0 !important;
     transform: none !important;
   }
+}
+
+#siteHeader#siteHeader.scrolled,
+#siteHeader#siteHeader.scrolled .nav {
+  height: 74px !important;
+  min-height: 74px !important;
+}
+
+#siteHeader#siteHeader.scrolled .nav {
+  display: flex !important;
+  padding-inline: clamp(14px, 1.5vw, 26px) !important;
+}
+
+#siteHeader#siteHeader.scrolled :is(.nav-links, .nav-cta, .ti-header-search),
+#siteHeader.scrolled::after {
+  display: none !important;
+}
+
+#siteHeader#siteHeader.scrolled .menu-toggle {
+  display: grid !important;
 }

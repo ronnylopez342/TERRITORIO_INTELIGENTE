@@ -32,7 +32,7 @@
 <meta content="Territorio Inteligente | Subachoque" property="og:title"/>
 <meta content="Datos, planeación, cumplimiento y evidencia territorial para apoyar decisiones públicas en Subachoque." property="og:description"/>
 <meta content="website" property="og:type"/>
-<link href="css/app.css?v=demo25" rel="stylesheet"/><link href="css/v25-da-redesign.css?v=data-fix-01" rel="stylesheet"/>
+<link href="css/app.css?v=demo25" rel="stylesheet"/><link href="css/v25-da-redesign.css?v=20261215-menu-layout" rel="stylesheet"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap"/>
 <link rel="stylesheet" href="css/module-structure.css?v=delivery-one-01"/>
 <link rel="stylesheet" href="css/data-visor-only.css?v=visor-22-01"/>
@@ -93,7 +93,7 @@
 <link rel="stylesheet" href="css/subachoque-map.css?v=20261108-polygon-labels-v5"/>
 <link rel="stylesheet" href="css/subachoque-map-placements.css?v=20261108-ig-map-fill-v1"/>
 <link rel="stylesheet" href="css/ti-territory-evidence.css?v=20261108-layers-v1"/>
-<link rel="stylesheet" href="css/ti-header-nav-restore.css?v=20261215-nav-layout"/>
+<link rel="stylesheet" href="css/ti-header-nav-restore.css?v=20261215-nav-compact"/>
 <link rel="stylesheet" href="css/ti-cumplimiento-42-shared.css?v=20261116-map-height-fix">
 <!-- Embedded Data Territorio only; the ordinary portal remains unchanged. -->
 <script>
@@ -273,12 +273,13 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <link rel="stylesheet" href="css/pp-caracterizacion-header.css?v=20261123-fast-framing-v6">
 <link rel="stylesheet" href="css/pp-tab-heroes.css?v=20261124-data-unmasked-v6">
 <link rel="stylesheet" href="css/pp-caracterizacion-results.css?v=20261123-tabs-v3">
-<link rel="stylesheet" href="css/ti-platform-petroleum.css?v=20261215-nav-overlay">
+<link rel="stylesheet" href="css/ti-platform-petroleum.css?v=20261215-nav-translucency">
 </head>
 <body data-build="territorio-demo-functional-v2.5-da-editorial-rebuild">
 <a class="skip-link" href="#mainContent">Saltar al contenido</a>
 <header class="site-header" id="siteHeader">
 <div class="nav">
+<a class="nav-mark route-link" href="#home" data-route="home" aria-label="Territorio Inteligente, inicio"><span aria-hidden="true">TI</span></a>
 <nav aria-label="Navegación principal" class="nav-links">
 <button aria-current="page" class="nav-link route-link active" data-route="home" type="button"><span class="nav-roll"><span class="nav-roll__first">Home</span><span class="nav-roll__next" aria-hidden="true">Home</span></span></button>
 <div class="ti-nav-dropdown" id="tiDataDropdown">
@@ -963,7 +964,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <aside aria-hidden="true" class="assistant-panel" id="assistantPanel" inert=""><div class="assistant-head"><div><strong>Asistente TI</strong><small>Consulta información estructurada del portal</small></div><button aria-label="Cerrar asistente" id="assistantClose" type="button">×</button></div><form id="assistantForm"><label for="assistantQuery">¿Qué necesitas encontrar?</label><div class="assistant-input-row"><input autocomplete="off" id="assistantQuery" placeholder="Ej. predial, DANE, cronograma" type="search"/><button type="submit">Buscar</button></div></form><div aria-live="polite" class="assistant-results" id="assistantResults"></div></aside>
 <section aria-label="Modo editor local" class="editor-panel" hidden="" id="editorPanel"><div><strong>Modo editor local</strong><span>Importa/exporta contenido de prueba. La persistencia central requiere conexión de autenticación y base de datos.</span></div><div><label class="text-button">Importar JSON<input accept="application/json,.json" hidden="" id="editorImport" type="file"/></label><button class="text-button" id="editorExport" type="button">Exportar snapshot</button><button class="text-button" id="editorReset" type="button">Restablecer local</button></div></section>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script defer="" src="js/app.js?v=20261215-nav-scroll"></script>
+<script defer="" src="js/app.js?v=20261215-nav-scroll-compact"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script defer src="js/data-core.js?v=data-fix-01"></script>
 <script defer src="js/subachoque-map.js?v=20261108-visible-vereda-labels-v7"></script>

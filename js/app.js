@@ -66,7 +66,8 @@ function setMenu(state, { restoreFocus = true } = {}) {
   if (state) {
     requestAnimationFrame(() => closeBtn?.focus());
   } else if (restoreFocus) {
-    openBtn.focus();
+    const restoreTarget = openBtn.getClientRects().length ? openBtn : header?.querySelector('.nav-mark');
+    restoreTarget?.focus();
   }
 }
 
@@ -489,7 +490,7 @@ function setRoute(route, { historyMode = 'push', focus = true, scroll = true } =
   if (historyMode === 'replace' && location.hash !== nextHash) history.replaceState({ route }, '', nextHash);
 
   if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
-  header?.classList.toggle('scrolled', scrollY > 24);
+  syncHeaderScroll();
   requestAnimationFrame(initReveals);
   if (focus) focusRouteHeading(target);
 }
@@ -530,7 +531,21 @@ addEventListener('hashchange', () => {
   const route = routeFromLocation();
   if (route !== currentRoute) setRoute(route, { historyMode: 'none', focus: true, scroll: true });
 });
-addEventListener('scroll', () => header?.classList.toggle('scrolled', scrollY > 24), { passive: true });
+function syncHeaderScroll() {
+  const scrolled = scrollY > 56;
+  if (!header || header.classList.contains('scrolled') === scrolled) return;
+
+  const focusedControl = document.activeElement?.closest('.nav-links, .nav-cta, .ti-header-search');
+  header.classList.toggle('scrolled', scrolled);
+  if (scrolled) {
+    setDataDropdownOpen(false);
+    setTiPlanOpen(false);
+    setTiUnitOpen(false);
+    if (header.contains(focusedControl)) openBtn?.focus({ preventScroll: true });
+  }
+}
+
+addEventListener('scroll', syncHeaderScroll, { passive: true });
 
 function showToast(message) {
   if (!toast) return;
