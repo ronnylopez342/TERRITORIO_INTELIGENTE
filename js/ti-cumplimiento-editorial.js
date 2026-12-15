@@ -212,6 +212,8 @@ function sync(){
   const selected=Boolean(q('.ti34-group-head .module-tab.active,.ti34-child.active',group));
   const sub=q('.ti34-subnav',group),toggle=q('.ti34-toggle',group);
   group.classList.toggle('ti43-show-sub',selected);
+  // La fila 4.1-4.4 se retira; solo 4.4 conserva navegación contextual 4.4.1-4.4.5.
+  root.classList.toggle('ti43-show-inventario',selected);
   if(sub)sub.hidden=!selected;
   if(toggle)toggle.setAttribute('aria-expanded',String(selected));
  }
