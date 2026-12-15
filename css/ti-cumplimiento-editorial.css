@@ -1,0 +1,432 @@
+/* Unidad de Cumplimiento: unica navegación horizontal + 4.3 editorial.
+   Se carga al final para preservar el resto de modulos y 4.2.
+   Alcance limitado a .app-view[data-view="cumplimiento"]. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready{
+  --ti43-ink:#04283b;--ti43-surface:#0b344a;--ti43-line:#386579;
+  --ti43-yellow:#ffd02f;--ti43-white:#f3f8fc;
+  background-color:#062b3a!important;
+  color:#f3f8fc!important;
+  min-width:0;
+}
+
+/* La barra se mueve fuera de .ti34-layout, como un solo control transversal. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready>.ti43-topnav,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-conoce>.ti43-topnav{
+  display:block!important;
+  position:relative!important;inset:auto!important;top:auto!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;max-height:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  background:#07344a!important;background-image:none!important;
+  border:0!important;border-bottom:1px solid #386278!important;
+  border-radius:0!important;box-shadow:none!important;
+  padding:7px clamp(12px,3.3vw,56px)!important;margin:0!important;
+  scrollbar-width:thin;scrollbar-color:#638a9d transparent;
+  overscroll-behavior-x:contain;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready>.ti43-topnav>.ti34-sidebar-title,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready>.ti43-topnav>.ti34-nav-hint{
+  display:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav{
+  display:grid!important;
+  grid-template-columns:1.15fr 1.32fr .96fr 1fr!important;
+  grid-template-rows:auto auto!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  width:100%!important;min-width:820px!important;max-width:none!important;
+  padding:0!important;margin:0!important;position:static!important;
+  background:transparent!important;border:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-tab,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group>.ti34-group-head>.ti34-tab{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  min-width:0!important;width:100%!important;min-height:61px!important;
+  gap:12px!important;padding:12px 17px!important;
+  border:1px solid #3b7188!important;border-radius:8px!important;
+  background:#0b3a51!important;background-color:#0b3a51!important;
+  color:#f3faff!important;
+  text-transform:none!important;text-align:left!important;
+  font-family:Poppins,Arial,Helvetica,sans-serif!important;
+  font-size:clamp(11px,.97vw,15px)!important;line-height:1.3!important;
+  font-weight:750!important;white-space:normal!important;
+  transition:background .16s ease,border-color .16s ease;
+  box-shadow:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-tab.active,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-tab[aria-selected="true"],
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group>.ti34-group-head>.ti34-tab.active,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group>.ti34-group-head>.ti34-tab[aria-selected="true"]{
+  background-color:#ffd02f!important;background:#ffd02f!important;
+  border-color:#ffd02f!important;color:#062b3a!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-tab:hover:not([aria-selected="true"]),
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group>.ti34-group-head>.ti34-tab:hover:not([aria-selected="true"]){
+  background-color:#164b63!important;border-color:#8daeba!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti43-nav-icon{
+  width:25px!important;height:25px!important;min-width:25px!important;flex:none!important;
+  color:inherit!important;stroke:currentColor!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-nav-number{
+  flex:none!important;width:auto!important;font-size:14px!important;font-weight:850!important;color:inherit!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-nav-label{
+  flex:1!important;min-width:0!important;color:inherit!important;font-weight:750!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-chevron,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-toggle{
+  display:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group{
+  display:contents!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group>.ti34-group-head{
+  display:flex!important;grid-column:4!important;grid-row:1!important;
+  min-width:0!important;width:100%!important;margin:0!important;padding:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group>.ti34-subnav{
+  grid-column:1/-1!important;grid-row:2!important;
+  display:flex!important;flex-flow:row nowrap!important;gap:9px!important;
+  width:100%!important;min-width:0!important;
+  margin:0!important;padding:0 0 3px!important;
+  background:transparent!important;border:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group:not(.ti43-show-sub)>.ti34-subnav,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav>.ti34-group>.ti34-subnav[hidden]{
+  display:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-child{
+  flex:1 0 130px!important;min-width:0!important;max-width:none!important;
+  min-height:41px!important;display:flex!important;align-items:center!important;
+  padding:9px 12px!important;border:1px solid #386278!important;
+  border-radius:6px!important;background:#0a3549!important;color:#edf6fa!important;
+  font-size:11px!important;line-height:1.3!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-child.active{
+  background:#ffd02f!important;background-color:#ffd02f!important;border-color:#ffd02f!important;color:#062b3a!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-child .ti34-nav-number{font-size:11px!important}
+
+/* Todos los paneles ocupan el ancho que antes consumía la barra izquierda. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready>.ti34-layout,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-conoce>.ti34-layout{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;max-width:none!important;width:100%!important;
+  min-width:0!important;padding:0!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready .ti34-content{
+  min-width:0!important;width:100%!important;max-width:none!important;
+  padding:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-other>.ti34-hero,
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-other>.ti34-video{
+  display:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-other .ti34-content>.ti34-pane:not([hidden]){
+  box-sizing:border-box;max-width:1800px;width:100%;min-width:0;
+  margin:0 auto;padding:23px clamp(18px,3.4vw,56px) 55px!important;
+  background-color:#062b3a!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-other #cumplimiento-proyectos:not([hidden]){
+  max-width:none!important;padding:0!important;
+}
+
+/* 4.3: título y contexto, el fondo azul se mantiene hasta el final. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading{
+  position:relative;isolation:isolate;overflow:hidden;
+  box-sizing:border-box;width:100%;
+  min-height:170px;padding:5px 340px 17px 5px;
+  display:flex;flex-direction:column;justify-content:center;gap:10px;
+  background-image:radial-gradient(ellipse 320px 185px at 85% 40%,rgba(54,110,137,.35),transparent 88%)!important;
+  background-color:#062b3a!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti-section-index{
+  padding:0!important;margin:0 0 2px!important;
+  color:#a7c9d9!important;font-size:11px!important;font-weight:750!important;
+  letter-spacing:.18em!important;line-height:1.5!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-head{
+  border:0!important;display:block!important;margin:0!important;padding:0!important;
+  position:relative;z-index:2;max-width:100%;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-head h2{
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(46px,4.25vw,70px)!important;font-weight:750!important;
+  line-height:1.04!important;letter-spacing:-.024em!important;
+  color:#fff!important;margin:0!important;
+  text-transform:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-head>span{
+  position:absolute;top:-35px;right:-315px;font-size:10px!important;color:#a6c4d4!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-head:after{
+  content:"";display:block;width:82px;height:4px;background:#ffd02f;margin:9px 0 0;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-lead{
+  position:relative;z-index:2;max-width:1050px;
+  color:#e8f5fc!important;font-size:clamp(13px,1.13vw,17px)!important;
+  line-height:1.55!important;padding:0!important;margin:0!important;
+  font-weight:400!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-hero-lamp{
+  position:absolute;right:-14px;top:-16px;width:min(43%,410px);height:240px;
+  opacity:.92;pointer-events:none;z-index:1;
+}
+
+/* Información numérica intacta, con una composición horizontal tipo referencia. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti34-indicators{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:17px!important;width:100%;margin:0 0 22px!important;padding:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti34-indicator{
+  display:grid!important;grid-template-columns:78px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;align-content:center!important;
+  justify-content:stretch!important;column-gap:12px!important;row-gap:5px!important;
+  box-sizing:border-box;min-height:86px!important;
+  padding:12px 18px!important;
+  border-radius:8px!important;border:1px solid #477588!important;
+  background-color:#0b3549!important;background-image:none!important;
+  text-align:left!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti34-indicator-symbol{
+  display:flex!important;grid-row:1/3;grid-column:1;align-items:center;justify-content:center;
+  border-right:1px solid #4e7484;min-height:50px;
+  color:#ebf4f9!important;font-size:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti34-indicator-symbol .ti43-icon{
+  display:block;width:29px;height:29px;color:#f1f6fa;stroke:currentColor;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti34-indicator>strong{
+  display:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti34-indicator>span:not(.ti34-indicator-symbol){
+  grid-column:2!important;grid-row:1!important;color:#fff!important;
+  font-size:clamp(12px,1.12vw,17px)!important;font-weight:760!important;
+  line-height:1.27!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti34-indicator>small{
+  grid-column:2!important;grid-row:2!important;color:#bfd1de!important;
+  font-size:12px!important;font-style:italic!important;
+}
+
+/* Cobertura: texto, límite verdadero de municipio y estado de georreferenciación. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti43-coverage{
+  display:grid!important;grid-template-columns:1.04fr 1fr .94fr!important;
+  align-items:stretch!important;gap:0!important;
+  min-height:274px;width:100%;min-width:0;box-sizing:border-box;
+  margin:0 0 20px!important;border:1px solid #406c80!important;
+  border-radius:10px!important;overflow:hidden;
+  background-color:#0b3549!important;
+  background-image:linear-gradient(115deg,#082d42,#0b3b54)!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-coverage-intro{
+  padding:22px 24px!important;display:flex;flex-direction:column;align-items:flex-start;
+  gap:11px;justify-content:center;min-width:0;
+  border-right:1px solid #375d72;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-coverage-intro h3{
+  color:#fff!important;font-size:clamp(24px,2.1vw,34px)!important;line-height:1.12!important;
+  letter-spacing:-.027em!important;font-weight:800!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-gold-rule{
+  display:block;width:66px;height:3px;background:#ffd02f!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-coverage-intro p{
+  color:#e1f0f7!important;font-size:clamp(12px,1vw,16px)!important;
+  line-height:1.58!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado a.ti43-explore{
+  display:inline-flex!important;align-items:center;gap:12px;
+  margin:4px 0 0!important;padding:11px 15px!important;
+  border:1px solid #d6effc!important;border-radius:7px!important;
+  color:#fff!important;background:#06293d!important;text-decoration:none!important;
+  font-size:13px!important;font-weight:760!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado a.ti43-explore:hover{
+  background:#154f68!important;border-color:#ffd02f!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado a.ti43-explore>.ti43-icon{
+  height:19px;width:19px;flex:none;color:inherit;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado a.ti43-explore>span:last-child{
+  margin-left:auto;color:inherit!important;font-size:19px!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-coverage-intro small{
+  color:#9fbfce!important;font-size:10px!important;line-height:1.4!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-coverage>.ti34-card{
+  margin:0!important;padding:12px 20px!important;min-width:0;
+  border:0!important;border-radius:0!important;
+  background:#0b3a52!important;background-color:#0b3a52!important;
+  box-shadow:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-panel{
+  border-right:1px solid #375e72!important;
+  display:flex!important;flex-direction:column;justify-content:center;align-items:center;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-panel>h3{
+  color:#c7e3ee!important;font-size:11px!important;line-height:1.35!important;
+  letter-spacing:.025em!important;font-weight:700!important;margin:0 0 2px!important;text-align:center;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry{
+  width:min(100%,390px);height:180px;flex:0 1 auto;
+  overflow:visible;filter:drop-shadow(0 4px 12px rgba(0,0,0,.16));
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-boundary{
+  fill:rgba(55,113,146,.22);stroke:#98c5d8;stroke-width:2.1;
+  vector-effect:non-scaling-stroke;stroke-linejoin:round;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-panel .ti34-chart{
+  position:static!important;height:auto!important;min-height:0!important;
+  background:none!important;background-image:none!important;border:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-panel .ti34-chart-lines{display:none!important;}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-panel .ti34-chart-label{
+  position:static!important;display:block!important;
+  padding:0!important;margin:0!important;font-size:0!important;
+  background:none!important;text-align:center;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-panel .ti34-chart-label small{
+  display:block;color:#b9d3e2!important;font-size:10px!important;line-height:1.4!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-caption{
+  font-size:10px!important;line-height:1.4!important;text-align:center!important;
+  color:#a9c6d6!important;margin-top:5px!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-card{
+  display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:22px 30px!important;gap:9px;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-main-icon{
+  width:33px;height:33px;display:block;flex:none;color:#c8e9f4;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-card>h3{
+  color:#a7cbda!important;font-size:10px!important;letter-spacing:.09em!important;
+  text-transform:uppercase!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-card>h4{
+  font-size:clamp(19px,1.52vw,25px)!important;font-weight:800!important;
+  color:#fff!important;margin:0!important;line-height:1.25!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-card>.ti34-empty{
+  border:0!important;background:none!important;background-color:transparent!important;
+  padding:0!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-card>.ti34-empty strong{
+  font-size:11px!important;color:#cbe6f1!important;font-weight:650!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-card>.ti34-empty p{
+  font-size:12px!important;line-height:1.4!important;margin:3px 0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-card>.ti34-empty>span{
+  color:#ffe27c!important;font-size:9px!important;line-height:1.2!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-map-note{
+  color:#a7c6d5!important;font-size:11px!important;line-height:1.5!important;margin:0!important;
+}
+
+/* Tres rutas informativas sin perder los nodos y las etiquetas originales. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti43-resources{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:17px!important;margin:0!important;
+  padding:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource{
+  min-width:0!important;min-height:151px!important;
+  box-sizing:border-box;margin:0!important;padding:19px 17px!important;
+  background:#0b3549!important;background-color:#0b3549!important;
+  border:1px solid #466f83!important;border-radius:8px!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-head{
+  display:grid;grid-template-columns:34px minmax(0,1fr) 40px;align-items:start;gap:13px;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-head>.ti43-icon{
+  width:31px;height:31px;color:#e8f5fb;flex:none;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-copy{
+  display:flex;flex-direction:column;gap:8px;min-width:0;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-copy>h3{
+  color:#fff!important;font-size:clamp(15px,1.3vw,19px)!important;
+  line-height:1.21!important;letter-spacing:-.015em!important;
+  font-weight:750!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-copy>p{
+  color:#d6e7f0!important;font-size:12px!important;line-height:1.46!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-copy>small{
+  color:#bdd0dd!important;font-style:italic!important;font-size:11px!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado button.ti43-resource-toggle{
+  justify-self:end;align-self:center;display:flex;justify-content:center;align-items:center;
+  width:37px;height:37px;flex:none!important;
+  border:1px solid #e1eef5!important;border-radius:7px!important;
+  color:#fff!important;background:#092b41!important;background-color:#092b41!important;
+  cursor:pointer;font-size:22px!important;line-height:1!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado button.ti43-resource-toggle:hover{
+  background-color:#16526a!important;border-color:#ffd02f!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-detail[hidden]{
+  display:none!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-detail:not([hidden]){
+  display:block!important;background:#103f53!important;border:1px dashed #648b9d!important;
+  margin-top:17px!important;padding:12px!important;border-radius:6px!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-detail>strong{
+  font-size:12px!important;color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource-detail>p{
+  font-size:12px!important;line-height:1.5!important;color:#cbdfe9!important;
+}
+
+/* Responsive: la navegación NUNCA vuelve a ser barra lateral. */
+@media(max-width:1120px){
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav{min-width:870px!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading{padding-right:260px}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-head>span{display:none!important}
+}
+@media(max-width:900px){
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti34-indicators{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti43-coverage{grid-template-columns:1fr 1fr!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-coverage-intro{grid-column:1/-1;border-right:0;border-bottom:1px solid #375d72}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti43-resources{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:650px){
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready>.ti43-topnav{padding:8px 12px!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-other .ti34-content>.ti34-pane:not([hidden]){padding:19px 14px 36px!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading{min-height:170px;padding:0 90px 18px 0}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-hero-lamp{right:-155px;top:-18px;width:300px;opacity:.53}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-head h2{font-size:clamp(39px,8vw,53px)!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading>.ti34-content-lead{font-size:12px!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti34-indicators{grid-template-columns:1fr!important;gap:9px!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti43-coverage{grid-template-columns:1fr!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-coverage-intro{padding:20px!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-geometry-panel{min-height:230px;border-right:0!important;border-bottom:1px solid #375e72!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado>.ti43-resources{grid-template-columns:1fr!important;gap:10px!important}
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-resource{min-height:132px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-tab{transition:none!important}
+}
+
+
+/* La cabecera utiliza exclusivamente un recorte de la referencia visual aprobada.
+   Es decorativo, no se presenta como registro fotográfico de luminarias municipales. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading{
+  background-image:linear-gradient(90deg,#062b3a 0%,#062b3a 46%,rgba(6,43,58,.4) 77%,rgba(6,43,58,.06) 100%),url('../assets/img/editorial/alumbrado-hero-referencia.jpg')!important;
+  background-position:center center,right center!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%,auto 100%!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-hero-lamp{
+  display:none!important;
+}
+@media(max-width:650px){
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading{
+  background-image:linear-gradient(90deg,#062b3a 0%,rgba(6,43,58,.94) 55%,rgba(6,43,58,.55) 100%),url('../assets/img/editorial/alumbrado-hero-referencia.jpg')!important;
+  background-size:100% 100%,auto 100%!important;
+ }
+}
