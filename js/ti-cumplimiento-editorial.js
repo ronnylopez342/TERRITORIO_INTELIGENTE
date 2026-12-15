@@ -66,6 +66,11 @@ function wrapOpening(){
  for(const selector of [':scope > .ti-section-index',':scope > .ti34-content-head',':scope > .ti34-content-lead']){
   const el=q(selector,panel);if(el)wrapper.append(el);
  }
+ const lead=q('.ti34-content-lead',wrapper);
+ if(lead){
+  lead.dataset.previousCopy=lead.textContent;
+  lead.textContent='¿Dónde están las luminarias del municipio, qué sabemos de su estado y cómo se realiza su mantenimiento?';
+ }
  // La farola es un grafico editorial decorativo, no una foto del inventario.
  wrapper.insertAdjacentHTML('beforeend',
  '<svg class="ti43-hero-lamp" viewBox="0 0 400 235" aria-hidden="true">'+
