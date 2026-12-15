@@ -421,21 +421,14 @@ html:root body :is(.mobile-menu,.ti-nav-dropdown-menu,.ti-nav-dropdown-menu butt
 html:root body :is(.ti-nav-dropdown-menu small,body>footer p,body>footer .credits){color:#afc8d3!important}
 html:root body :is(.mobile-close,.menu-toggle){background-color:#103e50!important;color:#edf6fa!important;border-color:#477c90!important}
 /* La portada deja ver el video detrás de la navegación fija. */
-#siteHeader.site-header {
+#siteHeader#siteHeader#siteHeader {
+  background: var(--header-background, #062b3a) !important;
   color: #edf6fa !important;
   border-color: #2a5d70 !important;
 }
 
-body:has(.app-view[data-view="home"].active) #siteHeader.site-header:not(.scrolled) {
+body:has(.app-view[data-view="home"].active) #siteHeader:not(.scrolled) {
   --header-background: rgb(6 43 58 / 68%);
-}
-
-#siteHeader.site-header,
-#siteHeader.site-header.scrolled,
-#siteHeader.site-header.force-dark,
-body:has(.app-view[data-view="home"].active) #siteHeader.site-header:not(.scrolled),
-body:has(.ti-team-da.active) #siteHeader.site-header {
-  background: var(--header-background, #062b3a) !important;
 }
 
 /* Contraste de distintivos y gradientes que antes utilizaban fondos claros. */
