@@ -4,7 +4,11 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=path.resolve(__dirname,'..'),baseline=require('../docs/INVENTARIO_TEMA_GLOBAL_20261211.json');
 const server=http.createServer((req,res)=>{let route;try{route=decodeURIComponent((req.url||'/').split('?')[0]);}catch{return res.writeHead(400).end();}const file=path.resolve(root,route==='/'?'index.html':route.replace(/^\/+/,''));if(!file.startsWith(root+path.sep))return res.writeHead(403).end();fs.stat(file,(e,s)=>{if(e||!s.isFile())return res.writeHead(404).end();res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);});});
 async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch();try{const page=await browser.newPage({viewport:{width:1440,height:1000}}),base=process.env.TI_BASE_URL||'http://127.0.0.1:'+server.address().port;
- await page.goto(base,{waitUntil:'domcontentloaded'});await page.waitForTimeout(500);
+ const [initialVideoRequest] = await Promise.all([
+  page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/asi-cumplimos-v1.mp4')),
+  page.goto(base, {waitUntil:'domcontentloaded'})
+ ]);
+ assert.equal(new URL(initialVideoRequest.url()).origin, new URL(base).origin, 'video oficial servido primero desde el portal');
  const header = page.locator('#siteHeader');
  const login = header.getByRole('button', {name:'LOGIN', exact:true});
  const search = header.getByRole('button', {name:'Buscar en Territorio Inteligente'});
@@ -17,6 +21,7 @@ async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const 
    expected => getComputedStyle(document.querySelector('#siteHeader')).backgroundColor === expected, color
  );
  await waitForHeaderColor(homeHeader);
+ assert.equal(await menuToggle.isVisible(), false, 'tres líneas ocultas arriba en Home de escritorio');
  assert.equal(await mark.innerText(), 'TI', 'logotipo provisional');
  assert.ok((await mark.boundingBox()).x < 60, 'logotipo en la esquina izquierda');
  const navigation = await header.getByRole('navigation').boundingBox();
@@ -39,6 +44,7 @@ async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const 
   assert.equal(await menu.getAttribute('aria-hidden'), 'true');
   await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
   await waitForHeaderColor(homeHeader);
+  assert.equal(await menuToggle.isVisible(), width < 960, 'menú según el ancho al volver arriba');
  }
  await page.setViewportSize({width:1440, height:1000});
  await login.click();

@@ -99,8 +99,8 @@ body{
 .hero-shade{
   z-index:3!important;
   background:
-    linear-gradient(90deg,rgba(5,7,9,.9) 0%,rgba(5,7,9,.64) 38%,rgba(5,7,9,.12) 76%),
-    linear-gradient(0deg,rgba(5,7,9,.72) 0%,rgba(5,7,9,.08) 62%)!important;
+    linear-gradient(90deg,rgba(5,7,9,.70) 0%,rgba(5,7,9,.42) 38%,rgba(5,7,9,.08) 76%),
+    linear-gradient(0deg,rgba(5,7,9,.56) 0%,transparent 62%)!important;
 }
 .hero-edge{display:none!important}
 .hero-content{

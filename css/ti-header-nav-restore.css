@@ -96,6 +96,10 @@
     grid-column: 3;
   }
 
+  body:has(.app-view[data-view="home"].active) #siteHeader:not(.scrolled) .menu-toggle {
+    display: none !important;
+  }
+
   #siteHeader .ti-nav-dropdown-menu:not([hidden]) {
     display: flex !important;
   }
