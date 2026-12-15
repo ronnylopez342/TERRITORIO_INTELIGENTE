@@ -430,3 +430,42 @@
   background-size:100% 100%,auto 100%!important;
  }
 }
+
+/* 2026-12-15 · A petición: quitar la fila de botones 4.1–4.4.
+   La navegación global mantiene las cuatro rutas operativas.
+   Los botones específicos del inventario 4.4.1–4.4.5 permanecen accesibles
+   únicamente dentro de 4.4; no eliminar nodos ni escuchas de eventos. */
+#mainContent#mainContent#mainContent
+.app-view[data-view="cumplimiento"].ti43-editorial-ready > .ti43-topnav,
+#mainContent#mainContent#mainContent
+.app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-conoce > .ti43-topnav {
+  display: none !important;
+}
+#mainContent#mainContent#mainContent
+.app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-inventario > .ti43-topnav {
+  display: block !important;
+  padding: 9px clamp(12px,3.3vw,56px) !important;
+}
+#mainContent#mainContent#mainContent
+.app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav > .ti34-tab,
+#mainContent#mainContent#mainContent
+.app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav > .ti34-group > .ti34-group-head {
+  display: none !important;
+}
+#mainContent#mainContent#mainContent
+.app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-inventario #cumplimientoSubnav {
+  display: block !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#mainContent#mainContent#mainContent
+.app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-inventario #cumplimientoSubnav > .ti34-group > .ti34-subnav {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: thin;
+  padding-block: 2px 4px !important;
+}
