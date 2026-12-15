@@ -222,6 +222,16 @@ function init(){
  if(!q('#cumplimientoSubnav')||!q('#cumplimiento-alumbrado'))return;
  navigate();wrapOpening();indicatorSymbols();coverage();resources();sync();geography();
  root.classList.add('ti43-editorial-ready');
+ // La restauración de ruta puede ejecutarse después del render inicial.
+ // Observar solo los paneles impide estados visuales obsoletos sin bucles.
+ const content=q('.ti34-content');
+ if(content){
+  const observer=new MutationObserver(records=>{
+   if(records.some(record=>record.target.classList?.contains('ti34-pane')))sync();
+  });
+  observer.observe(content,{subtree:true,attributes:true,attributeFilter:['hidden']});
+ }
+ requestAnimationFrame(sync);
  document.addEventListener('click',event=>{if(event.target.closest('#cumplimientoSubnav [data-module-panel]'))queueMicrotask(sync);});
  window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
