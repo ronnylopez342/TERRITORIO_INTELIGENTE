@@ -585,8 +585,15 @@ function waitForVideoSource(video, source, timeoutMs = 12000) {
     video.addEventListener('canplay', onReady, { once: true });
     video.addEventListener('loadeddata', onReady, { once: true });
     video.addEventListener('error', onError, { once: true });
-    video.src = source;
-    video.load();
+    // HTML inicia la descarga inmediatamente: no reiniciar ese mismo video.
+    if (video.getAttribute('src') !== source) {
+      video.src = source;
+      video.load();
+    } else if (video.readyState >= 2) {
+      finish(true);
+    } else if (video.error) {
+      finish(false);
+    }
   });
 }
 
@@ -616,16 +623,11 @@ async function tryHeroVideo(source, label) {
 
 async function configureHeroMedia() {
   activateHeroMode('none');
-  const saveData = Boolean(navigator.connection?.saveData);
-  if (saveData) {
-    console.info('Hero en modo ahorro de datos: se mantiene el poster estático.');
-    return;
-  }
   // Video institucional compartido con Subachoque Platform (Recursos).
-  // Si falla, conservar el poster y nunca reproducir el video antiguo.
+  // Si falla, mantener el fondo neutro y nunca reproducir material anterior.
   if (await tryHeroVideo(HERO_SUBACHOQUE_VIDEO, 'Subachoque Platform')) return;
   activateHeroMode('none');
-  console.warn('No se pudo cargar el video institucional de Subachoque Platform; se mantiene el poster de portada.');
+  console.warn('No se pudo cargar el video institucional de Subachoque Platform; se mantiene el fondo neutro.');
 }
 
 function initImageFallbacks() {
