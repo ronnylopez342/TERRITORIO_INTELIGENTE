@@ -87,6 +87,7 @@ function indicatorSymbols(){
  items.forEach((item,i)=>{
   const mark=q('.ti34-indicator-symbol',item);
   if(mark){mark.textContent='';mark.append(icon(names[i]||'file'));}
+  const note=q('small',item);if(note&&note.textContent.trim()==='Sin cifra verificada')note.textContent='Pendiente de verificación';
  });
 }
 function coverage(){
@@ -209,7 +210,13 @@ function sync(){
   if(sub)sub.hidden=!selected;
   if(toggle)toggle.setAttribute('aria-expanded',String(selected));
  }
- if(active)active.scrollIntoView({block:'nearest',inline:'nearest'});
+ // No desplazar automáticamente toda la página al seleccionar una pestaña.
+ const bar=q('.ti43-topnav');
+ if(active&&bar&&bar.scrollWidth>bar.clientWidth){
+  const left=Math.max(0,active.getBoundingClientRect().left-bar.getBoundingClientRect().left);
+  if(left>bar.clientWidth-90)bar.scrollLeft+=left-bar.clientWidth+130;
+  else if(left<15)bar.scrollLeft+=left-20;
+ }
 }
 function init(){
  if(!q('#cumplimientoSubnav')||!q('#cumplimiento-alumbrado'))return;
