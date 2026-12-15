@@ -171,6 +171,35 @@ async function run(){
     verified++;
    }finally{await page.close();}
   }
+  // La banda duplicada 4.1-4.4 no debe reaparecer. Se conserva
+  // la navegación contextual 4.4.1-4.4.5 en el Inventario automotor.
+  for(const width of [1440,390]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   try{
+    for(const section of ['cumplimiento-conoce','cumplimiento-proyectos','cumplimiento-alumbrado','cumplimiento-inventario']){
+     await page.goto(base+'#cumplimiento?seccion='+section,{waitUntil:'domcontentloaded'});
+     await page.waitForFunction(()=>document.querySelector('.app-view[data-view="cumplimiento"]')?.classList.contains('ti43-editorial-ready'));
+     await page.waitForTimeout(90);
+     const result=await page.evaluate(section=>{
+      const root=document.querySelector('.app-view[data-view="cumplimiento"]');
+      const bar=root.querySelector('.ti43-topnav'),nav=root.querySelector('#cumplimientoSubnav');
+      const shown=el=>getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
+      const four=[...nav.querySelectorAll(':scope > .ti34-tab,:scope > .ti34-group > .ti34-group-head .ti34-tab')];
+      const five=[...nav.querySelectorAll('.ti34-child')];
+      return {barVisible:shown(bar),fourVisible:four.filter(shown).length,
+       fiveVisible:five.filter(shown).length,
+       active:!document.getElementById(section).hidden,
+       overflow:document.documentElement.scrollWidth-innerWidth};
+     },section);
+     assert.equal(result.fourVisible,0,width+'px '+section+': sin la fila duplicada');
+     assert.equal(result.active,true,width+'px '+section+': panel disponible');
+     assert.ok(result.overflow<=1,width+'px '+section+': sin desbordamiento');
+     assert.equal(result.barVisible,section==='cumplimiento-inventario',width+'px '+section+': la barra solo existe en inventario');
+     assert.equal(result.fiveVisible,section==='cumplimiento-inventario'?5:0,width+'px '+section+': subapartados preservados');
+     verified++;
+    }
+   }finally{await page.close();}
+  }
   console.log('OK · '+verified+' casos: encabezado original íntegro al inicio, menú compacto solo al desplazarse y móvil sin regresión.');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
