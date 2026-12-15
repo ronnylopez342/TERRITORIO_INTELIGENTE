@@ -33,9 +33,11 @@ const server = http.createServer((request,response)=>{
 
 const routes=[
  'home',
+ 'data?seccion=data-conoce',
  'data?seccion=data-subachoque',
  'desarrollo?seccion=desarrollo-conoce',
- 'cumplimiento?seccion=cumplimiento-alumbrado'
+ 'cumplimiento?seccion=cumplimiento-alumbrado',
+ 'politicas'
 ];
 const widths=[960,1024,1280,1440,1920];
 const expectedHeaderHeight=width=>width>=1400?98:84;
@@ -58,7 +60,8 @@ async function topMeasurements(page){
    actions:rect(actions),
    links:[...nav.querySelectorAll('.nav-link')].map(el=>({text:el.querySelector('.nav-roll__first')?.textContent.trim()||el.textContent.trim(),...rect(el)})),
    extraWidth:document.documentElement.scrollWidth-window.innerWidth,
-   route:document.querySelector('.app-view.active')?.dataset.view
+   route:document.querySelector('.app-view.active')?.dataset.view,
+   contentInset:parseFloat(getComputedStyle(document.querySelector('.app-view.active')).paddingTop)
   };
  });
 }
@@ -82,6 +85,9 @@ async function run(){
      assert.equal(result.scrolled,false,context+': arriba no es encabezado compacto');
      assert.equal(result.scrollY,0,context+': al abrir la ruta comienza arriba');
      assert.equal(result.header.height,expectedHeaderHeight(width),context+': altura canónica del encabezado');
+     if (result.route==='data'||result.route==='desarrollo') {
+      assert.equal(result.contentInset,expectedHeaderHeight(width),context+': la portada comienza inmediatamente bajo el encabezado');
+     }
      assert.equal(result.nav.visible,true,context+': navegación horizontal visible');
      assert.equal(result.burger.visible,false,context+': sin tres líneas antes de desplazarse');
      assert.equal(result.login.visible,true,context+': LOGIN visible');
