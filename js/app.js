@@ -519,7 +519,12 @@ document.addEventListener('click', event => {
   const routeBtn = event.target.closest('.route-link[data-route]');
   if (routeBtn) {
     event.preventDefault();
-    setRoute(routeBtn.dataset.route, { historyMode: 'push', focus: true, scroll: true });
+    const teamSection = document.getElementById(routeBtn.dataset.teamScroll);
+    setRoute(routeBtn.dataset.route, { focus: !teamSection, scroll: !teamSection });
+    if (teamSection) {
+      teamSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+      teamSection.querySelector('h2')?.focus({ preventScroll: true });
+    }
     return;
   }
 
@@ -630,6 +635,49 @@ async function configureHeroMedia() {
   console.warn('No se pudo cargar el video institucional de Subachoque Platform; se mantiene el fondo neutro.');
 }
 
+function initTerritoryVideo() {
+  const video = document.getElementById('territoryVideo');
+  const toggle = document.getElementById('territoryVideoToggle');
+  if (!video || !toggle) return;
+
+  let wantsPlayback = !reducedMotion;
+  let inView = true;
+  function updatePlayback() {
+    if (!inView || !wantsPlayback) {
+      video.pause();
+      return;
+    }
+    if (!video.getAttribute('src')) video.src = HERO_SUBACHOQUE_VIDEO;
+    video.play().catch(() => {});
+  }
+
+  function updateToggle() {
+    const playing = !video.paused;
+    toggle.classList.toggle('is-playing', playing);
+    toggle.setAttribute('aria-label', playing ? 'Pausar video del territorio' : 'Reproducir video del territorio');
+  }
+
+  video.addEventListener('play', updateToggle);
+  video.addEventListener('pause', updateToggle);
+  video.addEventListener('error', () => { toggle.hidden = true; });
+  toggle.addEventListener('click', () => {
+    wantsPlayback = video.paused;
+    updatePlayback();
+  });
+  toggle.hidden = false;
+
+  if ('IntersectionObserver' in window) {
+    inView = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updatePlayback();
+    });
+    observer.observe(video);
+  } else {
+    updatePlayback();
+  }
+}
+
 function initImageFallbacks() {
   document.querySelectorAll('img[data-fallback]').forEach(img => {
     img.addEventListener('error', () => img.classList.add('is-error'), { once: true });
@@ -645,6 +693,7 @@ setRoute(routeFromLocation(), { historyMode: location.hash ? 'none' : 'replace',
 initImageFallbacks();
 initLoginPrototype();
 configureHeroMedia();
+initTerritoryVideo();
 initReveals();
 
 // Directory controls mirror the reference while keeping profiles inside this site.
@@ -677,5 +726,5 @@ document.getElementById('teamReset')?.addEventListener('click',()=>{
  teamVisibleLimit=4;filterTeamDirectory();
 });
 document.getElementById('teamLoadMore')?.addEventListener('click',()=>{teamVisibleLimit+=4;filterTeamDirectory();});
-document.querySelectorAll('[data-team-scroll]').forEach(el=>el.addEventListener('click',()=>document.getElementById(el.dataset.teamScroll)?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'})));
+document.querySelectorAll('button[data-team-scroll]').forEach(el=>el.addEventListener('click',()=>document.getElementById(el.dataset.teamScroll)?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'})));
 filterTeamDirectory();

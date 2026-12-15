@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (ROOT / "css" / "app.css").read_text(encoding="utf-8")
 js = (ROOT / "js" / "app.js").read_text(encoding="utf-8")
-video = ROOT / "assets" / "video" / "asi-cumplimos-v1.mp4"
+hero_source = "https://nlhbedssakkafrvvbqyt.supabase.co/storage/v1/object/public/practica-pais-videos/Subachoque_V6_web_1080p.mp4"
+hero_tag = re.search(r'<video id="heroLocalVideo"[^>]*>', index)
 errors=[]
 def require(cond,msg):
     if not cond: errors.append(msg)
@@ -15,12 +16,11 @@ require('Conoce la oferta institucional disponible' not in index, 'Banner viejo 
 require('class="announcement"' not in index, 'Contenedor announcement sigue presente')
 require('hero-frame' not in index, 'Fotografias del hero siguen presentes')
 require('hero-index' not in index, 'Indicadores del carrusel viejo siguen presentes')
-require('id="heroLocalVideo"' in index and 'poster="assets/img/editorial/hero-poster.jpg"' in index, 'Video hero no esta configurado')
-require(video.exists() and video.stat().st_size > 1_000_000, 'MP4 hero falta o es demasiado pequeno')
+require(hero_tag and f'src="{hero_source}"' in hero_tag.group(), 'Video institucional ausente en la portada')
+require(hero_tag and 'poster=' not in hero_tag.group(), 'La portada sigue mostrando un poster anterior')
 require('--ti-announcement-height:0px' in css, 'Altura del banner no esta anulada')
-require("const HERO_REMOTE_VIDEO = 'https://qnkjlfqulijqpjecfdpr.supabase.co/storage/v1/object/public/territorio-inteligente-media/asi-cumplimos-v1.mp4';" in js, 'URL Supabase del hero incorrecta')
-require("const HERO_LOCAL_VIDEO = 'assets/video/asi-cumplimos-v1.mp4';" in js, 'Ruta del respaldo local incorrecta')
-require('tryHeroVideo' in js and 'HERO_REMOTE_VIDEO' in js, 'Fallback Supabase/local incompleto')
+require(f"const HERO_SUBACHOQUE_VIDEO = '{hero_source}';" in js, 'URL Supabase del hero incorrecta')
+require('tryHeroVideo(HERO_SUBACHOQUE_VIDEO' in js, 'Carga del video institucional incompleta')
 require('tryYouTubeHero' not in js and 'youtube.com' not in js and 'getYouTubeId' not in js, 'YouTube sigue presente en la logica del hero')
 require('heroYoutube' not in index, 'Iframe de YouTube sigue presente en el DOM')
 require('startPhotoRotation' not in js, 'Rotacion fotografica vieja sigue en JS')
@@ -41,4 +41,4 @@ if errors:
     for e in errors: print(' - '+e)
     sys.exit(1)
 print('RECOVERY CHECK: OK')
-print(f'Views: {len(views)} | Routes: {len(routes)} | Video bytes: {video.stat().st_size}')
+print(f'Views: {len(views)} | Routes: {len(routes)} | Video institucional V6')
