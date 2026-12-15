@@ -92,10 +92,10 @@ body{
   position:absolute;
   inset:0;
   z-index:1;
-  background:var(--v25-ink) url('../assets/img/editorial/hero-poster.jpg') center/cover no-repeat;
+  background:var(--v25-ink); /* Ningun fotograma del video anterior durante la carga. */
   transform:scale(1.015);
 }
-.hero-local-video{z-index:2!important}
+.hero-local-video{z-index:2!important;transition:none!important}
 .hero-shade{
   z-index:3!important;
   background:
