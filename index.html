@@ -273,7 +273,8 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <link rel="stylesheet" href="css/pp-caracterizacion-header.css?v=20261123-fast-framing-v6">
 <link rel="stylesheet" href="css/pp-tab-heroes.css?v=20261124-data-unmasked-v6">
 <link rel="stylesheet" href="css/pp-caracterizacion-results.css?v=20261123-tabs-v3">
-<link rel="stylesheet" href="css/ti-platform-petroleum.css?v=20261215-nav-translucency">
+<link rel="stylesheet" href="css/ti-platform-petroleum.css?v=20261215-menu-background">
+<link rel="stylesheet" href="css/ti-menu.css?v=20261215-territorial">
 </head>
 <body data-build="territorio-demo-functional-v2.5-da-editorial-rebuild">
 <a class="skip-link" href="#mainContent">Saltar al contenido</a>
@@ -315,39 +316,39 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 </div>
 </div>
 </header>
-<div aria-hidden="true" class="mobile-menu" id="mobileMenu" inert="">
+<div role="dialog" aria-modal="true" aria-label="Menú de Territorio Inteligente" aria-hidden="true" class="mobile-menu" id="mobileMenu" inert="">
 <div class="mobile-menu-head">
-
+<a class="mobile-menu-brand route-link" href="#home" data-route="home"><span class="mobile-menu-mark" aria-hidden="true">TI</span><span>Territorio Inteligente</span></a>
 <button aria-label="Cerrar menú" class="mobile-close" id="mobileClose" type="button">×</button>
 </div>
-<nav aria-label="Navegación móvil" class="mobile-nav">
-<button aria-current="page" class="route-link active" data-route="home" type="button"><small>01</small><span>Home</span><b>→</b></button>
+<nav aria-label="Navegación principal" class="mobile-nav">
+<button aria-current="page" class="route-link active" data-route="home" type="button"><span>Home</span></button>
 <div class="ti-mobile-data-group">
-<button class="route-link ti-mobile-data-toggle" data-route="data" id="tiMobileDataToggle" type="button" aria-controls="tiMobileDataMenu" aria-expanded="false"><small>02</small><span>Data Territorio</span><b aria-hidden="true">⌄</b></button>
+<button class="route-link ti-mobile-data-toggle" data-route="data" id="tiMobileDataToggle" type="button" aria-controls="tiMobileDataMenu" aria-expanded="false"><span>Data Territorio</span><span class="mobile-menu-chevron" aria-hidden="true"></span></button>
 <div id="tiMobileDataMenu" class="ti-mobile-data-submenu" aria-label="Secciones de Data Territorio" hidden>
-<button type="button" class="ti-mobile-data-option" data-data-destination="data-conoce"><span class="ti-mobile-data-label">2.1 Conoce Data Territorio</span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-data-destination="data-subachoque"><span class="ti-mobile-data-label">2.2 Data Subachoque<small>Plan Estadístico, DANE y Memoria</small></span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-data-destination="data-encuesta"><span class="ti-mobile-data-label">2.3 Caracterización Diagnóstica Municipal<small>Encuestas y diagnóstico</small></span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-data-destination="data-explorando"><span class="ti-mobile-data-label">2.4 Explorando mi territorio<small>Conoce las veredas</small></span><span aria-hidden="true">↗</span></button>
+<button type="button" class="ti-mobile-data-option" data-data-destination="data-conoce"><span class="ti-mobile-data-label">2.1 Conoce Data Territorio</span></button>
+<button type="button" class="ti-mobile-data-option" data-data-destination="data-subachoque"><span class="ti-mobile-data-label">2.2 Data Subachoque<small>Plan Estadístico, DANE y Memoria</small></span></button>
+<button type="button" class="ti-mobile-data-option" data-data-destination="data-encuesta"><span class="ti-mobile-data-label">2.3 Caracterización Diagnóstica Municipal<small>Encuestas y diagnóstico</small></span></button>
+<button type="button" class="ti-mobile-data-option" data-data-destination="data-explorando"><span class="ti-mobile-data-label">2.4 Explorando mi territorio<small>Conoce las veredas</small></span></button>
 </div>
 </div>
 <div class="ti-mobile-data-group" id="tiMobilePlanGroup">
-<button class="route-link ti-mobile-data-toggle" data-route="desarrollo" id="tiMobilePlanToggle" type="button" aria-controls="tiMobilePlanMenu" aria-expanded="false"><small>03</small><span>Plan de Desarrollo</span><b aria-hidden="true">⌄</b></button>
+<button class="route-link ti-mobile-data-toggle" data-route="desarrollo" id="tiMobilePlanToggle" type="button" aria-controls="tiMobilePlanMenu" aria-expanded="false"><span>Plan de Desarrollo</span><span class="mobile-menu-chevron" aria-hidden="true"></span></button>
 <div id="tiMobilePlanMenu" class="ti-mobile-data-submenu" aria-label="Secciones de Plan de Desarrollo" hidden>
-<button type="button" class="ti-mobile-data-option" data-desarrollo-destination="desarrollo-conoce"><span class="ti-mobile-data-label">3.1 Conoce el Plan de Desarrollo</span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-desarrollo-destination="desarrollo-cumplimos"><span class="ti-mobile-data-label">3.2 Así cumplimos</span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-desarrollo-destination="desarrollo-accion"><span class="ti-mobile-data-label">3.3 Planes de acción</span><span aria-hidden="true">↗</span></button>
+<button type="button" class="ti-mobile-data-option" data-desarrollo-destination="desarrollo-conoce"><span class="ti-mobile-data-label">3.1 Conoce el Plan de Desarrollo</span></button>
+<button type="button" class="ti-mobile-data-option" data-desarrollo-destination="desarrollo-cumplimos"><span class="ti-mobile-data-label">3.2 Así cumplimos</span></button>
+<button type="button" class="ti-mobile-data-option" data-desarrollo-destination="desarrollo-accion"><span class="ti-mobile-data-label">3.3 Planes de acción</span></button>
 </div></div>
 <div class="ti-mobile-data-group" id="tiMobileUnitGroup">
-<button class="route-link ti-mobile-data-toggle" data-route="cumplimiento" id="tiMobileUnitToggle" type="button" aria-controls="tiMobileUnitMenu" aria-expanded="false"><small>04</small><span>Unidad de Cumplimiento</span><b aria-hidden="true">⌄</b></button>
+<button class="route-link ti-mobile-data-toggle" data-route="cumplimiento" id="tiMobileUnitToggle" type="button" aria-controls="tiMobileUnitMenu" aria-expanded="false"><span>Unidad de Cumplimiento</span><span class="mobile-menu-chevron" aria-hidden="true"></span></button>
 <div id="tiMobileUnitMenu" class="ti-mobile-data-submenu" aria-label="Secciones de Unidad de Cumplimiento" hidden>
-<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-conoce"><span class="ti-mobile-data-label">4.1 Conoce la Unidad de Cumplimiento</span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-proyectos"><span class="ti-mobile-data-label">4.2 Así cumplimos · Proyectos estratégicos</span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-alumbrado"><span class="ti-mobile-data-label">4.3 Alumbrado público</span><span aria-hidden="true">↗</span></button>
-<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-inventario"><span class="ti-mobile-data-label">4.4 Inventario automotor</span><span aria-hidden="true">↗</span></button>
+<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-conoce"><span class="ti-mobile-data-label">4.1 Conoce la Unidad de Cumplimiento</span></button>
+<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-proyectos"><span class="ti-mobile-data-label">4.2 Así cumplimos · Proyectos estratégicos</span></button>
+<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-alumbrado"><span class="ti-mobile-data-label">4.3 Alumbrado público</span></button>
+<button type="button" class="ti-mobile-data-option" data-cumplimiento-destination="cumplimiento-inventario"><span class="ti-mobile-data-label">4.4 Inventario automotor</span></button>
 </div></div>
-<button class="route-link" data-route="politicas" type="button"><small>05</small><span>Políticas Públicas</span><b>→</b></button>
-<button class="route-link" data-route="login" type="button"><small>06</small><span>LOGIN</span><b>→</b></button>
+<button class="route-link" data-route="politicas" type="button"><span>Políticas Públicas</span></button>
+<button class="route-link mobile-menu-login" data-route="login" type="button"><span>LOGIN</span></button>
 </nav>
 </div>
 <main id="mainContent">
@@ -964,7 +965,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <aside aria-hidden="true" class="assistant-panel" id="assistantPanel" inert=""><div class="assistant-head"><div><strong>Asistente TI</strong><small>Consulta información estructurada del portal</small></div><button aria-label="Cerrar asistente" id="assistantClose" type="button">×</button></div><form id="assistantForm"><label for="assistantQuery">¿Qué necesitas encontrar?</label><div class="assistant-input-row"><input autocomplete="off" id="assistantQuery" placeholder="Ej. predial, DANE, cronograma" type="search"/><button type="submit">Buscar</button></div></form><div aria-live="polite" class="assistant-results" id="assistantResults"></div></aside>
 <section aria-label="Modo editor local" class="editor-panel" hidden="" id="editorPanel"><div><strong>Modo editor local</strong><span>Importa/exporta contenido de prueba. La persistencia central requiere conexión de autenticación y base de datos.</span></div><div><label class="text-button">Importar JSON<input accept="application/json,.json" hidden="" id="editorImport" type="file"/></label><button class="text-button" id="editorExport" type="button">Exportar snapshot</button><button class="text-button" id="editorReset" type="button">Restablecer local</button></div></section>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script defer="" src="js/app.js?v=20261215-hero-local"></script>
+<script defer="" src="js/app.js?v=20261215-menu-state"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script defer src="js/data-core.js?v=data-fix-01"></script>
 <script defer src="js/subachoque-map.js?v=20261108-visible-vereda-labels-v7"></script>

@@ -464,7 +464,6 @@ body:has(.app-view[data-view="home"].active) #siteHeader:not(.scrolled) {
 #mainContent#mainContent#mainContent .app-view .pa-ig-number{background:#103e50!important;border-color:#2a5d70!important}
 #mainContent#mainContent#mainContent .app-view .pa-ig-number strong{color:#68e3ad!important}
 #siteHeader#siteHeader#siteHeader :is(.ti-nav-dropdown-menu,.ti-nav-dropdown-menu button,.ti-nav-dropdown-menu span){background-color:#062b3a!important;color:#edf6fa!important;border-color:#2a5d70!important}
-#mobileMenu#mobileMenu#mobileMenu{background:#062b3a!important;color:#edf6fa!important}
 #pp-char-frame-dialog#pp-char-frame-dialog{background:#0a3445!important;color:#edf6fa!important;border-color:#2a5d70!important}
 #pp-char-frame-dialog#pp-char-frame-dialog :is(.pp-char-frame-panel,button,input){background-color:#103e50!important;color:#edf6fa!important;border-color:#477c90!important}
 #pp-char-frame-dialog#pp-char-frame-dialog :is(p,h2,label){color:#edf6fa!important}

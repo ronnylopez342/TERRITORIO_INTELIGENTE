@@ -1,0 +1,184 @@
+#mobileMenu {
+  --menu-ink: #092733;
+  --menu-white: #f2f7f7;
+  --menu-accent: #bce5aa;
+  --menu-gutter: clamp(24px, 6vw, 100px);
+  padding: 0 var(--menu-gutter) clamp(24px, 6vh, 64px);
+  background: var(--menu-ink) !important;
+  color: var(--menu-white) !important;
+  scrollbar-color: #567a7f var(--menu-ink);
+}
+
+#mobileMenu::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 0 33%;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #092733 0%, rgb(9 39 51 / 78%) 24%, rgb(9 39 51 / 12%) 76%),
+    linear-gradient(0deg, rgb(9 39 51 / 85%), transparent 64%),
+    url("../assets/img/editorial/territorio-aereo.jpg") left top / max(218%, 228vh) auto no-repeat;
+}
+
+#mobileMenu .mobile-menu-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 22px;
+}
+
+.mobile-menu-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  font: 500 15px/1.25 Poppins, Arial, sans-serif;
+  text-decoration: none;
+}
+
+.mobile-menu-mark {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid #83c9d7;
+  border-radius: 6px;
+  background: #103e50;
+  font: 800 16px/1 Arial, sans-serif;
+  letter-spacing: .04em;
+}
+
+#mobileMenu #mobileClose {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(242 247 247 / 40%) !important;
+  border-radius: 50%;
+  background: rgb(9 39 51 / 74%) !important;
+  font: 400 26px/1 Arial, sans-serif;
+}
+
+#mobileMenu #mobileClose:hover {
+  background: #174452 !important;
+}
+
+#mobileMenu .mobile-nav {
+  position: relative;
+  width: min(100%, 700px);
+  margin-top: clamp(20px, 5vh, 60px);
+  border: 0;
+}
+
+#mobileMenu .mobile-nav .route-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  min-height: 52px;
+  padding: .24em 0;
+  border: 0;
+  font: 500 clamp(26px, 3.7vw, 53px)/1.16 Poppins, Arial, sans-serif;
+  letter-spacing: -.055em;
+  color: var(--menu-white);
+}
+
+#mobileMenu .mobile-nav .route-link:is(:hover, :focus-visible, [aria-current="page"], [aria-expanded="true"]) {
+  color: var(--menu-accent);
+}
+
+.mobile-menu-chevron {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin: 0 5px 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+}
+
+[aria-expanded="true"] > .mobile-menu-chevron {
+  transform: translateY(5px) rotate(225deg);
+}
+
+#mobileMenu .ti-mobile-data-submenu {
+  max-height: none;
+  margin: 4px 0 10px 3px;
+  padding: 0 0 0 16px;
+  border-left: 1px solid rgb(188 229 170 / 56%);
+  background: transparent;
+}
+
+#mobileMenu .ti-mobile-data-option {
+  min-height: 44px;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 4px;
+}
+
+#mobileMenu .ti-mobile-data-option:is(:hover, :focus-visible, .is-selected) {
+  color: var(--menu-accent);
+}
+
+#mobileMenu .ti-mobile-data-label {
+  font: 500 15px/1.35 Poppins, Arial, sans-serif;
+}
+
+#mobileMenu .ti-mobile-data-label small {
+  color: #bed3d5;
+  font: 400 13px/1.4 Poppins, Arial, sans-serif;
+}
+
+#mobileMenu .mobile-nav .mobile-menu-login {
+  width: fit-content;
+  min-height: 44px;
+  margin-top: clamp(18px, 4vh, 38px);
+  padding: 0 22px;
+  border: 1px solid rgb(188 229 170 / 58%);
+  border-radius: 999px;
+  color: var(--menu-accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+#mobileMenu .mobile-menu-login:is(:hover, :focus-visible) {
+  background: rgb(188 229 170 / 12%);
+}
+
+#mobileMenu :is(a, button):focus-visible {
+  outline: 2px solid var(--menu-accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 720px) {
+  #mobileMenu::before {
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgb(9 39 51 / 37%), var(--menu-ink) 72%),
+      linear-gradient(90deg, rgb(9 39 51 / 88%), rgb(9 39 51 / 32%)),
+      url("../assets/img/editorial/territorio-aereo.jpg") left top / max(218%, 228vh) auto no-repeat;
+  }
+
+  #mobileMenu .mobile-menu-head {
+    padding-block: 15px;
+  }
+
+  #mobileMenu .mobile-nav .route-link {
+    font-size: clamp(26px, 7vw, 40px);
+  }
+
+  #mobileMenu .mobile-nav .mobile-menu-login {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-chevron { transition: none; }
+}

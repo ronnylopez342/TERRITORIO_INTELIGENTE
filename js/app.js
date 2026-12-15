@@ -60,10 +60,15 @@ function setMenu(state, { restoreFocus = true } = {}) {
   menu.classList.toggle('open', state);
   menu.setAttribute('aria-hidden', String(!state));
   menu.inert = !state;
-  if (!state) { setMobileDataDropdownOpen(false); setTiMobileUnitOpen(false); }
+  if (!state) {
+    setMobileDataDropdownOpen(false);
+    setTiMobilePlanOpen(false);
+    setTiMobileUnitOpen(false);
+  }
   openBtn.setAttribute('aria-expanded', String(state));
   document.body.style.overflow = state ? 'hidden' : '';
   if (state) {
+    menu.scrollTop = 0;
     requestAnimationFrame(() => closeBtn?.focus());
   } else if (restoreFocus) {
     const restoreTarget = openBtn.getClientRects().length ? openBtn : header?.querySelector('.nav-mark');
