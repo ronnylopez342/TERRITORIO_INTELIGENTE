@@ -140,14 +140,20 @@ async function checkUnit(page,out){
     }
     console.log('Unidad '+id+': video '+(hasVideo?'visible':'ausente')+' y contenido presente');
   }
-  await page.locator('.app-view[data-view="cumplimiento"] .ti34-nav [data-module-panel="cumplimiento-proyectos"]').focus();
-  await page.keyboard.press('Home');
+  // La fila local 4.1-4.4 fue retirada visualmente. El recorrido
+  // accesible por teclado se hace ahora desde el desplegable global.
+  await page.locator('#tiUnitDropdownTrigger').focus();
+  await page.keyboard.press('Enter');
+  const backToConoce=page.locator('#tiUnitDropdownMenu [data-cumplimiento-destination="cumplimiento-conoce"]');
+  await backToConoce.waitFor({state:'visible'});
+  await backToConoce.focus();
+  await page.keyboard.press('Enter');
   await page.waitForFunction(()=>{
     const root=document.querySelector('.app-view.ti34-ready[data-view="cumplimiento"]');
     return root?.querySelector(':scope>.ti34-video')?.hidden===false &&
       root.querySelector('.ti34-nav [data-module-panel="cumplimiento-conoce"]')?.getAttribute('aria-selected')==='true';
   },null,{timeout:8000});
-  console.log('Unidad: el teclado vuelve a 4.1 y recupera su video');
+  console.log('Unidad: el teclado vuelve a 4.1 por el menú global y recupera su video');
 }
 async function run(){
   await new Promise(done=>server.listen(0,'127.0.0.1',done));
