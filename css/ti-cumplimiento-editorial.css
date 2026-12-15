@@ -411,3 +411,22 @@
 @media(prefers-reduced-motion:reduce){
  #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav .ti34-tab{transition:none!important}
 }
+
+
+/* La cabecera utiliza exclusivamente un recorte de la referencia visual aprobada.
+   Es decorativo, no se presenta como registro fotográfico de luminarias municipales. */
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading{
+  background-image:linear-gradient(90deg,#062b3a 0%,#062b3a 46%,rgba(6,43,58,.4) 77%,rgba(6,43,58,.06) 100%),url('../assets/img/editorial/alumbrado-hero-referencia.jpg')!important;
+  background-position:center center,right center!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%,auto 100%!important;
+}
+#mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-hero-lamp{
+  display:none!important;
+}
+@media(max-width:650px){
+ #mainContent#mainContent#mainContent .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimiento-alumbrado .ti43-heading{
+  background-image:linear-gradient(90deg,#062b3a 0%,rgba(6,43,58,.94) 55%,rgba(6,43,58,.55) 100%),url('../assets/img/editorial/alumbrado-hero-referencia.jpg')!important;
+  background-size:100% 100%,auto 100%!important;
+ }
+}
