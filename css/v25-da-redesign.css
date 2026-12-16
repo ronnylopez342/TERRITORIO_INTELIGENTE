@@ -812,6 +812,7 @@ body:has(.app-view[data-view="home"].active) .site-header:not(.scrolled) .nav{
 }
 .hero-title span{display:block;white-space:nowrap}
 .hero-title-plan,.hero-title-period{text-align:center}
+.hero-copy-block .hero-lede{justify-self:center;text-align:center}
 .hero-title-plan{font-size:.69em}
 .hero-title-period{
   font-size:.46em;
@@ -826,7 +827,6 @@ body:has(.app-view[data-view="home"].active) .site-header:not(.scrolled) .nav{
   color:var(--ti-petroleum-gold)!important;
 }
 @media(max-width:720px){
-  .hero-copy-block{width:100%!important}
   .hero-title{font-size:clamp(30px,9.25vw,64px)!important}
 }
 
