@@ -803,14 +803,31 @@ body:has(.app-view[data-view="home"].active) .site-header:not(.scrolled) .nav{
   .hero-cta:is(:hover,:focus-visible) .ti-link-swap__track>span{transform:none}
 }
 
-/* Preserve the reference's 80px desktop title; arrange copy without shrinking it. */
+/* Hierarchy of the home cover title, subtitle and term. */
 .hero-copy-block{width:fit-content!important;max-width:100%!important}
-.hero-title{font-size:80px!important;width:auto}
+.hero-title{
+  width:max-content;
+  font-size:clamp(64px,7vw,80px)!important;
+  gap:.14em;
+}
 .hero-title span{display:block;white-space:nowrap}
+.hero-title-plan{font-size:.69em}
+.hero-title-period{
+  font-size:.46em;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.055em;
+  text-align:center;
+}
+#mainContent#mainContent#mainContent [data-view="home"] .hero-title-plan,
+#mainContent#mainContent#mainContent [data-view="home"] .hero-lede{
+  color:#b4dedb!important;
+}
+#mainContent#mainContent#mainContent [data-view="home"] .hero-title-period{
+  color:var(--ti-petroleum-gold)!important;
+}
 @media(max-width:720px){
   .hero-copy-block{width:100%!important}
-  .hero-title{font-size:clamp(38px,9.5vw,64px)!important}
-  .hero-title span{white-space:normal}
+  .hero-title{font-size:clamp(30px,9.25vw,64px)!important}
 }
 
 /* Spotlight-style news carousel below the cover video. */
