@@ -110,7 +110,7 @@ window.TIDataPdf=(()=>{
   page.y=plot.y-52;
   if(u.warning){page.paragraph(u.warning,M,W-2*M,8,11,gray);page.y-=6;}
  }
- function download(r,series,analysis,findings,facts){
+ function download(r,series,analysis,findings,facts,description){
   if(!r?.available)throw Error('No hay datos publicables para generar el PDF.');
   pages.length=0;nextPage();
   page.fill(0,H-93,W,59,navy);
@@ -119,9 +119,11 @@ window.TIDataPdf=(()=>{
   page.y=H-116;
   page.text(M,page.y,'CODIGO DE GRAFICA: '+clean(r.graphCode),12,true,teal);page.y-=22;
   const title=clean(r.name);for(const l of page.wrap(title,W-2*M,16,true)){page.text(M,page.y,l,16,true,navy);page.y-=22;}
-  page.paragraph(r.meta?.definition||'Indicador registrado en las fichas Excel.',M,W-2*M,9.2,13,gray);
+  page.paragraph(description,M,W-2*M,11,15,gray);
   page.y-=14;
   const m=series||r.series?.find(s=>s.points?.length);
+  page.text(M,page.y,'EVOLUCIÓN DEL INDICADOR',12,true,navy);page.y-=5;
+  drawChart(r,m);
   page.ensure(115);
   const bw=(W-2*M-14)/3,boxY=page.y-77;
   facts.forEach((fact,i)=>{
@@ -133,8 +135,6 @@ window.TIDataPdf=(()=>{
    }
   });
   page.y=boxY-22;
-  page.text(M,page.y,'EVOLUCIÓN DEL INDICADOR',12,true,navy);page.y-=5;
-  drawChart(r,m);
   page.y-=3;page.ensure(85);
   page.text(M,page.y,'INTERPRETACIÓN ANALÍTICA',11,true,teal);page.y-=17;
   page.paragraph(analysis||'Interpretación basada únicamente en los valores registrados.',M,W-2*M,9,13,navy);

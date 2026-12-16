@@ -238,41 +238,51 @@
  function changeText(delta,info){
   return (delta>0?'+':'')+(info.unit==='%'?number(delta,2)+' p. p.':valueText(delta,info));
  }
+ function indicatorDescription(r){
+  if(r.graphCode==='GRA-IN-002')return 'Mide qué tanto la Alcaldía de Subachoque aplica las prácticas de gestión que evalúa Función Pública. Cerca de 0, el nivel de aplicación es bajo. Cerca de 100, es alto.';
+  return nice(r.meta?.definition)||'Indicador municipal con datos reportados en el libro de origen.';
+ }
  function keyFacts(r){
-  const {info,latest,previous}=metrics(r);
-  const updated={icon:'▦',label:'Actualización de la ficha',value:nice(r.meta?.updated)||'No indicada',
-    note:nice(r.meta?.sourceEntity)||trace(r)};
+  const {p,info,latest,previous,max}=metrics(r);
+  const reportedUpdate=nice(r.meta?.updated);
+  const updated=reportedUpdate.match(/^\d{4}\b/)?.[0]||reportedUpdate;
   let ds;
-  if(latest){
-   const latestValue=info.score?number(latest.value,2)+' de 100 puntos':valueText(latest.value,info);
-   const seriesName=nice(chartSeries(r)?.name);
-   const latestNote=r.graphCode==='GRA-IN-002'?'Medición del desempeño de la Alcaldía según el MIPG':
-     seriesName&&!/^(valor|dato|resultado)$/i.test(seriesName)?seriesName:'';
+  if(latest&&previous){
+   const delta=latest.value-previous.value;
+   const distance=max.value-latest.value;
    ds=[
-    {icon:'▣',label:'Dato de '+latest.year,value:latestValue,note:latestNote},
-    previous?
-     {icon:'↔',label:'Cambio entre '+previous.year+' y '+latest.year,value:changeText(latest.value-previous.value,info),
-      note:valueText(previous.value,info)+' → '+valueText(latest.value,info)+(info.unit==='%'?' · puntos porcentuales':'')}:
-     {icon:'↔',label:'Comparación entre periodos',value:'1 periodo disponible',note:'La ficha solo registra un dato temporal.'},
-    updated
+    {label:'Cambio desde '+previous.year,value:changeText(delta,info),
+     note:'Pasó de '+valueText(previous.value,info)+' a '+valueText(latest.value,info)+' en '+latest.year+'.'},
+    {label:'Frente al máximo de la serie',
+     value:distance===0?'En el máximo':changeText(distance,info).replace(/^\+/,'')+' por debajo',
+     note:'Máximo de '+valueText(max.value,info)+' en '+max.year+' · Serie '+p[0].year+'–'+latest.year+'.'},
+    {label:'Año del último dato',value:String(latest.year),
+     note:updated?'Ficha actualizada en '+updated+'.':'La ficha no indica su fecha de actualización.'}
+   ];
+  }else if(latest){
+   ds=[
+    {label:'Dato de '+latest.year,value:info.score?number(latest.value,2)+' de 100 puntos':valueText(latest.value,info),
+     note:nice(chartSeries(r)?.name)},
+    {label:'Comparación en el tiempo',value:'Un solo periodo',
+     note:'La ficha no trae otro año para comparar.'},
+    {label:'Actualización de la ficha',value:updated||'No indicada',note:nice(r.meta?.sourceEntity)||trace(r)}
    ];
   }else{
    const {rows,info:categoryInfo}=categoryData(r);
    const recent=rows.at(-1),prior=rows.at(-2);
    ds=[
-    {icon:'▣',label:'Último periodo documentado',value:recent?valueText(recent.value,categoryInfo):'Sin dato',note:recent?.name||r.name},
+    {label:'Último periodo documentado',value:recent?valueText(recent.value,categoryInfo):'Sin dato',note:recent?.name||r.name},
     prior&&recent?
-     {icon:'↔',label:'Cambio frente al periodo anterior',value:changeText(recent.value-prior.value,categoryInfo),note:prior.name+' → '+recent.name}:
-     {icon:'↔',label:'Comparación entre periodos',value:'Sin comparación',note:'La ficha no tiene un segundo valor por periodo.'},
-    updated
+     {label:'Cambio frente al periodo anterior',value:changeText(recent.value-prior.value,categoryInfo),note:prior.name+' → '+recent.name}:
+     {label:'Comparación entre periodos',value:'Sin comparación',note:'La ficha no tiene un segundo valor por periodo.'},
+    {label:'Actualización de la ficha',value:updated||'No indicada',note:nice(r.meta?.sourceEntity)||trace(r)}
    ];
   }
   return ds;
  }
  function kpis(r){
-  return keyFacts(r).map(k=>'<div class="ds5-kpi"><span class="ds5-kpi-icon" aria-hidden="true">'+k.icon+
-    '</span><div><p>'+esc(k.label)+'</p><strong>'+esc(k.value)+'</strong>'+
-    (k.note?'<small>'+esc(k.note)+'</small>':'')+'</div></div>').join('');
+  return keyFacts(r).map(k=>'<div class="ds5-kpi"><p>'+esc(k.label)+'</p><strong>'+esc(k.value)+'</strong>'+
+    (k.note?'<small>'+esc(k.note)+'</small>':'')+'</div>').join('');
  }
  // Chart: SVG with independent plot/legend zones; no overlapping labels.
  // Layout uses the LIVE size of its parent card. W/H are SVG viewBox units
@@ -654,10 +664,11 @@
   by('ds5-title').textContent=r.name;
   by('ds5-code').textContent=code;
   by('ds5-code').title='Código de gráfica: '+r.graphCode;
-  by('ds5-subtitle').textContent=nice(r.meta?.definition)||'Indicador municipal con datos reportados en el libro de origen.';
+  by('ds5-subtitle').textContent=indicatorDescription(r);
   by('ds5-source-tag').textContent=trace(r);
-  by('ds5-kpis').innerHTML=kpis(r);
-  by('ds5-dual').innerHTML=chart(r)+metadata(r);
+  by('ds5-dual').innerHTML=chart(r)+
+    '<div id="ds5-kpis" class="ds5-kpis" role="group" aria-label="Tres claves para leer la gráfica">'+kpis(r)+'</div>'+
+    metadata(r);
   updateChartFit();
   by('ds5-interpretation').textContent=analytical(r);
   by('ds5-findings-root').innerHTML=findings(r);
@@ -684,7 +695,7 @@
      r,chartSeries(r)||mainMeasure(r),
      by('ds5-interpretation').textContent,
      [...root.querySelectorAll('#ds5-findings-root li')].map(li=>li.textContent.trim()),
-     keyFacts(r)
+     keyFacts(r),indicatorDescription(r)
    );
   }catch(error){
    console.error('Ficha PDF:',error);

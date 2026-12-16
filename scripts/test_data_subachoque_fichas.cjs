@@ -40,10 +40,11 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('.ds5-pdf-button').count(),1);
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
    const id=await root.locator('#ds5-kpis').innerText();
-   assert.match(id,/87,9 de 100 puntos/,'actual 2025 IDI value and scale from workbook');
-   assert.match(id,/2025/,'last year 2025, not invented 2026 result');
+   assert.match(await root.locator('#ds5-subtitle').innerText(),/Cerca de 0.*Cerca de 100/);
    assert.match(id,/\+18 puntos/,'absolute yearly increase 2024 to 2025');
-   assert.match(id,/Actualización de la ficha\s+2026/);
+   assert.match(id,/3,4 puntos por debajo/,'remaining distance from the observed peak');
+   assert.match(id,/Año del último dato\s+2025\s+Ficha actualizada en 2026/);
+   assert.ok(await root.locator('#ds5-kpis').evaluate(el=>el.previousElementSibling.matches('.ds5-chart-card')));
    assert.deepEqual(await root.locator('.ds5-graph-tick').allTextContents(),['0','25','50','75','100']);
    assert.match(await root.locator('#ds5-dual').innerText(),/Departamento Administrativo de la Función Pública/);
    assert.match(await root.locator('#ds5-dual').innerText(),/2026/);
