@@ -32,24 +32,27 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('.k23-dim').count(),4,'four dimensions');
    assert.match(await root.locator('.k23-dim').nth(3).innerText(),/Institucional/);
    assert.equal(await root.locator('.k23-area').filter({hasText:'Gobierno Territorial'}).count(),1);
-   assert.equal(await root.locator('.ds5-kpi').count(),0,'IDI summary uses the description instead of cards');
+   assert.equal(await root.locator('.ds5-kpi').count(),3,'three metric cards');
    assert.equal(await root.locator('.ds5-chart-card').count(),1);
    assert.equal(await root.locator('.ds5-meta-card').count(),1);
    assert.equal(await root.locator('.ds5-findings').count(),1);
    assert.equal(await root.locator('.ds5-analysis').count(),1);
    assert.equal(await root.locator('.ds5-pdf-button').count(),1);
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
+   const id=await root.locator('#ds5-kpis').innerText();
    const description=await root.locator('#ds5-subtitle').innerText();
-   assert.match(description,/^El IDI evalúa la gestión pública de la Alcaldía de Subachoque en una escala de 0 a 100\./);
-   assert.match(description,/Un puntaje de 0.*no demuestra.*Función Pública.*cercano a 100.*las aplica en gran medida/);
-   assert.match(description,/En 2025, Subachoque obtuvo 87,9 de 100 puntos/);
+   assert.match(description,/escala de 0 a 100.*Un puntaje de 0.*Función Pública.*puntaje cercano a 100/);
+   assert.doesNotMatch(description,/2025|87,9/);
+   assert.equal(await root.locator('.ds5-meta-card,.ds5-analysis,.ds5-findings').evaluateAll(
+     sections=>sections.filter(section=>section.getClientRects().length).length
+   ),3,'technical sheet, interpretation and findings are visible');
+   assert.match(id,/\+18 puntos/,'absolute yearly increase 2024 to 2025');
+   assert.match(id,/3,4 puntos por debajo/,'remaining distance from the observed peak');
+   assert.match(id,/Año del último dato\s+2025\s+Ficha actualizada en 2026/);
+   assert.ok(await root.locator('#ds5-kpis').evaluate(el=>el.previousElementSibling.matches('.ds5-chart-card')));
    assert.deepEqual(await root.locator('.ds5-graph-tick').allTextContents(),['0','25','50','75','100']);
-   const technical=root.locator('.ds5-technical');
-   assert.equal(await technical.locator('.ds5-meta-card').isVisible(),false);
-   await technical.locator('summary').click();
-   assert.match(await technical.innerText(),/Departamento Administrativo de la Función Pública/);
-   assert.match(await technical.innerText(),/2026/);
-   await technical.locator('summary').click();
+   assert.match(await root.locator('#ds5-dual').innerText(),/Departamento Administrativo de la Función Pública/);
+   assert.match(await root.locator('#ds5-dual').innerText(),/2026/);
    assert.match(await root.locator('#ds5-related-root').innerText(),/Política/);
    assert.equal(await root.locator('.ds5-chart-frame svg').count(),1);
    assert.equal(await root.locator('#ds5-code').innerText(),'GRA-IN-002','standard GRA code in header');

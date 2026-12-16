@@ -51,8 +51,7 @@ const server=http.createServer((req,res)=>{
       failures.push('Disabled controls still visible '+r.name);
     const chart=root.querySelector('.ds5-chart-card');
     if(!chart||!root.querySelector('.ds5-meta-card')){failures.push('Missing chart/metadata '+r.name);continue;}
-    const cards=r.graphCode==='GRA-IN-002'?0:3;
-    if(root.querySelectorAll('.ds5-kpi').length!==cards)failures.push('Unexpected key metric count '+r.name);
+    if(root.querySelectorAll('.ds5-kpi').length!==3)failures.push('Expected three key metrics '+r.name);
     const times=r.series.filter(s=>s.points?.length);
     const cats=r.categories.reduce((n,c)=>n+c.values.length,0);
     if(times.length){
