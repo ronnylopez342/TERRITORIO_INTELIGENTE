@@ -841,3 +841,74 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
   height:auto!important;
  }
 }
+
+
+/* Propuesta visual 1 aprobada — acento amarillo sutil.
+   Afecta solo al carrusel y a la cuadricula de indicadores de Data Subachoque. */
+@media screen {
+ #data-subachoque #ds5-related-root .ds5-related-heading small {
+  display:inline-flex!important;align-items:center;gap:9px;
+  padding:9px 12px!important;margin:0!important;
+  color:#e6f5f8!important;background:#0b3d4d!important;
+  border:1px solid #326b79!important;border-radius:9px!important;
+  font:750 12px/1.35 Arial,Helvetica,sans-serif!important;
+  box-shadow:none!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-heading small::before {
+  content:"▱";color:#ffce36;font-size:19px;line-height:0.6;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-page-label {
+  display:inline-flex;align-items:center;min-height:30px;
+  padding:4px 9px;margin-right:3px;
+  color:#ffdb58!important;background:#052e40!important;
+  border:1px solid #296378!important;border-radius:7px!important;
+  box-shadow:none!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card.is-current {
+  border:2px solid #ffcf38!important;
+  background:linear-gradient(165deg,#0b5260 0%,#063d50 55%,#052e41 100%)!important;
+  box-shadow:0 0 0 1px #ffce3015,0 5px 17px #001a293c!important;
+  color:#f7feff!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card.is-current:hover {
+  border-color:#ffe079!important;
+  box-shadow:0 0 0 1px #ffe07924,0 8px 20px #001a294d!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card.is-current .ds5-related-card-top,
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-name,
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-description {
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+  text-shadow:none!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-name {
+  padding:0!important;color:#f8fdff!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-description {
+  padding:0!important;color:#cce6ed!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card.is-current .ds5-related-ref {
+  background:#ffda46!important;border-color:#ffe184!important;
+  color:#092c3c!important;box-shadow:none!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-current {
+  display:inline-flex!important;align-items:center;justify-content:center;
+  padding:5px 9px!important;margin-left:auto;
+  border-radius:20px!important;background:#ffdf67!important;
+  color:#073344!important;border:0!important;box-shadow:none!important;
+  font:800 10px/1.1 Arial,Helvetica,sans-serif!important;
+  white-space:nowrap!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-show-all {
+  background:#0a3e50!important;color:#effbff!important;
+  border:1px solid #579eaf!important;border-radius:11px!important;
+  box-shadow:0 2px 10px #001d2b2b!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-show-all:hover {
+  background:#115669!important;color:#fff!important;
+  border-color:#8bd9df!important;box-shadow:0 4px 14px #001d2b40!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card ::selection {
+  background:#397b86!important;color:#fff!important;
+ }
+}
