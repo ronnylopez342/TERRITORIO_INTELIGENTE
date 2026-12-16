@@ -669,6 +669,9 @@ configureHeroMedia();
 initTerritoryVideo();
 initReveals();
 
+const footerCreatorsDialog = document.getElementById('footerCreatorsDialog');
+document.getElementById('footerCreatorsButton')?.addEventListener('click', () => footerCreatorsDialog?.showModal());
+
 // Directory controls mirror the reference while keeping profiles inside this site.
 let teamVisibleLimit = 4;
 function filterTeamDirectory() {

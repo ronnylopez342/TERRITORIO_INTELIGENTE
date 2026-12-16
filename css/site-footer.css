@@ -1,0 +1,141 @@
+html:root body > #siteFooter {
+  padding: clamp(2.25rem, 4.5vw, 4rem) clamp(1.25rem, 6vw, 6rem) 1.5rem !important;
+  background: #04212e !important;
+  border-top: 1px solid var(--ti-petroleum-line);
+}
+
+#siteFooter .ti-footer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: 82rem !important;
+  padding: 0 !important;
+}
+
+.ti-footer-identity h2 {
+  margin: 0;
+  font: 700 clamp(2rem, 3.2vw, 3.5rem)/1.05 Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.ti-footer-municipality {
+  margin: .4rem 0 0;
+  font: 700 clamp(1.15rem, 1.6vw, 1.5rem)/1.25 Georgia, serif;
+}
+
+.ti-footer-byline {
+  margin: .85rem 0 0;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+
+.ti-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1.3rem;
+}
+
+#siteFooter .ti-footer-action,
+.ti-creators-dialog .ti-footer-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .65rem .85rem;
+  border: 1px solid #477c90;
+  border-radius: .25rem;
+  background: transparent;
+  color: var(--ti-petroleum-text) !important;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#siteFooter .ti-footer-action:hover,
+.ti-creators-dialog .ti-footer-action:hover {
+  background: var(--ti-petroleum-surface);
+}
+
+.ti-footer-contact {
+  min-width: 0;
+  padding-inline-start: clamp(1.5rem, 4vw, 4rem);
+  border-inline-start: 1px solid var(--ti-petroleum-line);
+}
+
+.ti-footer-contact h3 {
+  margin: 0 0 .8rem;
+  color: var(--ti-petroleum-gold);
+  font-size: .95rem;
+  letter-spacing: .08em;
+}
+
+.ti-footer-contact address,
+.ti-footer-hours {
+  color: var(--ti-petroleum-text);
+  font-size: .95rem;
+  font-style: normal;
+  line-height: 1.55;
+}
+
+.ti-footer-contact address {
+  display: grid;
+  gap: .25rem;
+  justify-items: start;
+}
+
+.ti-footer-contact a {
+  color: var(--ti-petroleum-text);
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+
+.ti-footer-hours {
+  margin: .75rem 0 0;
+}
+
+#siteFooter .credits {
+  max-width: 82rem;
+  margin: clamp(1.5rem, 3vw, 2.75rem) auto 0;
+  padding: .85rem 0 0;
+  border-color: var(--ti-petroleum-line) !important;
+  font-size: .8rem;
+}
+
+.ti-creators-dialog {
+  width: min(30rem, calc(100% - 2.5rem));
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #477c90;
+  border-radius: .35rem;
+  background: var(--ti-petroleum-surface);
+  color: var(--ti-petroleum-text);
+}
+
+.ti-creators-dialog::backdrop {
+  background: #02151ecc;
+}
+
+.ti-creators-dialog h2 {
+  margin: 0;
+  font: 700 clamp(1.5rem, 4vw, 2rem)/1.15 Georgia, serif;
+}
+
+.ti-creators-dialog p {
+  margin: .85rem 0 1.25rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+  #siteFooter .ti-footer-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ti-footer-contact {
+    padding: 1.25rem 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--ti-petroleum-line);
+  }
+}
