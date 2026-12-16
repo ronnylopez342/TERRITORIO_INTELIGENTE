@@ -456,6 +456,11 @@
  }
  function analytical(r){
   const m=metrics(r),p=m.p;
+  if(state.chartMode==='categorias'&&(r.categories||[]).some(c=>c.values?.length)){
+   const {rows}=categoryData(r);
+   return 'Esta vista muestra '+rows.length+' resultados separados por categorías. '+
+    'Puedes comparar lo que aparece en cada barra, pero no debes leer estas diferencias como cambios entre años.';
+  }
   if(p.length>=2){
    const prior=p.at(-2),last=p.at(-1),delta=last.value-prior.value;
    const movement=delta>0?'subió '+changeMagnitude(delta,m.info):
@@ -478,6 +483,15 @@
   const provenance='Fuente: '+trace(r)+'.'+
    (r.sourceCaveat?' Aclaración del origen: '+nice(r.sourceCaveat)+'.':'')+
    ' Estas cifras son descriptivas: no identifican causas, no verifican metas ni prueban efectos de una intervención.';
+  if(state.chartMode==='categorias'&&(r.categories||[]).some(c=>c.values?.length)){
+   const {rows}=categoryData(r),groups=(r.categories||[]).length;
+   sections.push({title:'Cobertura de la vista',text:'Se visualizan '+rows.length+
+    ' valores numéricos procedentes de '+groups+' agrupación(es) de categorías registradas en la ficha.'});
+   sections.push({title:'Comparabilidad de los grupos',text:'Cada barra corresponde a su categoría original. No se suman los valores ni se calcula un promedio entre grupos que pueden tener universos distintos.'});
+   sections.push({title:'Alcance estadístico',text:'Esta representación no es una serie temporal: la altura relativa de las barras no justifica una tasa anual de cambio, una regresión ni una explicación causal.'});
+   sections.push({title:'Fuente y límites de interpretación',text:provenance});
+   return sections;
+  }
   if(p.length>=2){
    const first=p[0],last=p.at(-1),previous=p.at(-2);
    const diff=last.value-first.value,recent=last.value-previous.value;
@@ -796,6 +810,8 @@
     if(r){
       root.querySelector('.ds5-chart-card')?.replaceWith(document.createRange().createContextualFragment(chart(r)));
       updateChartFit();
+      by('ds5-interpretation').textContent=analytical(r);
+      by('ds5-findings-root').innerHTML=findings(r);
     }
    }
    else if(b.id==='ds5-download')printPdf();
