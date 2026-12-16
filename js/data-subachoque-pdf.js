@@ -139,7 +139,7 @@ window.TIDataPdf=(()=>{
   page.text(M,page.y,'INTERPRETACIÓN ANALÍTICA',11,true,teal);page.y-=17;
   page.paragraph(analysis||'Interpretación basada únicamente en los valores registrados.',M,W-2*M,9,13,navy);
   page.y-=11;page.ensure(70);
-  page.text(M,page.y,'PRINCIPALES HALLAZGOS',11,true,green);page.y-=16;
+  page.text(M,page.y,'INTERPRETACIÓN TÉCNICA Y METODOLÓGICA',11,true,teal);page.y-=16;
   for(const f of (findings||[]).slice(0,5)){
    page.paragraph('- '+f,M+6,W-2*M-8,9,13,navy);page.y-=3;
   }
