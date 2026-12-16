@@ -53,7 +53,7 @@ const cardIds=async panel=>panel.locator('.ds5-related-card').evaluateAll(nodes=
    assert.deepEqual(await cardIds(panel),first,'Back arrow restores first three');
    await panel.locator('.ds5-related-show-all').click();
    assert.equal(await panel.locator('.ds5-related-card').count(),21,'Full grid has 21 available indicators');
-   assert.equal(await panel.locator('.ds5-related.is-expanded').count(),1);
+   assert.equal(await panel.evaluate(el=>el.classList.contains('is-expanded')),true);
    assert.equal(await panel.locator('.ds5-related-arrow').count(),0,'No arrows in full grid');
    const allIds=await cardIds(panel);
    assert.equal(new Set(allIds).size,21,'Unique indicators');
