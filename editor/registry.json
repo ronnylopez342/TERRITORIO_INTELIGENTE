@@ -62,7 +62,7 @@
     },
     {
       "tiId": "data.2.1.tools",
-      "selector": "#cn-tools",
+      "selector": "#cn-tools-dialog",
       "mode": "advanced",
       "location": "static",
       "source": "index.html"

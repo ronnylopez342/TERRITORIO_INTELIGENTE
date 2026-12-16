@@ -2,12 +2,11 @@
    Fuentes DANE verificadas y gestor EXCLUSIVAMENTE LOCAL, sin publicar registros. */
 (() => {
   'use strict';
-  const root = document.getElementById('cn-tools');
-  if (!root) return;
   const dialog = document.getElementById('cn-tools-dialog');
+  if (!dialog) return;
   const body = document.getElementById('cn-tools-body');
   const heading = document.getElementById('cn-tools-dialog-title');
-  const close = root.querySelector('[data-cn-tools-close]');
+  const close = dialog.querySelector('[data-cn-tools-close]');
   const storageKey = 'ti-plan-estadistico-indicadores-v1';
   const titles = { chapters:'Capítulos del territorio', dane:'Comparación DANE: Subachoque', indicators:'Indicadores del Plan Estadístico (local)', archive:'Memoria documental municipal (archivo local)', datasets:'Bases estadísticas locales por fuente' };
   const periodicities = ['mensual','trimestral','semestral','anual','quinquenal','eventual'];

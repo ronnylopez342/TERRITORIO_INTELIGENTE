@@ -62,10 +62,22 @@ async function run(){
    );
    assert.equal(await page.locator('#k23-dims [data-k23-dim]').count(),4,
      'Seccion KoBo: faltan dimensiones reales');
-   // R-01: visor historico de doce capitulos, ahora accesible desde Conoce.
    await page.evaluate(()=>selectDataPanel('data-conoce'));
-   assert.equal(await page.locator('#cn-tools [data-cn-tool]').count(),4);
-   await page.locator('#cn-tools [data-cn-tool="chapters"]').click();
+   assert.equal(await page.locator('#cn-tools').count(),0,'El bloque de tarjetas debe estar retirado');
+   assert.deepEqual(await page.locator('#data-conoce [data-cn-tool]').evaluateAll(
+     buttons=>buttons.map(button=>button.dataset.cnTool)
+   ),['archive'],'La memoria local conserva su acceso en Publicaciones');
+
+   // Las herramientas retiradas de la vista conservan sus fuentes y datos locales.
+   const openRecoveredTool=type=>page.evaluate(tool=>{
+     const trigger=document.createElement('button');
+     trigger.dataset.cnTool=tool;
+     document.body.append(trigger);
+     trigger.click();
+     trigger.remove();
+   },type);
+   // R-01: visor historico de doce capitulos.
+   await openRecoveredTool('chapters');
    await page.locator('#cn-tools-dialog[open]').waitFor({timeout:10000});
    const frame=page.frameLocator('#cn-tools-dialog iframe.cn-tools__iframe');
    await frame.locator('#currentChapter').waitFor({state:'visible',timeout:45000});
@@ -84,7 +96,7 @@ async function run(){
    assert.equal(await page.locator('#cn-tools-dialog[open]').count(),0);
 
    // R-02: las cifras censales deben coincidir con la fuente, sin falsa proyeccion.
-   await page.locator('#cn-tools [data-cn-tool="dane"]').click();
+   await openRecoveredTool('dane');
    await page.waitForFunction(()=>document.querySelectorAll('#cn-tools-body .cn-tools__metric').length===3,{timeout:20000});
    const dane=await page.locator('#cn-tools-body').innerText();
    for(const figure of ['12.972','14.874','7.217','7.657','4.839'])assert.ok(dane.includes(figure),'DANE missing: '+figure);
@@ -92,7 +104,7 @@ async function run(){
    await page.locator('[data-cn-tools-close]').click();
 
    // R-03: CRUD local compatible con el esquema de datos historico.
-   await page.locator('#cn-tools [data-cn-tool="indicators"]').click();
+   await openRecoveredTool('indicators');
    await page.locator('[data-cn-tool-action="add"]').click();
    await page.locator('#cn-tools-form [name="nombre"]').fill('Cobertura de prueba');
    await page.locator('#cn-tools-form [name="variable"]').fill('Prueba controlada');
@@ -114,7 +126,7 @@ async function run(){
    await page.locator('[data-cn-tool-action="export-json"]').click();
    assert.match((await download).suggestedFilename(),/indicadores-locales-\d{4}-\d{2}-\d{2}\.json/);
    await page.locator('[data-cn-tools-close]').click();
-   await page.locator('#cn-tools [data-cn-tool="indicators"]').click();
+   await openRecoveredTool('indicators');
    assert.match(await page.locator('[data-cn-tools-list]').innerText(),/Cobertura de prueba/);
    page.once('dialog',dlg=>dlg.accept());
    await page.locator('[data-cn-tool-action="delete"]').click();
@@ -132,7 +144,7 @@ async function run(){
    assert.match(await page.locator('[data-cn-tools-list]').innerText(),/12/);
    await page.locator('[data-cn-tools-close]').click();
    // Data Territorio: conservar importaciones estadísticas de pantalla antigua.
-   await page.locator('#cn-tools [data-cn-tool="datasets"]').click();
+   await openRecoveredTool('datasets');
    await page.locator('#cn-tools-dataset-source').waitFor();
    const dataset=page.locator('#cn-tools-body [data-dataset-workspace="externas"]');
    assert.ok(await dataset.locator('input[type="file"]').count(),'Importador estadístico ausente');
@@ -144,7 +156,7 @@ async function run(){
    await page.waitForFunction(()=>document.querySelector('#cn-tools-body .data-table tbody')?.textContent.includes('Cobertura de prueba'),null,{timeout:25000});
    assert.match(await dataset.locator('.data-table').innerText(),/Salud/);
    await page.locator('[data-cn-tools-close]').click();
-   await page.locator('[data-cn-tool="datasets"]').click();
+   await openRecoveredTool('datasets');
    await page.locator('#cn-tools-dataset-source').selectOption('municipales');
    await page.waitForFunction(()=>document.querySelector('#cn-tools-body .data-table tbody')?.textContent.includes('Cobertura de prueba'),null,{timeout:20000});
    const saved=await page.evaluate(()=>TIData.read('dataset:municipales'));
