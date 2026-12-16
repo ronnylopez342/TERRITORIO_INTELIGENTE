@@ -46,7 +46,7 @@
 <link rel="stylesheet" href="css/caracterizacion-kobo.css?v=kobo-23-02">
 <link rel="stylesheet" href="css/ti-dimensiones-layout.css?v=20261118-v3">
 <link rel="stylesheet" href="css/data-subachoque-como-caracterizacion.css?v=20261120-01">
-<link rel="stylesheet" href="css/data-subachoque-fichas.css?v=20261216-ficha-columnas">
+<link rel="stylesheet" href="css/data-subachoque-fichas.css?v=20261216-selector-arriba-v2">
 
 <link rel="stylesheet" href="css/atlas-original-fidelity.css?v=20261118-final-2">
 <link rel="stylesheet" href="css/ti-chart-containment.css?v=20261120-fix-1">
@@ -747,8 +747,9 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
           <nav class="ds5-breadcrumb" aria-label="Ubicación de la ficha">
             <span aria-hidden="true">⌂</span> <span id="ds4-topic-breadcrumb">Dimensión Institucional › Gobierno Territorial › Desempeño Institucional</span>
           </nav>
+          <div id="ds5-related-root" aria-label="Catálogo de indicadores disponibles"></div>
           <p id="ds5-unavailable" class="ds5-no-indicator" role="status" hidden>Sin indicadores con datos publicables.</p>
-          <article id="ds5-ficha-card" class="ds5-ficha-card" aria-labelledby="ds5-title">
+          <article id="ds5-ficha-card" class="ds5-ficha-card" aria-labelledby="ds5-title" hidden>
             <div class="ds5-ficha-heading">
               <span class="ds5-heading-icon" aria-hidden="true">▤</span>
               <div class="ds5-heading-copy">
@@ -767,7 +768,6 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
               </section>
               <div id="ds5-findings-root"></div>
             </div>
-            <div id="ds5-related-root"></div>
             <p class="ds5-footer-note">Datos transcritos de las fichas Excel originales. Los cálculos descriptivos se identifican como derivados. No se publican metas, valores ni soportes ausentes de la fuente. La ausencia de una serie no equivale a valor cero.</p>
           </article>
         </div>
@@ -1054,7 +1054,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 
 
 <script defer src="js/data-subachoque-pdf.js?v=20261216-ficha-idi-restaurada"></script>
-<script defer src="js/data-subachoque-fichas.js?v=20261216-ficha-columnas"></script>
+<script defer src="js/data-subachoque-fichas.js?v=20261216-selector-arriba-v2"></script>
 
 <script defer src="js/caracterizacion-kobo.js?v=20261120-legends-v1"></script>
 <script defer src="js/conoce-publicaciones.js?v=pub21-editorial-02"></script>
