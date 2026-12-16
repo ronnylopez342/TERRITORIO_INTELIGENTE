@@ -110,7 +110,7 @@ window.TIDataPdf=(()=>{
   page.y=plot.y-52;
   if(u.warning){page.paragraph(u.warning,M,W-2*M,8,11,gray);page.y-=6;}
  }
- function download(r,series,analysis,findings,facts,description,scale){
+ function download(r,series,analysis,findings,facts,description){
   if(!r?.available)throw Error('No hay datos publicables para generar el PDF.');
   pages.length=0;nextPage();
   page.fill(0,H-93,W,59,navy);
@@ -123,22 +123,20 @@ window.TIDataPdf=(()=>{
   page.y-=14;
   const m=series||r.series?.find(s=>s.points?.length);
   page.text(M,page.y,'EVOLUCIÓN DEL INDICADOR',12,true,navy);page.y-=5;
-  if(scale){
-   page.y-=11;
-   page.paragraph(scale,M,W-2*M,9,12,gray);
-  }
   drawChart(r,m);
-  page.ensure(115);
-  const bw=(W-2*M-14)/3,boxY=page.y-77;
-  facts.forEach((fact,i)=>{
-   const x=M+i*(bw+7);page.fill(x,boxY,bw,75,color(235,245,248));
-   const groups=[[fact.label,8,true,teal,62],[fact.value,10,true,navy,41],[fact.note?.replace(/ → /g,' a '),7,false,gray,19]];
-   for(const [value,size,bold,ink,y] of groups){
-    if(!value)continue;
-    page.wrap(value,bw-12,size,bold).slice(0,2).forEach((line,j)=>page.text(x+6,boxY+y-j*(size+1),line,size,bold,ink));
-   }
-  });
-  page.y=boxY-22;
+  if(facts.length){
+   page.ensure(115);
+   const bw=(W-2*M-14)/3,boxY=page.y-77;
+   facts.forEach((fact,i)=>{
+    const x=M+i*(bw+7);page.fill(x,boxY,bw,75,color(235,245,248));
+    const groups=[[fact.label,8,true,teal,62],[fact.value,10,true,navy,41],[fact.note?.replace(/ → /g,' a '),7,false,gray,19]];
+    for(const [value,size,bold,ink,y] of groups){
+     if(!value)continue;
+     page.wrap(value,bw-12,size,bold).slice(0,2).forEach((line,j)=>page.text(x+6,boxY+y-j*(size+1),line,size,bold,ink));
+    }
+   });
+   page.y=boxY-22;
+  }
   page.y-=3;page.ensure(85);
   page.text(M,page.y,'INTERPRETACIÓN ANALÍTICA',11,true,teal);page.y-=17;
   page.paragraph(analysis||'Interpretación basada únicamente en los valores registrados.',M,W-2*M,9,13,navy);

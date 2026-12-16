@@ -238,13 +238,14 @@
  function changeText(delta,info){
   return (delta>0?'+':'')+(info.unit==='%'?number(delta,2)+' p. p.':valueText(delta,info));
  }
+ const isIdi=r=>r.graphCode==='GRA-IN-002';
  function indicatorDescription(r){
-  if(r.graphCode==='GRA-IN-002')return 'Mide la gestión pública en Subachoque.';
+  if(isIdi(r)){
+   const latest=pointsFor(r).at(-1);
+   const current=latest?' En '+latest.year+', Subachoque obtuvo '+number(latest.value,2)+' de 100 puntos.':'';
+   return 'El IDI evalúa la efectividad de la gestión de la Alcaldía de Subachoque según cómo aplica las prácticas que revisa Función Pública. En la escala de 0 a 100, un puntaje más alto indica que las aplica en mayor medida.'+current;
+  }
   return nice(r.meta?.definition)||'Indicador municipal con datos reportados en el libro de origen.';
- }
- function scaleDescription(r){
-  return r.graphCode==='GRA-IN-002'?
-    'Un puntaje cercano a 0 indica que la Alcaldía aplica poco las prácticas de gestión que evalúa Función Pública. Un puntaje cercano a 100 indica que las aplica en gran medida.':'';
  }
  function keyFacts(r){
   const {p,info,latest,previous,max}=metrics(r);
@@ -409,7 +410,6 @@
   const hasCats=(r.categories||[]).some(c=>c.values&&c.values.length);
   const useCategories=hasCats&&(state.chartMode==='categorias'||all.length===0);
   const graph=useCategories?categoricalChart(r):lineChart(r);
-  const scale=scaleDescription(r);
   const switches=hasCats&&all.length?
    '<div class="ds5-modes" role="group" aria-label="Explorar todas las representaciones de la ficha">'+
     '<button type="button" data-ds5-chartmode="temporal" aria-pressed="'+(!useCategories)+'" class="'+(!useCategories?'active':'')+'">Serie temporal</button>'+
@@ -419,7 +419,7 @@
    '</select></label>':'';
   return '<section class="ds5-chart-card" aria-labelledby="ds5-chart-title">'+
    '<div class="ds5-chart-head"><h3 id="ds5-chart-title">'+(useCategories?'Desagregaciones del indicador':'Evolución del indicador')+'</h3>'+seriesSelect+'</div>'+
-   (scale?'<p class="ds5-chart-scale">'+esc(scale)+'</p>':'')+switches+
+   switches+
    '<div class="ds5-chart-frame">'+graph+'</div>'+
    (!useCategories&&all.length?'<div class="ds5-chart-axis-name">'+
      esc((chartSeries(r)||mainMeasure(r)).name)+' · '+esc(unitInfo(r,chartSeries(r)||mainMeasure(r)).unit)+'</div>':'')+
@@ -671,9 +671,13 @@
   by('ds5-code').title='Código de gráfica: '+r.graphCode;
   by('ds5-subtitle').textContent=indicatorDescription(r);
   by('ds5-source-tag').textContent=trace(r);
-  by('ds5-dual').innerHTML=chart(r)+
-    '<div id="ds5-kpis" class="ds5-kpis" role="group" aria-label="Tres claves para leer la gráfica">'+kpis(r)+'</div>'+
-    metadata(r);
+  const summaryOnly=isIdi(r);
+  const dual=by('ds5-dual');
+  dual.classList.toggle('ds5-dual--idi',summaryOnly);
+  dual.innerHTML=chart(r)+(summaryOnly?
+    '<details class="ds5-technical"><summary>Consultar ficha técnica</summary>'+metadata(r)+'</details>':
+    '<div id="ds5-kpis" class="ds5-kpis" role="group" aria-label="Tres claves para leer la gráfica">'+kpis(r)+'</div>'+metadata(r));
+  by('ds5-insights').hidden=summaryOnly;
   updateChartFit();
   by('ds5-interpretation').textContent=analytical(r);
   by('ds5-findings-root').innerHTML=findings(r);
@@ -700,7 +704,7 @@
      r,chartSeries(r)||mainMeasure(r),
      by('ds5-interpretation').textContent,
      [...root.querySelectorAll('#ds5-findings-root li')].map(li=>li.textContent.trim()),
-     keyFacts(r),indicatorDescription(r),scaleDescription(r)
+     isIdi(r)?[]:keyFacts(r),indicatorDescription(r)
    );
   }catch(error){
    console.error('Ficha PDF:',error);
@@ -752,7 +756,9 @@
    if(e.target.id==='ds5-series-select'){
     state.series=Number(e.target.value)||0;
     const r=active();if(r){
-     by('ds5-kpis').innerHTML=kpis(r);
+     const keyFactsPanel=by('ds5-kpis');
+     if(keyFactsPanel)keyFactsPanel.innerHTML=kpis(r);
+     by('ds5-subtitle').textContent=indicatorDescription(r);
      root.querySelector('.ds5-chart-card')?.replaceWith(document.createRange().createContextualFragment(chart(r)));
      updateChartFit();
      by('ds5-interpretation').textContent=analytical(r);

@@ -94,6 +94,11 @@
 #data-subachoque .ds5-kpi small{display:block;font-size:11px;line-height:1.4;color:#a8cad4;margin-top:7px;overflow-wrap:anywhere}
 #data-subachoque .ds5-dual{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"chart ficha" "facts ficha";grid-template-rows:1fr auto;gap:10px;align-items:stretch}
 #data-subachoque .ds5-meta-card{grid-area:ficha;align-self:start}
+#data-subachoque .ds5-dual.ds5-dual--idi{grid-template:"chart" auto "ficha" auto / minmax(0,1fr)}
+#data-subachoque .ds5-technical{grid-area:ficha;min-width:0}
+#data-subachoque .ds5-technical summary{cursor:pointer;padding:10px 0;font-size:14px;font-weight:700}
+#data-subachoque .ds5-technical .ds5-meta-card{margin-top:4px}
+#data-subachoque .ds5-insights[hidden]{display:none}
 #data-subachoque .ds5-chart-card,#data-subachoque .ds5-meta-card,
 #data-subachoque .ds5-analysis,#data-subachoque .ds5-findings,#data-subachoque .ds5-related{
  background:#07384a;border:1px solid #2c8fa0;border-radius:12px;box-sizing:border-box;min-width:0
@@ -105,7 +110,6 @@
 #data-subachoque .ds5-series-selector{display:flex;align-items:center;gap:8px;font-size:11px;color:#bfdce5}
 #data-subachoque #ds5-series-select{max-width:225px;min-width:90px;border-radius:8px;
  border:1px solid #427e91;color:#fff;background:#134c60;padding:7px;font-size:11px}
-#data-subachoque .ds5-chart-scale{margin:8px 0 0!important;max-width:76ch;font-size:clamp(13px,1.05vw,16px)!important;line-height:1.5!important;color:#c3e0e9}
 #data-subachoque .ds5-chart-frame{width:100%;min-width:0}
 #data-subachoque .ds5-chart-svg{display:block;width:100%;height:auto;aspect-ratio:1040/412;overflow:visible}
 #data-subachoque .ds5-chart-svg text{font-family:Arial,Helvetica,sans-serif}
@@ -203,7 +207,7 @@
  #data-subachoque .ds5-kpi{display:block!important;padding:8px 6px!important}
  #data-subachoque .ds5-kpi strong{font-size:10px!important}
  #data-subachoque .ds5-kpi p,#data-subachoque .ds5-kpi small{font-size:7px!important}
- #data-subachoque .ds5-dual{grid-template-columns:1.1fr 1fr!important;grid-template-areas:"chart ficha" "facts ficha";gap:7px!important}
+ #data-subachoque .ds5-dual:not(.ds5-dual--idi){grid-template-columns:1.1fr 1fr!important;grid-template-areas:"chart ficha" "facts ficha";gap:7px!important}
  #data-subachoque .ds5-chart-svg text{fill:#244a60!important}
  #data-subachoque .ds5-chart-svg line{stroke:#d4e3e9!important}
  #data-subachoque .ds5-chart-svg path{stroke:#18a3b5!important}
@@ -211,7 +215,7 @@
  #data-subachoque .ds5-meta-row:nth-child(odd){background:#f5fafb!important}
  #data-subachoque .ds5-meta-row{border-bottom:1px solid #dee8ee!important}
  #data-subachoque .ds5-meta-row dt,#data-subachoque .ds5-meta-row dd{font-size:7px!important;padding:3px!important}
- #data-subachoque .ds5-chart-scale,#data-subachoque .ds5-chart-foot,#data-subachoque .ds5-meta-source{font-size:7px!important;color:#627b88!important}
+ #data-subachoque .ds5-chart-foot,#data-subachoque .ds5-meta-source{font-size:7px!important;color:#627b88!important}
  #data-subachoque .ds5-insights{grid-template-columns:1fr 1fr!important;gap:6px}
  #data-subachoque .ds5-analysis,#data-subachoque .ds5-findings{padding:8px}
  #data-subachoque .ds5-analysis h3,#data-subachoque .ds5-findings h3{font-size:10px!important}
