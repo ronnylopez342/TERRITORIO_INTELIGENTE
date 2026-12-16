@@ -637,45 +637,18 @@ async function configureHeroMedia() {
 
 function initTerritoryVideo() {
   const video = document.getElementById('territoryVideo');
-  const toggle = document.getElementById('territoryVideoToggle');
-  if (!video || !toggle) return;
-
-  let wantsPlayback = !reducedMotion;
-  let inView = true;
-  function updatePlayback() {
-    if (!inView || !wantsPlayback) {
-      video.pause();
-      return;
-    }
-    if (!video.getAttribute('src')) video.src = HERO_SUBACHOQUE_VIDEO;
-    video.play().catch(() => {});
+  if (!video) return;
+  if (!('IntersectionObserver' in window)) {
+    video.src = video.dataset.src;
+    return;
   }
 
-  function updateToggle() {
-    const playing = !video.paused;
-    toggle.classList.toggle('is-playing', playing);
-    toggle.setAttribute('aria-label', playing ? 'Pausar video del territorio' : 'Reproducir video del territorio');
-  }
-
-  video.addEventListener('play', updateToggle);
-  video.addEventListener('pause', updateToggle);
-  video.addEventListener('error', () => { toggle.hidden = true; });
-  toggle.addEventListener('click', () => {
-    wantsPlayback = video.paused;
-    updatePlayback();
-  });
-  toggle.hidden = false;
-
-  if ('IntersectionObserver' in window) {
-    inView = false;
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      updatePlayback();
-    });
-    observer.observe(video);
-  } else {
-    updatePlayback();
-  }
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    video.src = video.dataset.src;
+    observer.disconnect();
+  }, { rootMargin: '160px' });
+  observer.observe(video);
 }
 
 function initImageFallbacks() {

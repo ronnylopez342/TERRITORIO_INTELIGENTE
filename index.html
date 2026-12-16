@@ -275,7 +275,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <link rel="stylesheet" href="css/pp-tab-heroes.css?v=20261124-data-unmasked-v6">
 <link rel="stylesheet" href="css/pp-caracterizacion-results.css?v=20261123-tabs-v3">
 <link rel="stylesheet" href="css/ti-platform-petroleum.css?v=20261215-menu-background">
-<link rel="stylesheet" href="css/home-territory.css?v=20261215">
+<link rel="stylesheet" href="css/home-territory.css?v=20261215-video-alcalde">
 <link rel="stylesheet" href="css/ti-menu.css?v=20261215-territorial">
 <link rel="stylesheet" href="css/ti-cumplimiento-editorial.css?v=20261215-sin-submenu-inventario">
 <link rel="stylesheet" href="css/ti-uniform-heroes.css?v=20261215-uniform-01">
@@ -396,7 +396,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
       <p class="territory-location">Cundinamarca, Colombia</p>
     </div>
     <div class="territory-media">
-      <video id="territoryVideo" muted loop playsinline preload="none" poster="assets/img/editorial/subachoque-video-poster.webp" aria-hidden="true"></video>
+      <video id="territoryVideo" autoplay muted loop playsinline preload="none" disablepictureinpicture data-src="assets/video/asi-cumplimos-v1.mp4" poster="assets/img/editorial/hero-poster.jpg" aria-hidden="true"></video>
       <svg class="territory-boundary" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>
           <!-- Contorno exterior de data/cartografia-subachoque/limite-subachoque.geojson. -->
@@ -448,9 +448,6 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
         </defs>
         <use href="#subachoqueBoundary" fill="none" stroke="currentColor"/>
       </svg>
-      <button id="territoryVideoToggle" class="territory-video-toggle" aria-label="Reproducir video del territorio" type="button" hidden>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path class="territory-play" d="M8 5v14l11-7z"/><path class="territory-pause" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
-      </button>
     </div>
     <nav class="territory-links" aria-label="Identidad de Subachoque">
     <button class="territory-link" data-identity="himno" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l12-3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="15" r="3"/></svg><span>Nuestro himno</span><svg class="territory-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
@@ -1027,7 +1024,7 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
 <aside aria-hidden="true" class="assistant-panel" id="assistantPanel" inert=""><div class="assistant-head"><div><strong>Asistente TI</strong><small>Consulta información estructurada del portal</small></div><button aria-label="Cerrar asistente" id="assistantClose" type="button">×</button></div><form id="assistantForm"><label for="assistantQuery">¿Qué necesitas encontrar?</label><div class="assistant-input-row"><input autocomplete="off" id="assistantQuery" placeholder="Ej. predial, DANE, cronograma" type="search"/><button type="submit">Buscar</button></div></form><div aria-live="polite" class="assistant-results" id="assistantResults"></div></aside>
 <section aria-label="Modo editor local" class="editor-panel" hidden="" id="editorPanel"><div><strong>Modo editor local</strong><span>Importa/exporta contenido de prueba. La persistencia central requiere conexión de autenticación y base de datos.</span></div><div><label class="text-button">Importar JSON<input accept="application/json,.json" hidden="" id="editorImport" type="file"/></label><button class="text-button" id="editorExport" type="button">Exportar snapshot</button><button class="text-button" id="editorReset" type="button">Restablecer local</button></div></section>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script defer="" src="js/app.js?v=20261215-home-territory"></script>
+<script defer="" src="js/app.js?v=20261215-video-alcalde"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script defer src="js/data-core.js?v=data-fix-01"></script>
 <script defer src="js/subachoque-map.js?v=20261108-visible-vereda-labels-v7"></script>
