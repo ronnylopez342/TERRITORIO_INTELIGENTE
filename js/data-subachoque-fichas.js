@@ -243,7 +243,7 @@
   if(isIdi(r)){
    const latest=pointsFor(r).at(-1);
    const current=latest?' En '+latest.year+', Subachoque obtuvo '+number(latest.value,2)+' de 100 puntos.':'';
-   return 'El IDI evalúa la efectividad de la gestión de la Alcaldía de Subachoque según cómo aplica las prácticas que revisa Función Pública. En la escala de 0 a 100, un puntaje más alto indica que las aplica en mayor medida.'+current;
+   return 'El IDI evalúa la gestión pública de la Alcaldía de Subachoque en una escala de 0 a 100. Un puntaje de 0 indica que la Alcaldía no demuestra que aplica las prácticas de gestión que evalúa Función Pública. Un puntaje cercano a 100 indica que las aplica en gran medida.'+current;
   }
   return nice(r.meta?.definition)||'Indicador municipal con datos reportados en el libro de origen.';
  }

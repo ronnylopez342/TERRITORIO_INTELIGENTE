@@ -40,8 +40,9 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('.ds5-pdf-button').count(),1);
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
    const description=await root.locator('#ds5-subtitle').innerText();
-   assert.match(description,/efectividad.*Función Pública/);
-   assert.match(description,/escala de 0 a 100.*En 2025, Subachoque obtuvo 87,9 de 100 puntos/);
+   assert.match(description,/^El IDI evalúa la gestión pública de la Alcaldía de Subachoque en una escala de 0 a 100\./);
+   assert.match(description,/Un puntaje de 0.*no demuestra.*Función Pública.*cercano a 100.*las aplica en gran medida/);
+   assert.match(description,/En 2025, Subachoque obtuvo 87,9 de 100 puntos/);
    assert.deepEqual(await root.locator('.ds5-graph-tick').allTextContents(),['0','25','50','75','100']);
    const technical=root.locator('.ds5-technical');
    assert.equal(await technical.locator('.ds5-meta-card').isVisible(),false);
