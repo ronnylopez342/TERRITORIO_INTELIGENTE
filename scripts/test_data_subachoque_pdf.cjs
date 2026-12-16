@@ -20,6 +20,7 @@ const server=http.createServer((req,res)=>{
   p.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
   await p.goto('http://127.0.0.1:'+server.address().port+'/#data?seccion=data-subachoque&dimension=institucional',{waitUntil:'domcontentloaded'});
   await p.locator('#data-subachoque[data-ready="true"]').waitFor({timeout:30000});
+  await p.locator('#data-subachoque .ds5-related-card').first().click();
   const download=await Promise.all([p.waitForEvent('download',{timeout:10000}),p.locator('#ds5-download').click()]).then(x=>x[0]);
   assert.match(download.suggestedFilename(),/^Data-Subachoque-.+\.pdf$/);
   await download.saveAs('/tmp/ti-ficha-idi-direct.pdf');
