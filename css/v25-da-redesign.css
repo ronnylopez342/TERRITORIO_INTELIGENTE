@@ -811,12 +811,12 @@ body:has(.app-view[data-view="home"].active) .site-header:not(.scrolled) .nav{
   gap:.14em;
 }
 .hero-title span{display:block;white-space:nowrap}
+.hero-title-plan,.hero-title-period{text-align:center}
 .hero-title-plan{font-size:.69em}
 .hero-title-period{
   font-size:.46em;
   font-variant-numeric:tabular-nums;
   letter-spacing:.055em;
-  text-align:center;
 }
 #mainContent#mainContent#mainContent [data-view="home"] .hero-title-plan,
 #mainContent#mainContent#mainContent [data-view="home"] .hero-lede{
