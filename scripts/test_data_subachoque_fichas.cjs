@@ -45,6 +45,16 @@ const server=http.createServer((req,res)=>{
    const description=await root.locator('#ds5-subtitle').innerText();
    assert.match(description,/escala de 0 a 100.*Un puntaje de 0.*Función Pública.*puntaje cercano a 100/);
    assert.doesNotMatch(description,/2025|87,9/);
+   const simple=await root.locator('#ds5-interpretation').innerText();
+   assert.match(simple,/2025.*87,9 puntos.*2024.*subió 18 puntos/,'lectura clara basada en el último dato');
+   assert.doesNotMatch(simple,/regresión|R²|mínimos cuadrados/,'lectura ciudadana sin tecnicismos');
+   const technical=root.locator('#ds5-findings-root');
+   assert.match(await technical.locator('h3').innerText(),/Interpretación técnica y metodológica/);
+   assert.equal(await technical.locator('.ds5-technical-paragraph').count(),5,'cinco apartados para seis observaciones');
+   const technicalText=await technical.innerText();
+   assert.match(technicalText,/Cobertura y continuidad.*2020.*2025/s);
+   assert.match(technicalText,/Ajuste lineal descriptivo.*R²/s);
+   assert.doesNotMatch(technicalText,/Principales hallazgos/);
    assert.equal(await root.locator('.ds5-meta-card,.ds5-analysis,.ds5-findings').evaluateAll(
      sections=>sections.filter(section=>section.getClientRects().length).length
    ),3,'technical sheet, interpretation and findings are visible');
@@ -63,10 +73,12 @@ const server=http.createServer((req,res)=>{
     const chart=document.querySelector('#data-subachoque .ds5-chart-card').getBoundingClientRect();
     const meta=document.querySelector('#data-subachoque .ds5-meta-card').getBoundingClientRect();
     const tab=document.querySelector('#data-subachoque .ds5-dims').getBoundingClientRect();
-    return {card:{left:card.left,right:card.right},chart:{left:chart.left,right:chart.right},meta:{left:meta.left,right:meta.right},tabs:{left:tab.left,right:tab.right}};
+    return {card:{left:card.left,right:card.right},chart:{left:chart.left,right:chart.right,height:chart.height},meta:{left:meta.left,right:meta.right,height:meta.height},tabs:{left:tab.left,right:tab.right}};
    });
    for(const r of [g.card,g.chart,g.meta,g.tabs])assert(r.left>=-2&&r.right<=width+2,'No overflow '+width+' '+JSON.stringify(r));
    assert.ok(Math.abs((g.chart.right-g.chart.left)-(g.meta.right-g.meta.left))<1,'equal chart and sheet widths');
+   if(width>=991)assert.ok(Math.abs(g.chart.height-g.meta.height)<=2,
+     'chart and indicator sheet must have the same height: '+JSON.stringify(g));
    const insights=await root.locator('.ds5-analysis,.ds5-findings').evaluateAll(sections=>
     sections.map(section=>section.getBoundingClientRect().width)
    );
