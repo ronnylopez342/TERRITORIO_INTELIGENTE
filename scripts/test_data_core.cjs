@@ -21,4 +21,9 @@ assert.equal(data.points([{nombre:'Hospital',latitud:'4,932',longitud:'-74,172'}
 assert.throws(() => data.points([{latitud:91,longitud:0}]));
 assert.throws(() => data.points([{latitud:'',longitud:0}]));
 assert.throws(() => data.points({type:'FeatureCollection',features:[{geometry:{type:'Polygon',coordinates:[]}}]}));
+// Zero is retained for positive, negative, mixed and zero-only datasets.
+assert.deepEqual(data.zeroBasedAxis([69.9,87.9,91.3],100),{min:0,max:100,ticks:[0,25,50,75,100]});
+assert.deepEqual(data.zeroBasedAxis([-2]).ticks,[-2,-1.5,-1,-.5,0]);
+assert.deepEqual(data.zeroBasedAxis([-3,12]).ticks,[-5,0,5,10,15]);
+assert.deepEqual(data.zeroBasedAxis([0]).ticks,[0,.25,.5,.75,1]);
 console.log('Data parsing checks passed: numbers, CSV, headers, datasets and geographic points.');

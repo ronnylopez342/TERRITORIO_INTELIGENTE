@@ -90,15 +90,15 @@ window.TIDataPdf=(()=>{
   for(const x of p)x.value*=u.mult;
   page.ensure(255);
   const plot={x:M+45,y:page.y-210,w:W-2*M-65,h:157};
-  const lo=Math.min(...p.map(q=>q.value)),hi=Math.max(...p.map(q=>q.value)),span=hi-lo||1;
-  const ymin=lo>=0?Math.max(0,lo-span*.12):lo-span*.12,ymax=hi+span*.16;
+  const score=/escala (?:de )?0 a 100\b/i.test(r.meta?.definition||'');
+  const {min:ymin,max:ymax,ticks}=TIData.zeroBasedAxis(p.map(q=>q.value),score||/^(?:porcentaje\s*\(?%?\)?|%)$/i.test(u.unit)?100:0);
   const left=Math.min(...p.map(x=>x.year)),right=Math.max(...p.map(x=>x.year));
   const sx=yr=>left===right?plot.x+plot.w/2:plot.x+(yr-left)/(right-left)*plot.w;
   const sy=v=>plot.y+(v-ymin)/(ymax-ymin)*plot.h;
-  for(let i=0;i<=4;i++){
-   const y=plot.y+(i/4)*plot.h;
-   page.strokeLine(plot.x,y,plot.x+plot.w,y,color(221,230,237),.6);
-   page.text(M+2,y-2,format(ymin+(i/4)*(ymax-ymin)),7.3,false,gray);
+  for(const tick of ticks){
+   const y=sy(tick);
+   page.strokeLine(plot.x,y,plot.x+plot.w,y,color(221,230,237),tick===0?1.2:.6);
+   page.text(M+2,y-2,format(tick),7.3,false,gray);
   }
   for(let i=0;i<p.length;i++){
    const x=sx(p[i].year),y=sy(p[i].value);
@@ -106,11 +106,11 @@ window.TIDataPdf=(()=>{
    page.fill(x-3,y-3,6,6,green);
    if(p.length<=10)page.text(x-11,plot.y-17,String(p[i].year),7.3,false,gray);
   }
-  page.text(M,plot.y-39,series.name+' ('+u.unit+')',9,true,teal);
+  page.text(M,plot.y-39,series.name+' ('+(score?'puntos':u.unit)+')',9,true,teal);
   page.y=plot.y-52;
   if(u.warning){page.paragraph(u.warning,M,W-2*M,8,11,gray);page.y-=6;}
  }
- function download(r,series,analysis,findings){
+ function download(r,series,analysis,findings,facts){
   if(!r?.available)throw Error('No hay datos publicables para generar el PDF.');
   pages.length=0;nextPage();
   page.fill(0,H-93,W,59,navy);
@@ -122,24 +122,16 @@ window.TIDataPdf=(()=>{
   page.paragraph(r.meta?.definition||'Indicador registrado en las fichas Excel.',M,W-2*M,9.2,13,gray);
   page.y-=14;
   const m=series||r.series?.find(s=>s.points?.length);
-  const u=info(r,m);const observations=(m?.points||[]).filter(p=>Number.isFinite(+p[1])).sort((a,b)=>a[0]-b[0]);
-  const last=observations.at(-1),prev=observations.at(-2);
-  const percent=prev&&+prev[1]!==0?(((+last[1])-(+prev[1]))/Math.abs(+prev[1])*100):null;
-  const boxVal=[
-   ['Último valor',last?format(+last[1]*u.mult):'—',last?''+last[0]:'Sin periodo'],
-   ['Variación',percent!==null?format(percent)+' %':'Sin base',prev?prev[0]+' a '+last[0]:'No comparable'],
-   ['Máximo',observations.length?format(Math.max(...observations.map(q=>+q[1]))*u.mult):'—',u.unit],
-   ['Periodos',String(observations.length),'con datos'],
-   ['Actualización',clean(r.meta?.updated)||'Sin fecha','declarada en Excel']
-  ];
   page.ensure(115);
-  const bw=(W-2*M-4*7)/5,boxY=page.y-61;
-  for(let i=0;i<5;i++){
-   const x=M+i*(bw+7);page.fill(x,boxY,bw,59,color(235,245,248));
-   page.text(x+6,boxY+45,boxVal[i][0],7,true,teal);
-   const value=boxVal[i][1];for(const [j,line] of page.wrap(value,bw-11,9.8,true).slice(0,2).entries())page.text(x+6,boxY+29-j*10,line,9.8,true,navy);
-   page.text(x+6,boxY+7,boxVal[i][2],6.6,false,gray);
-  }
+  const bw=(W-2*M-14)/3,boxY=page.y-77;
+  facts.forEach((fact,i)=>{
+   const x=M+i*(bw+7);page.fill(x,boxY,bw,75,color(235,245,248));
+   const groups=[[fact.label,8,true,teal,62],[fact.value,10,true,navy,41],[fact.note?.replace(/ → /g,' a '),7,false,gray,19]];
+   for(const [value,size,bold,ink,y] of groups){
+    if(!value)continue;
+    page.wrap(value,bw-12,size,bold).slice(0,2).forEach((line,j)=>page.text(x+6,boxY+y-j*(size+1),line,size,bold,ink));
+   }
+  });
   page.y=boxY-22;
   page.text(M,page.y,'EVOLUCIÓN DEL INDICADOR',12,true,navy);page.y-=5;
   drawChart(r,m);

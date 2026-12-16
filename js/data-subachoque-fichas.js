@@ -211,7 +211,9 @@
   const meta=norm(r?.meta?.unit);
   const million=meta.includes('millon')&&raw.some(n=>Math.abs(n)>=1e8);
   const percent=(meta.includes('porcentaje')||meta.includes('%'))&&raw.length&&raw.every(n=>Math.abs(n)<=1.02);
-  return {million,percent,unit:million?'millones de pesos':percent?'%':r?.meta?.unit||'valor reportado',
+  const score=/escala (?:de )?0 a 100\b/.test(norm(r?.meta?.definition));
+  const percentUnit=/^(?:porcentaje\s*\(?%?\)?|%)$/.test(meta);
+  return {million,percent,score,unit:million?'millones de pesos':score?'puntos':percentUnit?'%':r?.meta?.unit||'valor reportado',
     note:million?'Valores de origen expresados en pesos colombianos; visualización convertida a millones (÷ 1.000.000).':
      percent?'Fracciones originales transformadas a porcentajes (× 100) para visualización.':''};
  }
@@ -229,31 +231,48 @@
  function metrics(r){
   const p=pointsFor(r),info=unitInfo(r,chartSeries(r)||mainMeasure(r));
   const latest=p.at(-1)||null,previous=p.at(-2)||null;
-  const delta=latest&&previous?latest.value-previous.value:null;
-  const percentDelta=delta!==null&&previous.value!==0?delta/Math.abs(previous.value)*100:null;
   const max=p.length?p.reduce((a,b)=>b.value>a.value?b:a):null;
   const missingYears=p.length>1?Math.max(0,p.at(-1).year-p[0].year+1-p.length):0;
-  return {p,info,latest,previous,delta,percentDelta,max,missingYears};
+  return {p,info,latest,previous,max,missingYears};
+ }
+ function changeText(delta,info){
+  return (delta>0?'+':'')+(info.unit==='%'?number(delta,2)+' p. p.':valueText(delta,info));
+ }
+ function keyFacts(r){
+  const {info,latest,previous}=metrics(r);
+  const updated={icon:'▦',label:'Actualización de la ficha',value:nice(r.meta?.updated)||'No indicada',
+    note:nice(r.meta?.sourceEntity)||trace(r)};
+  let ds;
+  if(latest){
+   const latestValue=info.score?number(latest.value,2)+' de 100 puntos':valueText(latest.value,info);
+   const seriesName=nice(chartSeries(r)?.name);
+   const latestNote=r.graphCode==='GRA-IN-002'?'Medición del desempeño de la Alcaldía según el MIPG':
+     seriesName&&!/^(valor|dato|resultado)$/i.test(seriesName)?seriesName:'';
+   ds=[
+    {icon:'▣',label:'Dato de '+latest.year,value:latestValue,note:latestNote},
+    previous?
+     {icon:'↔',label:'Cambio entre '+previous.year+' y '+latest.year,value:changeText(latest.value-previous.value,info),
+      note:valueText(previous.value,info)+' → '+valueText(latest.value,info)+(info.unit==='%'?' · puntos porcentuales':'')}:
+     {icon:'↔',label:'Comparación entre periodos',value:'1 periodo disponible',note:'La ficha solo registra un dato temporal.'},
+    updated
+   ];
+  }else{
+   const {rows,info:categoryInfo}=categoryData(r);
+   const recent=rows.at(-1),prior=rows.at(-2);
+   ds=[
+    {icon:'▣',label:'Último periodo documentado',value:recent?valueText(recent.value,categoryInfo):'Sin dato',note:recent?.name||r.name},
+    prior&&recent?
+     {icon:'↔',label:'Cambio frente al periodo anterior',value:changeText(recent.value-prior.value,categoryInfo),note:prior.name+' → '+recent.name}:
+     {icon:'↔',label:'Comparación entre periodos',value:'Sin comparación',note:'La ficha no tiene un segundo valor por periodo.'},
+    updated
+   ];
+  }
+  return ds;
  }
  function kpis(r){
-  const m=metrics(r);
-  const year=m.latest?.year;
-  const period=m.p.length>1?m.p[0].year+'–'+m.p.at(-1).year:(year||'—');
-  const name=norm(r.name);
-  const metricType=/recaud|ingreso|tribut|presupuesto|inversion|regali|cartera|pesos/.test(name)?'Recaudo / valor reportado':
-    /cobertura|porcentaje|afiliaci[oó]n|proporci[oó]n/.test(name)?'Cobertura / porcentaje':'Resultado del indicador';
-  const up=m.p.length>1&&m.p.every((v,i)=>i===0||v.value>=m.p[i-1].value);
-  const down=m.p.length>1&&m.p.every((v,i)=>i===0||v.value<=m.p[i-1].value);
-  const tendency=m.p.length<2?'No comparable':up?'Ascendente':down?'Descendente':'Variable';
-  const ds=[
-   {icon:'▣',label:metricType,value:m.latest?valueText(m.latest.value,m.info):'Sin dato',note:year?'Último corte: '+year:'—'},
-   {icon:'↗',label:m.previous?'Variación '+m.previous.year+'–'+year:'Variación entre periodos',value:m.delta===null?'Sin comparación':(m.delta>0?'+':'')+number(m.delta,2),note:m.percentDelta===null?'Sin comparación porcentual':(m.percentDelta>=0?'+':'')+number(m.percentDelta,1)+' % · cambio relativo'},
-   {icon:'◎',label:'Valor máximo registrado',value:m.max?valueText(m.max.value,m.info):'Sin dato',note:m.max?'Vigencia '+m.max.year:'—'},
-   {icon:'▥',label:'Comportamiento de la serie',value:tendency,note:m.p.length+' '+(m.p.length===1?'periodo':'periodos')+' · '+period+(m.missingYears?' · '+m.missingYears+' faltantes':'')},
-   {icon:'▦',label:'Última actualización',value:nice(r.meta?.updated)||'No indicada',note:trace(r)}
-  ];
-  return ds.map(k=>'<div class="ds5-kpi"><span class="ds5-kpi-icon" aria-hidden="true">'+k.icon+
-    '</span><div><p>'+esc(k.label)+'</p><strong>'+esc(k.value)+'</strong><small>'+esc(k.note)+'</small></div></div>').join('');
+  return keyFacts(r).map(k=>'<div class="ds5-kpi"><span class="ds5-kpi-icon" aria-hidden="true">'+k.icon+
+    '</span><div><p>'+esc(k.label)+'</p><strong>'+esc(k.value)+'</strong>'+
+    (k.note?'<small>'+esc(k.note)+'</small>':'')+'</div></div>').join('');
  }
  // Chart: SVG with independent plot/legend zones; no overlapping labels.
  // Layout uses the LIVE size of its parent card. W/H are SVG viewBox units
@@ -266,18 +285,17 @@
   const ft=narrow?12:small?14:16;
   const yearFont=narrow?13:small?15:18;
   const valueFont=narrow?17:small?19:22;
-  const isPercent=inf.unit==='%'||/porcentaje/.test(norm(inf.unit));
+  const isPercent=inf.unit==='%';
+  const values=p.map(q=>q.value);
+  const {min:ymin,max:ymax,ticks}=TIData.zeroBasedAxis(values,inf.score||isPercent?100:0);
+  const tickStep=ticks[1]-ticks[0];
+  const axisDecimals=tickStep<1?Math.min(8,Math.ceil(-Math.log10(tickStep))+1):2;
   const axisText=v=>{
-   const full=number(v,1)+(isPercent?' %':'');
+   const full=number(v,axisDecimals)+(isPercent?' %':'');
    return full.length>(narrow?9:14)?
     new Intl.NumberFormat('es-CO',{notation:'compact',maximumFractionDigits:1}).format(v)+(isPercent?' %':''):full;
   };
   const minX=Math.min(...p.map(q=>q.year)),maxX=Math.max(...p.map(q=>q.year));
-  const low=Math.min(...p.map(q=>q.value)),high=Math.max(...p.map(q=>q.value));
-  const range=high-low||Math.max(Math.abs(high),1);
-  const ymin=low>=0?Math.max(0,low-range*.19):low-range*.19;
-  const ymax=high+range*.20;
-  const ticks=Array.from({length:5},(_,i)=>ymin+(ymax-ymin)*i/4);
   const yStrings=ticks.map(axisText);
   const estimated=Math.max(...yStrings.map(x=>x.length))*ft*.59;
   const left=Math.min(W*.35,Math.max(narrow?64:86,estimated+20));
@@ -287,12 +305,14 @@
   const sy=y=>H-bottom-(y-ymin)/(ymax-ymin)*usableH;
   const grid=ticks.map((v,i)=>'<g>'+
     '<line x1="'+left.toFixed(1)+'" y1="'+sy(v).toFixed(1)+'" x2="'+(W-right)+'" y2="'+sy(v).toFixed(1)+
-      '" stroke="#477b8d" stroke-width="1" opacity=".65"/>'+
+      '" stroke="#477b8d" stroke-width="'+(v===0?2:1)+'" opacity=".65"/>'+
     '<text class="ds5-graph-tick" x="'+(left-13).toFixed(1)+'" y="'+(sy(v)+ft*.36).toFixed(1)+
       '" text-anchor="end" fill="#d1e9f1" font-size="'+ft+'" font-weight="650">'+esc(yStrings[i])+'</text></g>').join('');
   const barWidth=Math.max(18,Math.min(88,usableW/(Math.max(2,p.length)*1.65)));
-  const bars=p.map(q=>'<rect x="'+(sx(q.year)-barWidth/2).toFixed(1)+'" y="'+Math.min(sy(q.value),sy(ymin)).toFixed(1)+
-    '" width="'+barWidth.toFixed(1)+'" height="'+Math.max(2,Math.abs(sy(ymin)-sy(q.value))).toFixed(1)+
+  const bars=p.map(q=>q.value===0?
+   '<circle cx="'+sx(q.year).toFixed(1)+'" cy="'+sy(0).toFixed(1)+'" r="4" fill="#38c7d7"><title>'+
+   esc(q.year+': '+valueText(q.value,inf))+'</title></circle>':'<rect x="'+(sx(q.year)-barWidth/2).toFixed(1)+'" y="'+Math.min(sy(q.value),sy(0)).toFixed(1)+
+    '" width="'+barWidth.toFixed(1)+'" height="'+Math.abs(sy(0)-sy(q.value)).toFixed(1)+
     '" rx="5" fill="#38c7d7" opacity=".9"><title>'+esc(q.year+': '+valueText(q.value,inf))+'</title></rect>').join('');
   const path=p.map((q,i)=>(i?'L':'M')+sx(q.year).toFixed(1)+' '+sy(q.value).toFixed(1)).join(' ');
   const dataMarks=p.length>1?
@@ -301,7 +321,6 @@
     '" fill="#ffce31" stroke="#063648" stroke-width="2"><title>'+esc(q.year+': '+valueText(q.value,inf))+'</title></circle>').join(''):bars;
   // Render every point and year in accessible text, but only paint labels when
   // there is room for their actual text. Prioritize the first and last year.
-  const gap=usableW/Math.max(1,p.length-1);
   const maxYearLabels=Math.max(2,Math.floor(usableW/(narrow?55:68)));
   const step=p.length<=maxYearLabels?1:Math.ceil((p.length-1)/(maxYearLabels-1));
   const years=p.filter((q,i)=>i===0||i===p.length-1||i%step===0).map(q=>
@@ -349,15 +368,27 @@
    '<g class="ds5-graph-grid">'+grid+'</g><g class="ds5-graph-data">'+dataMarks+
     years+labels.map(x=>x.html).join('')+'</g></svg>';
  }
- function categoricalChart(r){
+ function categoryData(r){
   const rows=(r.categories||[]).flatMap(c=>c.values.map(v=>({name:c.name+(c.values.length>1?' · '+v[0]:''),value:Number(v[1])})))
-    .filter(v=>Number.isFinite(v.value)).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+    .filter(v=>Number.isFinite(v.value));
+  const info=unitInfo(r,null);
+  if(info.unit==='%'&&rows.every(row=>Math.abs(row.value)<=1)){
+   for(const row of rows)row.value*=100;
+  }
+  return {rows,info};
+ }
+ function categoricalChart(r){
+  const {rows,info}=categoryData(r);
   if(!rows.length)return '<p class="ds5-missing">No hay desagregaciones publicables.</p>';
-  const max=Math.max(1,...rows.map(v=>Math.abs(v.value)));
-  return '<div class="ds5-bar-list">'+rows.map(row=>
+  const {min,max}=TIData.zeroBasedAxis(rows.map(row=>row.value),info.unit==='%'?100:0);
+  const scale=value=>(value-min)/(max-min)*100;
+  const zero=scale(0);
+  const percent=info.unit==='%'?' %':'';
+  return '<div class="ds5-bar-list" aria-label="Desagregaciones con base cero">'+rows.map(row=>
     '<div class="ds5-bar-row"><span class="ds5-bar-label">'+esc(row.name)+'</span>'+
-    '<span class="ds5-bar-track"><span class="ds5-bar-fill" style="width:'+Math.max(.5,Math.abs(row.value)/max*100).toFixed(2)+'%"></span></span>'+
-    '<strong>'+esc(number(row.value,2))+'</strong></div>').join('')+'</div>';
+    '<span class="ds5-bar-track" style="--ds5-bar-zero:'+zero+'%"><span class="ds5-bar-fill" style="margin-inline-start:'+
+    Math.min(zero,scale(row.value))+'%;width:'+Math.abs(scale(row.value)-zero)+'%"></span></span>'+
+    '<strong>'+esc(number(row.value,2)+percent)+'</strong></div>').join('')+'</div>';
  }
  function chart(r){
   const all=availableSeries(r),m=metrics(r);
@@ -520,8 +551,9 @@
   const s=availableSeries(r)[0],data=normalizedPoints(r,s);
   if(data.length<2||new Set(data.map(x=>x.year)).size<2)return '';
   const p=data.slice(-7);
-  const a=Math.min(...p.map(x=>x.value)),b=Math.max(...p.map(x=>x.value)),lo=Math.min(...p.map(x=>x.year)),hi=Math.max(...p.map(x=>x.year));
-  const y=v=>35-((v-a)/(b-a||1))*25,x=v=>6+((v-lo)/(hi-lo||1))*114;
+  const {min,max}=TIData.zeroBasedAxis(p.map(x=>x.value));
+  const lo=p[0].year,hi=p.at(-1).year;
+  const y=v=>35-(v-min)/(max-min)*25,x=v=>6+(v-lo)/(hi-lo)*114;
   const points=p.map(z=>x(z.year).toFixed(1)+','+y(z.value).toFixed(1)).join(' ');
   const last=p.at(-1);
   return '<svg class="ds5-related-spark" viewBox="0 0 126 43" aria-hidden="true" focusable="false"><polyline points="'+
@@ -651,7 +683,8 @@
    window.TIDataPdf.download(
      r,chartSeries(r)||mainMeasure(r),
      by('ds5-interpretation').textContent,
-     [...root.querySelectorAll('#ds5-findings-root li')].map(li=>li.textContent.trim())
+     [...root.querySelectorAll('#ds5-findings-root li')].map(li=>li.textContent.trim()),
+     keyFacts(r)
    );
   }catch(error){
    console.error('Ficha PDF:',error);

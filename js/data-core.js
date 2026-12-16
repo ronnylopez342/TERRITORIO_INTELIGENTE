@@ -99,6 +99,18 @@ const TIData = (() => {
     const database = await db();
     return new Promise((resolve, reject) => { const transaction = database.transaction('records', 'readwrite'); transaction.objectStore('records').put(value, name); transaction.oncomplete = () => resolve(); transaction.onerror = transaction.onabort = () => reject(new Error('No se pudo guardar. Revisa el espacio y los permisos del navegador; el contenido anterior se conserva.')); });
   }
-  return {number, csv, dataset, points, read, write, key};
+  function zeroBasedAxis(values, ceiling = 0) {
+    const low = Math.min(0, ...values);
+    const high = Math.max(0, ...values);
+    const top = Math.max(high, ceiling, low===0&&high===0?1:0);
+    const target = (top - low || 1) / 4;
+    const power = 10 ** Math.floor(Math.log10(target));
+    const step = [1, 2, 2.5, 5, 10].map(n => n * power).find(n => n >= target) || 10 * power;
+    const first = Math.floor(low / step);
+    const last = Math.max(Math.ceil(top / step), first + 1);
+    const ticks = Array.from({length: last - first + 1}, (_, i) => Number(((first + i) * step).toPrecision(12)));
+    return {min: ticks[0], max: ticks.at(-1), ticks};
+  }
+  return {number, csv, dataset, points, read, write, key, zeroBasedAxis};
 })();
 if (typeof module !== 'undefined') module.exports = TIData;

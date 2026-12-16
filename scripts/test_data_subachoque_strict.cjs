@@ -51,10 +51,15 @@ const server=http.createServer((req,res)=>{
       failures.push('Disabled controls still visible '+r.name);
     const chart=root.querySelector('.ds5-chart-card');
     if(!chart||!root.querySelector('.ds5-meta-card')){failures.push('Missing chart/metadata '+r.name);continue;}
+    if(root.querySelectorAll('.ds5-kpi').length!==3)failures.push('Expected three key metrics '+r.name);
     const times=r.series.filter(s=>s.points?.length);
     const cats=r.categories.reduce((n,c)=>n+c.values.length,0);
     if(times.length){
       if(!chart.querySelector('svg'))failures.push('Temporal graph missing '+r.name);
+      const tickLabels=[...chart.querySelectorAll('.ds5-graph-tick')].map(el=>el.textContent);
+      const zero=label=>label==='0'||label==='0 %';
+      if(!tickLabels.some(zero)||(!times[0].points.some(point=>point[1]<0)&&!zero(tickLabels[0])))
+        failures.push('Zero baseline missing '+r.name);
       if(times.length>1&&chart.querySelectorAll('select option').length!==times.length)
         failures.push('Missing series choices '+r.name);
       series+=times.length;

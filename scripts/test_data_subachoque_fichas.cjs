@@ -32,7 +32,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('.k23-dim').count(),4,'four dimensions');
    assert.match(await root.locator('.k23-dim').nth(3).innerText(),/Institucional/);
    assert.equal(await root.locator('.k23-area').filter({hasText:'Gobierno Territorial'}).count(),1);
-   assert.equal(await root.locator('.ds5-kpi').count(),5,'five metric cards');
+   assert.equal(await root.locator('.ds5-kpi').count(),3,'three metric cards');
    assert.equal(await root.locator('.ds5-chart-card').count(),1);
    assert.equal(await root.locator('.ds5-meta-card').count(),1);
    assert.equal(await root.locator('.ds5-findings').count(),1);
@@ -40,9 +40,11 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('.ds5-pdf-button').count(),1);
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
    const id=await root.locator('#ds5-kpis').innerText();
-   assert.match(id,/87,9/,'actual 2025 IDI value from workbook');
+   assert.match(id,/87,9 de 100 puntos/,'actual 2025 IDI value and scale from workbook');
    assert.match(id,/2025/,'last year 2025, not invented 2026 result');
-   assert.match(id,/18/,'absolute yearly increase 2024 to 2025');
+   assert.match(id,/\+18 puntos/,'absolute yearly increase 2024 to 2025');
+   assert.match(id,/Actualización de la ficha\s+2026/);
+   assert.deepEqual(await root.locator('.ds5-graph-tick').allTextContents(),['0','25','50','75','100']);
    assert.match(await root.locator('#ds5-dual').innerText(),/Departamento Administrativo de la Función Pública/);
    assert.match(await root.locator('#ds5-dual').innerText(),/2026/);
    assert.match(await root.locator('#ds5-related-root').innerText(),/Política/);
@@ -88,7 +90,7 @@ const server=http.createServer((req,res)=>{
   await matches.first().click();
   assert.match(await r.locator('#ds5-title').innerText(),/predial/i);
   assert.equal(await r.locator('.ds5-chart-card').count(),1);
-  assert.equal(await r.locator('.ds5-kpi').count(),5);
+  assert.equal(await r.locator('.ds5-kpi').count(),3);
   const val=await r.locator('#ds5-kpis').innerText();assert.match(val,/2026|2025/);
   await page.goto(base+'/#data?seccion=data-encuesta',{waitUntil:'domcontentloaded'});
   await page.locator('#data-encuesta[data-kobo-ready="true"]').waitFor({timeout:30000});
