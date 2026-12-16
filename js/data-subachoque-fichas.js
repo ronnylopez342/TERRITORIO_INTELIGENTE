@@ -18,14 +18,14 @@
  const trace=r=>r.sourceFile+' · Hoja '+r.sourceSheet;
  const dimLabels={social:'Dimensión Social',economica:'Dimensión Económica',ambiental:'Dimensión Ambiental y Territorial',institucional:'Dimensión Institucional'};
  const icons={social:'♧',economica:'▰',ambiental:'♧',institucional:'▤'};
- const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',search:'',relatedGroup:'all',relatedExpanded:false,relatedSearch:''};
+ const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',search:''};
  let catalog=null, dataset=null,lookup=new Map(),catalogIndex=[];
  const dimensions=()=>catalog?.dimensiones||[];
  const dim=()=>dimensions().find(d=>d.id===state.dim)||dimensions()[0];
  const area=()=>dim()?.areas.find(a=>a.id===state.area)||dim()?.areas.find(a=>a.available)||dim()?.areas[0];
  const topic=()=>area()?.topics.find(t=>t.id===state.topic)||area()?.topics.find(t=>t.available)||area()?.topics[0];
  const indicators=t=>(t?.fichas||[]).map(id=>lookup.get(id)).filter(Boolean);
- const active=()=>lookup.get(state.indicator)||indicators(topic()).find(r=>r.available)||null;
+ const active=()=>state.indicator?lookup.get(state.indicator)||null:null;
  const selectedClass=(isSelected)=>isSelected?' active':'';
  const hasData=r=>r&&r.available&&((r.series||[]).some(s=>s.points?.length)||r.categories?.length);
  const liveCode=raw=>{
@@ -126,11 +126,10 @@
   const d=dimensions().find(v=>v.id===did&&v.available)||dimensions().find(v=>v.available)||dimensions()[0];
   const a=d.areas.find(v=>v.available&&(v.id===aid||v.code===aid))||d.areas.find(v=>v.available)||d.areas[0];
   const t=a.topics.find(v=>v.available&&(v.id===tid||v.documentCode===tid))||availableTopic(a)||a.topics[0];
-  const rs=indicators(t);
-  const starter=t.documentCode==='4.1.1'?rs.find(v=>v.available&&/indice de desempeno institucional \(idi\)/.test(norm(v.name))):null;
-  const r=rs.find(v=>v.id===rid&&v.available)||starter||rs.find(v=>v.available)||null;
-  state.dim=d.id;state.area=a.id;state.topic=t.id;state.indicator=r?.id||null;state.series=0;state.chartMode='temporal';
-  state.relatedGroup='all';state.relatedExpanded=false;state.relatedSearch='';
+  // La ficha se abre solo con selección explícita o enlace que incluya ?ficha=.
+  const r=indicators(t).find(v=>v.id===rid&&v.available)||null;
+  state.dim=d.id;state.area=a.id;state.topic=t.id;state.indicator=r?.id||null;
+  state.series=0;state.chartMode='temporal';
  }
  function readHash(){
   if(!catalog)return;
@@ -573,7 +572,7 @@
  function relatedCard(r,context,current){
   const groupId=groupForRelated(r,context);
   const group=context.groups.find(g=>g.id===groupId)||{label:'Otros',icon:'otros'};
-  const val=relatedValue(r),sel=r.id===current.id;
+  const val=relatedValue(r),sel=r.id===current?.id;
   const icon=/indice de desempeno institucional/i.test(norm(r.name))?'medalla':
    /compras y contratacion/i.test(norm(r.name))?'compras':group.icon;
   return '<button type="button" class="ds5-related-card'+(sel?' is-current':'')+'" data-ds5-indicator="'+esc(r.id)+'"'+
@@ -587,47 +586,15 @@
    '<small>'+esc(val.note)+'</small></span>'+relatedSparkline(r)+'</button>';
  }
  function relatedList(current,context){
-  const group=state.relatedGroup;
-  const query=norm(state.relatedSearch);
-  const filtered=context.rows.filter(r=>
-    (group==='all'||groupForRelated(r,context)===group)&&
-    (!query||norm(r.name+' '+r.topicLabel+' '+r.meta?.code+' '+r.graphCode+' '+r.catalogCode+' '+r.shortCode).includes(query)));
-  filtered.sort((a,b)=>{
-    if(a.id===current.id)return -1;
-    if(b.id===current.id)return 1;
-    const sameA=a.nav?.topic===current.nav?.topic,sameB=b.nav?.topic===current.nav?.topic;
-    if(sameA!==sameB)return sameA?-1:1;
-    // Preserve the stable workbook order for each source; never rank
-    // money, percentages and indexes by their numeric value.
-    return context.rows.indexOf(a)-context.rows.indexOf(b);
-  });
-  const display=state.relatedExpanded?filtered:filtered.slice(0,3);
-  const remaining=filtered.length-display.length;
-  const noData='<p class="ds5-related-empty">No hay indicadores que coincidan con esta búsqueda.</p>';
-  const cards=display.length?'<div class="ds5-related-grid">'+display.map(r=>relatedCard(r,context,current)).join('')+'</div>':noData;
-  const toggle=filtered.length>3||state.relatedExpanded?
-   '<button type="button" class="ds5-related-show-all" data-ds5-related-expand="'+(state.relatedExpanded?'false':'true')+
-   '" aria-expanded="'+state.relatedExpanded+'">'+
-   (state.relatedExpanded?'Mostrar menos':'Ver los '+filtered.length+' indicadores')+
-   '<span aria-hidden="true">'+(state.relatedExpanded?' ↑':' →')+'</span></button>':'';
-  return cards+'<div class="ds5-related-footer"><span class="ds5-related-visible">'+
-   (filtered.length?'Mostrando '+display.length+' de '+filtered.length+' indicadores':'Sin coincidencias')+'</span>'+toggle+'</div>';
+  // Mostrar todos los indicadores del área, en el orden estable de la fuente.
+  if(!context.rows.length)return '<p class="ds5-related-empty">No hay indicadores disponibles en esta área.</p>';
+  return '<div class="ds5-related-grid">'+context.rows.map(r=>relatedCard(r,context,current)).join('')+'</div>';
  }
- function related(r){
+ function related(current){
   const context=relatedContext();
-  if(!context.groups.some(g=>g.id===state.relatedGroup))state.relatedGroup='all';
-  const tabs=[{id:'all',label:'Todos',icon:'all',count:context.rows.length},...context.groups];
-  const controls=tabs.map(g=>
-   '<button type="button" class="ds5-related-filter'+(g.id===state.relatedGroup?' active':'')+
-   '" data-ds5-related-group="'+esc(g.id)+'" aria-pressed="'+(g.id===state.relatedGroup)+'">'+
-   relatedIcon(g.icon||g.id)+'<span>'+esc(g.label)+' <span class="ds5-related-count">('+g.count+')</span></span></button>').join('');
-  return '<section class="ds5-related" aria-labelledby="ds5-related-title">'+
-   '<div class="ds5-related-heading"><h3 id="ds5-related-title">'+relatedIcon('all')+' Otros indicadores del componente</h3>'+
-   '<small>'+context.rows.length+' indicadores del área disponibles</small></div>'+
-   '<nav class="ds5-related-filters" aria-label="Filtrar indicadores por tema">'+controls+'</nav>'+
-   (state.relatedExpanded?'<label class="ds5-related-search-label" for="ds5-related-search">Buscar entre los indicadores del área'+
-   '<input id="ds5-related-search" type="search" placeholder="Buscar por nombre o código…" autocomplete="off" value="'+esc(state.relatedSearch)+'"></label>':'')+
-   '<div class="ds5-related-results" aria-live="polite">'+relatedList(r,context)+'</div></section>';
+  return '<section class="ds5-related" aria-label="Seleccionar indicador">'+
+   '<div class="ds5-related-heading"><small>'+context.rows.length+' indicadores del área disponibles</small></div>'+
+   '<div class="ds5-related-results">'+relatedList(current,context)+'</div></section>';
  }
  // Resized charts use the actual available pixel dimensions in the card.
  // ResizeObserver only tracks the chart frame, avoiding all global layout hacks.
@@ -671,7 +638,6 @@
   updateChartFit();
   by('ds5-interpretation').textContent=analytical(r);
   by('ds5-findings-root').innerHTML=findings(r);
-  by('ds5-related-root').innerHTML=related(r);
   by('ds5-ficha-card').hidden=false;
   by('ds5-unavailable').hidden=true;
  }
@@ -679,11 +645,10 @@
   if(!catalog)return;
   renderDimensions();renderFilters();renderSearch();
   const r=active();
+  by('ds5-related-root').innerHTML=related(r);
   if(r&&r.available)chooseIndicator(r);
-  else{
-   by('ds5-ficha-card').hidden=true;by('ds5-unavailable').hidden=false;
-   by('ds5-unavailable').textContent='Todavía no hay un indicador con datos publicables en esta categoría.';
-  }
+  else by('ds5-ficha-card').hidden=true;
+  by('ds5-unavailable').hidden=true;
   root.dataset.ready='true';
  }
  function printPdf(){
@@ -711,11 +676,9 @@
    else if(b.dataset.ds5Topic)change(state.dim,state.area,b.dataset.ds5Topic,null);
    else if(b.dataset.ds5Indicator){
     const r=lookup.get(b.dataset.ds5Indicator);
-    if(r?.nav){
-      if(r.id!==state.indicator){
-        change(r.nav.dimension,r.nav.area,r.nav.topic,r.id);
-        requestAnimationFrame(()=>root.querySelector('.ds5-content')?.scrollIntoView({behavior:'smooth',block:'start'}));
-      }
+    if(r?.nav&&r.available){
+      if(r.id!==state.indicator)change(r.nav.dimension,r.nav.area,r.nav.topic,r.id);
+      requestAnimationFrame(()=>by('ds5-ficha-card')?.scrollIntoView({behavior:'smooth',block:'start'}));
     }
    }
    else if(b.dataset.ds5Search){
@@ -730,16 +693,6 @@
       updateChartFit();
     }
    }
-   else if(b.dataset.ds5RelatedGroup){
-    state.relatedGroup=b.dataset.ds5RelatedGroup;
-    state.relatedExpanded=false;state.relatedSearch='';
-    const r=active();if(r)by('ds5-related-root').innerHTML=related(r);
-   }
-   else if(b.dataset.ds5RelatedExpand){
-    state.relatedExpanded=b.dataset.ds5RelatedExpand==='true';
-    if(!state.relatedExpanded)state.relatedSearch='';
-    const r=active();if(r)by('ds5-related-root').innerHTML=related(r);
-   }
    else if(b.id==='ds5-download')printPdf();
   });
   root.addEventListener('change',e=>{
@@ -753,13 +706,6 @@
      by('ds5-findings-root').innerHTML=findings(r);
     }
    }
-  });
-  root.addEventListener('input',e=>{
-    if(e.target.id==='ds5-related-search'){
-      state.relatedSearch=e.target.value;
-      const r=active(),list=root.querySelector('.ds5-related-results');
-      if(r&&list)list.innerHTML=relatedList(r,relatedContext());
-    }
   });
   by('ds5-search').addEventListener('input',e=>{state.search=e.target.value;renderSearch();});
   window.addEventListener('popstate',readHash);
