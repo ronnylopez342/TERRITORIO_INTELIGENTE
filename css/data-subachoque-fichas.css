@@ -740,3 +740,104 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
   font-size:17px!important;
  }
 }
+
+
+/* 2026-12-16 — Ficha y gráfica equilibradas; lecturas sencilla y técnica.
+   Solo Data Subachoque / fichas 2.2, sin afectar el catálogo o las demás secciones. */
+@media screen and (min-width:991px){
+ #data-subachoque .ds5-dual{
+  align-items:stretch!important;
+  grid-auto-rows:auto!important;
+ }
+ #data-subachoque .ds5-dual > .ds5-chart-card,
+ #data-subachoque .ds5-dual > .ds5-meta-card{
+  min-width:0!important;align-self:stretch!important;height:100%!important;
+  box-sizing:border-box!important;
+ }
+ #data-subachoque .ds5-dual > .ds5-meta-card{
+  display:flex!important;flex-direction:column!important;
+  padding:clamp(15px,1.6vw,24px) clamp(13px,1.45vw,21px) 16px!important;
+ }
+ #data-subachoque .ds5-meta-card dl{
+  display:flex!important;flex:1 1 auto!important;min-height:0;
+  flex-direction:column!important;justify-content:space-between!important;
+ }
+ #data-subachoque .ds5-meta-card .ds5-meta-row{
+  flex:1 0 auto;min-height:34px;align-items:center;
+  grid-template-columns:minmax(145px,36%) minmax(0,1fr);
+ }
+ #data-subachoque .ds5-meta-card .ds5-meta-row dt,
+ #data-subachoque .ds5-meta-card .ds5-meta-row dd{
+  padding:8px 9px!important;line-height:1.45!important;
+  overflow-wrap:anywhere;
+ }
+ #data-subachoque .ds5-meta-card .ds5-meta-row dt{
+  font-size:11px!important;
+ }
+ #data-subachoque .ds5-meta-card .ds5-meta-row dd{
+  font-size:11.5px!important;
+ }
+ #data-subachoque .ds5-meta-card .ds5-meta-source{
+  margin-top:14px!important;
+ }
+}
+@media screen{
+ #data-subachoque .ds5-insights{align-items:stretch!important;gap:12px!important;}
+ #data-subachoque .ds5-analysis,
+ #data-subachoque .ds5-technical-analysis{
+  min-width:0!important;height:100%!important;box-sizing:border-box!important;
+  padding:clamp(18px,1.65vw,26px)!important;
+ }
+ #data-subachoque #ds5-findings-root{
+  display:grid!important;min-width:0!important;align-self:stretch!important;
+ }
+ #data-subachoque .ds5-analysis{
+  background:linear-gradient(150deg,#0a4356,#073447)!important;
+  border-color:#287f93!important;
+ }
+ #data-subachoque .ds5-analysis p{
+  color:#eff9fc!important;font-size:clamp(14px,1.1vw,16px)!important;
+  line-height:1.8!important;max-width:66ch;
+ }
+ #data-subachoque .ds5-technical-analysis{
+  background:linear-gradient(150deg,#0a3f53,#073348)!important;
+  border-color:#3c9ca9!important;
+ }
+ #data-subachoque .ds5-technical-analysis h3{
+  color:#eafaff!important;letter-spacing:-.015em;
+  font-size:clamp(17px,1.2vw,20px)!important;
+  margin-bottom:16px!important;
+ }
+ #data-subachoque .ds5-technical-analysis h3 span{
+  color:#82e9ed!important;background:#4aced419;
+  border:1px solid #89e7e63d;border-radius:9px;
+  min-width:34px;height:34px;display:inline-grid;place-items:center;
+  font-size:18px!important;
+ }
+ #data-subachoque .ds5-technical-body{
+  display:flex;flex-direction:column;gap:13px;min-width:0;
+ }
+ #data-subachoque .ds5-technical-paragraph{
+  margin:0!important;padding:0 0 13px!important;
+  border-bottom:1px solid #79bfc421;
+  color:#d4eaf0!important;
+  font-size:clamp(12px,.96vw,14px)!important;
+  line-height:1.7!important;overflow-wrap:anywhere;
+ }
+ #data-subachoque .ds5-technical-paragraph:last-child{
+  border-bottom:0;padding-bottom:0!important;
+ }
+ #data-subachoque .ds5-technical-paragraph strong{
+  display:block;margin-bottom:3px;color:#fcffff!important;
+  font-size:13px!important;letter-spacing:.005em;
+ }
+}
+@media screen and (max-width:990px){
+ #data-subachoque .ds5-meta-card{
+  align-self:auto!important;height:auto!important;min-height:0!important;
+ }
+ #data-subachoque .ds5-analysis,
+ #data-subachoque .ds5-technical-analysis{
+  height:auto!important;
+ }
+}
