@@ -605,3 +605,138 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
  #data-subachoque #ds5-related-root{margin:12px 8px 18px}
  #data-subachoque #ds5-ficha-card:not([hidden]){margin-top:16px;scroll-margin-top:74px}
 }
+
+
+/* 2026-12-16: carrusel editorial para indicadores de Data Subachoque.
+   Solo el catálogo cambia. La gráfica y la ficha técnica quedan intactas. */
+@media screen {
+ #data-subachoque #ds5-related-root .ds5-related{padding:clamp(14px,1.7vw,24px)!important}
+ #data-subachoque #ds5-related-root .ds5-related-heading{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px 20px!important;flex-wrap:wrap!important;margin:0 0 16px!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-heading small{
+  margin:0!important;font-weight:750!important;letter-spacing:.01em;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-pagination{
+  display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-page-label{
+  color:#e9f7fa;font:750 12px/1.4 Arial,Helvetica,sans-serif;
+  margin-right:5px;white-space:nowrap;font-variant-numeric:tabular-nums;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-arrow{
+  width:43px;height:43px;min-width:43px;display:inline-grid;place-items:center;
+  background:#0c5266;border:1px solid #4fa9b8;border-radius:12px;
+  color:#f5ffff;cursor:pointer;transition:background .15s,border-color .15s;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-arrow svg{
+  width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;
+  stroke-linecap:round;stroke-linejoin:round;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-arrow:not(:disabled):hover{
+  color:#082f42;background:#ffcf32;border-color:#ffcf32;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-arrow:disabled{
+  cursor:default;opacity:.36;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-arrow:focus-visible,
+ #data-subachoque #ds5-related-root .ds5-related-show-all:focus-visible{
+  outline:3px solid #ffdc51!important;outline-offset:3px;
+ }
+ #data-subachoque #ds5-related-root .ds5-related.is-carousel .ds5-related-grid,
+ #data-subachoque #ds5-related-root .ds5-related.is-expanded .ds5-related-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:14px!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  min-width:0!important;min-height:264px!important;height:100%!important;
+  padding:20px 20px 22px!important;gap:0!important;
+  text-align:left!important;overflow:hidden!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card.is-current{
+  padding:19px 19px 21px!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;width:100%;margin:0 0 17px;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-ref{
+  display:inline-flex!important;align-items:center!important;
+  font:800 12px/1.25 Arial,Helvetica,sans-serif!important;
+  letter-spacing:.065em!important;color:#b6f4f1!important;
+  padding:5px 9px!important;border:1px solid #6eece94c!important;
+  border-radius:7px!important;background:#0340527d!important;
+  margin:0!important;opacity:1!important;max-width:100%;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-name{
+  display:block!important;min-height:0!important;height:auto!important;width:100%!important;
+  margin:0 0 13px!important;overflow:visible!important;text-overflow:clip!important;
+  -webkit-line-clamp:unset!important;line-clamp:unset!important;
+  color:#fff!important;font:850 clamp(16px,1.35vw,20px)/1.28 Arial,Helvetica,sans-serif!important;
+  overflow-wrap:anywhere!important;letter-spacing:-.013em;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-description{
+  display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:6;
+  line-clamp:6;overflow:hidden;max-width:100%;
+  color:#c5e6ec!important;font:500 13px/1.52 Arial,Helvetica,sans-serif!important;
+  overflow-wrap:anywhere;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-current{
+  margin-left:auto;font-size:10px;letter-spacing:.01em;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-actions{
+  display:flex;align-items:center;justify-content:center;margin:20px 0 0;
+  padding:14px 0 0;border-top:1px solid #4296a22e;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-show-all{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  gap:12px;min-height:43px;padding:9px 18px!important;
+  background:#ffcf32!important;border:1px solid #ffdf78!important;
+  border-radius:11px!important;color:#092e3e!important;
+  font:850 13px/1.3 Arial,Helvetica,sans-serif!important;text-decoration:none!important;
+  box-shadow:0 4px 15px #00192733;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-show-all:hover{
+  color:#091f2c!important;background:#ffe16e!important;text-decoration:none!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-show-all span{
+  font-size:20px;line-height:1;
+ }
+}
+@media screen and (max-width:1050px){
+ #data-subachoque #ds5-related-root .ds5-related.is-expanded .ds5-related-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+@media screen and (max-width:760px){
+ #data-subachoque #ds5-related-root .ds5-related-heading{
+  align-items:flex-start!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-pagination{
+  width:100%;justify-content:space-between;
+ }
+ #data-subachoque #ds5-related-root .ds5-related.is-carousel .ds5-related-results{
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+  padding:4px 3px 9px;scrollbar-width:thin;
+ }
+ #data-subachoque #ds5-related-root .ds5-related.is-carousel .ds5-related-grid{
+  grid-template-columns:repeat(3,minmax(240px,78vw))!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related.is-carousel .ds5-related-card{
+  scroll-snap-align:start;
+ }
+ #data-subachoque #ds5-related-root .ds5-related.is-expanded .ds5-related-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card{
+  min-height:232px!important;padding:18px!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card.is-current{
+  padding:17px!important;
+ }
+ #data-subachoque #ds5-related-root .ds5-related-card .ds5-related-name{
+  font-size:17px!important;
+ }
+}
