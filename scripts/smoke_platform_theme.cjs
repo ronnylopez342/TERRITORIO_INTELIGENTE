@@ -13,7 +13,7 @@ async function run(){await new Promise(r=>server.listen(0,'127.0.0.1',r));const 
  assert.equal(await territory.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(6, 43, 58)');
  assert.equal(await territory.locator('.territory-media button').count(),0);
  const territoryVideo = territory.locator('video');
- assert.equal(await territoryVideo.getAttribute('data-src'),'assets/video/asi-cumplimos-v1.mp4');
+ assert.equal(await territoryVideo.getAttribute('data-src'),'assets/video/subachoque-tomas-aereas.mp4');
  assert.ok(await territoryVideo.evaluate(v=>v.autoplay && v.muted && v.loop && !v.controls));
  const header = page.locator('#siteHeader');
  const login = header.getByRole('button', {name:'LOGIN', exact:true});
