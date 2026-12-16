@@ -25,6 +25,7 @@ const server=http.createServer((req,res)=>{
    await p.locator('#data-subachoque[data-ready="true"]').waitFor({timeout:40000});
    const example=records.find(x=>x.name.includes('Índice de Desempeño Institucional'));
    assert(example,'IDI must exist');
+   await root.locator('[data-ds5-indicator="'+example.id+'"]').click();
    assert.equal(await root.locator('#ds5-code').innerText(),example.graphCode,'GRA code in header');
    assert((await root.locator('.ds5-meta-card').innerText()).includes(example.graphCode),'GRA code in metadata');
    assert((await root.locator('.ds5-related-card').first().innerText()).includes(example.graphCode),'related card GRA code visible');
