@@ -105,6 +105,7 @@
 #data-subachoque .ds5-series-selector{display:flex;align-items:center;gap:8px;font-size:11px;color:#bfdce5}
 #data-subachoque #ds5-series-select{max-width:225px;min-width:90px;border-radius:8px;
  border:1px solid #427e91;color:#fff;background:#134c60;padding:7px;font-size:11px}
+#data-subachoque .ds5-chart-scale{margin:8px 0 0!important;max-width:76ch;font-size:clamp(13px,1.05vw,16px)!important;line-height:1.5!important;color:#c3e0e9}
 #data-subachoque .ds5-chart-frame{width:100%;min-width:0}
 #data-subachoque .ds5-chart-svg{display:block;width:100%;height:auto;aspect-ratio:1040/412;overflow:visible}
 #data-subachoque .ds5-chart-svg text{font-family:Arial,Helvetica,sans-serif}
@@ -210,7 +211,7 @@
  #data-subachoque .ds5-meta-row:nth-child(odd){background:#f5fafb!important}
  #data-subachoque .ds5-meta-row{border-bottom:1px solid #dee8ee!important}
  #data-subachoque .ds5-meta-row dt,#data-subachoque .ds5-meta-row dd{font-size:7px!important;padding:3px!important}
- #data-subachoque .ds5-chart-foot,#data-subachoque .ds5-meta-source{font-size:7px!important;color:#627b88!important}
+ #data-subachoque .ds5-chart-scale,#data-subachoque .ds5-chart-foot,#data-subachoque .ds5-meta-source{font-size:7px!important;color:#627b88!important}
  #data-subachoque .ds5-insights{grid-template-columns:1fr 1fr!important;gap:6px}
  #data-subachoque .ds5-analysis,#data-subachoque .ds5-findings{padding:8px}
  #data-subachoque .ds5-analysis h3,#data-subachoque .ds5-findings h3{font-size:10px!important}

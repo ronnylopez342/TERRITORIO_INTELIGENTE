@@ -40,7 +40,10 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('.ds5-pdf-button').count(),1);
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
    const id=await root.locator('#ds5-kpis').innerText();
-   assert.match(await root.locator('#ds5-subtitle').innerText(),/Cerca de 0.*Cerca de 100/);
+   assert.equal(await root.locator('#ds5-subtitle').innerText(),'Mide la gestión pública en Subachoque.');
+   const scale=await root.locator('.ds5-chart-card .ds5-chart-scale').innerText();
+   assert.match(scale,/cercano a 0.*aplica poco.*Función Pública/);
+   assert.match(scale,/cercano a 100.*aplica en gran medida/);
    assert.match(id,/\+18 puntos/,'absolute yearly increase 2024 to 2025');
    assert.match(id,/3,4 puntos por debajo/,'remaining distance from the observed peak');
    assert.match(id,/Año del último dato\s+2025\s+Ficha actualizada en 2026/);

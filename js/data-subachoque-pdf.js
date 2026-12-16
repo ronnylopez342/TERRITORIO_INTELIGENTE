@@ -110,7 +110,7 @@ window.TIDataPdf=(()=>{
   page.y=plot.y-52;
   if(u.warning){page.paragraph(u.warning,M,W-2*M,8,11,gray);page.y-=6;}
  }
- function download(r,series,analysis,findings,facts,description){
+ function download(r,series,analysis,findings,facts,description,scale){
   if(!r?.available)throw Error('No hay datos publicables para generar el PDF.');
   pages.length=0;nextPage();
   page.fill(0,H-93,W,59,navy);
@@ -123,6 +123,10 @@ window.TIDataPdf=(()=>{
   page.y-=14;
   const m=series||r.series?.find(s=>s.points?.length);
   page.text(M,page.y,'EVOLUCIÓN DEL INDICADOR',12,true,navy);page.y-=5;
+  if(scale){
+   page.y-=11;
+   page.paragraph(scale,M,W-2*M,9,12,gray);
+  }
   drawChart(r,m);
   page.ensure(115);
   const bw=(W-2*M-14)/3,boxY=page.y-77;
