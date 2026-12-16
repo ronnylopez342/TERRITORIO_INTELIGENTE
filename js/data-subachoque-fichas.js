@@ -447,36 +447,101 @@
   return '<section class="ds5-meta-card"><h3>Ficha del indicador</h3><dl>'+rows+'</dl>'+
     '<p class="ds5-meta-source">Procedencia: '+esc(trace(r))+'</p></section>';
  }
+ // Narrativa sencilla para una lectura rápida, sin suponer causas o metas.
+ function changeMagnitude(delta,info){
+  if(info.unit==='%')return number(Math.abs(delta),2)+' puntos porcentuales';
+  const abs=Math.abs(delta);
+  const rounded=Number.isInteger(abs)?number(abs,0):number(abs,2);
+  return rounded+' '+(info.unit||'unidades');
+ }
  function analytical(r){
-  const m=metrics(r);
-  const p=m.p;const name=r.name;
-  const caveat=r.sourceCaveat?' Aclaración metodológica: '+r.sourceCaveat:'';
-  if(p.length<2)return 'La ficha registra '+(p.length===1?'un periodo con valor numérico':'valores desagregados sin una serie temporal comparable')+
-   '. No se calcula una tendencia anual ni una variación sin una segunda observación verificable.'+caveat;
-  const first=p[0],last=p.at(-1),absolute=last.value-first.value,relative=first.value!==0?absolute/Math.abs(first.value)*100:null;
-  return 'La serie de '+name+' presenta '+p.length+' observaciones entre '+first.year+' y '+last.year+
-   '. El valor pasó de '+valueText(first.value,m.info)+' a '+valueText(last.value,m.info)+
-   ', una diferencia de '+(absolute>=0?'+':'')+number(absolute,2)+
-   (relative===null?'':', equivalente a '+(relative>=0?'+':'')+number(relative,1)+' % frente al primer periodo')+
-   '. Este resultado describe los registros de la ficha, sin atribuir causas ni implicar por sí mismo una mejora en el bienestar.'+caveat;
+  const m=metrics(r),p=m.p;
+  if(p.length>=2){
+   const prior=p.at(-2),last=p.at(-1),delta=last.value-prior.value;
+   const movement=delta>0?'subió '+changeMagnitude(delta,m.info):
+    delta<0?'bajó '+changeMagnitude(delta,m.info):'no cambió';
+   return 'En '+last.year+', el indicador registró '+valueText(last.value,m.info)+
+    '. Frente a '+prior.year+', '+movement+'. '+
+    'Esto muestra cómo cambió el dato registrado, pero no explica por sí solo por qué ocurrió.';
+  }
+  if(p.length===1)return 'En '+p[0].year+', el indicador registró '+valueText(p[0].value,m.info)+
+   '. No tenemos otro año comparable para saber si subió o bajó.';
+  const {rows}=categoryData(r);
+  if(rows.length)return 'Hay '+rows.length+' resultados separados por categorías. '+
+   'La gráfica permite ver cada resultado, pero no hay suficientes fechas comparables para decir si aumentó o disminuyó.';
+  return 'Todavía no hay valores suficientes para explicar cómo se comporta este indicador.';
+ }
+ // La lectura técnica es determinista: usa únicamente valores, unidad, periodos
+ // y procedencia del indicador seleccionado. Regresión solo con >=4 años distintos.
+ function technicalParagraphs(r){
+  const m=metrics(r),p=m.p,sections=[];
+  const provenance='Fuente: '+trace(r)+'.'+
+   (r.sourceCaveat?' Aclaración del origen: '+nice(r.sourceCaveat)+'.':'')+
+   ' Estas cifras son descriptivas: no identifican causas, no verifican metas ni prueban efectos de una intervención.';
+  if(p.length>=2){
+   const first=p[0],last=p.at(-1),previous=p.at(-2);
+   const diff=last.value-first.value,recent=last.value-previous.value;
+   const sign=n=>n>0?'+':n<0?'−':'';
+   const relative=(a,b)=>b>0?' ('+sign(a-b)+number(Math.abs((a-b)/b*100),1)+' % respecto al valor inicial)':'';
+   sections.push({title:'Cobertura y continuidad',text:'Se analizaron '+p.length+
+    ' observaciones entre '+first.year+' y '+last.year+'. '+
+    (m.missingYears?'Faltan '+m.missingYears+' año(s) con dato dentro de ese intervalo; por tanto, no se supone continuidad.':
+     'No se identifican años intermedios ausentes en los registros de esta serie.')});
+   sections.push({title:'Cambio más reciente',text:'El último dato es '+valueText(last.value,m.info)+' ('+last.year+
+    '). Frente a '+previous.year+', la diferencia absoluta es '+sign(recent)+changeMagnitude(recent,m.info)+
+    (previous.value>0?' ('+sign(recent)+number(Math.abs(recent/previous.value*100),1)+' % relativo a '+previous.year+')':'')+
+    '. Se distingue la diferencia absoluta del cambio porcentual relativo.'});
+   sections.push({title:'Balance y variabilidad',text:'Entre '+first.year+' y '+last.year+
+    ', la variación neta es '+sign(diff)+changeMagnitude(diff,m.info)+relative(last.value,first.value)+
+    '. El mínimo observado es '+valueText(Math.min(...p.map(x=>x.value)),m.info)+
+    ' y el máximo es '+valueText(Math.max(...p.map(x=>x.value)),m.info)+
+    '; el rango es '+changeMagnitude(Math.max(...p.map(x=>x.value))-Math.min(...p.map(x=>x.value)),m.info)+
+    '. La media aritmética de los registros es '+valueText(p.reduce((sum,x)=>sum+x.value,0)/p.length,m.info)+
+    ' (sin ponderación por población u otras variables).'});
+   const uniqueYears=new Set(p.map(x=>x.year)).size;
+   if(uniqueYears>=4&&p.length>=4){
+    const xbar=p.reduce((sum,x)=>sum+x.year,0)/p.length;
+    const ybar=p.reduce((sum,x)=>sum+x.value,0)/p.length;
+    const sxx=p.reduce((sum,x)=>sum+(x.year-xbar)**2,0);
+    const syy=p.reduce((sum,x)=>sum+(x.value-ybar)**2,0);
+    const sxy=p.reduce((sum,x)=>sum+(x.year-xbar)*(x.value-ybar),0);
+    if(sxx>0&&syy>0){
+     const slope=sxy/sxx,r2=Math.min(1,Math.max(0,sxy*sxy/(sxx*syy)));
+     sections.push({title:'Ajuste lineal descriptivo',text:'Con '+p.length+
+      ' puntos se estimó una regresión lineal por mínimos cuadrados: pendiente de '+
+      sign(slope)+changeMagnitude(slope,m.info)+' por año y R² = '+number(r2,3)+
+      ' (medida del ajuste de la recta a los datos observados). '+
+      'Este ajuste no sustituye las fluctuaciones de la serie ni constituye un pronóstico.'});
+    }else{
+     sections.push({title:'Ajuste lineal descriptivo',text:'No se estima una pendiente informativa porque los valores no presentan variación suficiente.'});
+    }
+   }else{
+    sections.push({title:'Alcance del análisis',text:'La serie no tiene al menos cuatro años distintos; se reportan cambios observados, pero no se presenta una regresión lineal para evitar una lectura demasiado concluyente.'});
+   }
+   sections.push({title:'Fuente y límites de interpretación',text:provenance});
+   return sections;
+  }
+  if(p.length===1){
+   sections.push({title:'Cobertura temporal',text:'Solo se documenta un valor: '+valueText(p[0].value,m.info)+' ('+p[0].year+').'});
+   sections.push({title:'Comparabilidad',text:'Sin una segunda observación comparable no es posible calcular variaciones anuales, tendencia ni regresión. El resultado describe únicamente el periodo reportado.'});
+  }else{
+   const {rows}=categoryData(r),categoryCount=(r.categories||[]).length;
+   sections.push({title:'Cobertura de las desagregaciones',text:rows.length?
+    'La fuente contiene '+rows.length+' valores numéricos distribuidos en '+categoryCount+
+    ' agrupación(es) de categorías. Se conservan los valores individuales sin agregarlos entre grupos potencialmente distintos.':
+    'No hay datos numéricos comparables para calcular variaciones.'});
+   sections.push({title:'Comparabilidad y alcance',text:'Estas desagregaciones no constituyen una serie anual homogénea. No se calculan tasas de crecimiento, promedios entre poblaciones diferentes ni regresiones temporales.'});
+  }
+  sections.push({title:'Fuente y límites de interpretación',text:provenance});
+  return sections;
  }
  function findings(r){
-  const m=metrics(r),p=m.p,items=[];
-  if(p.length){
-   items.push('Último valor con dato: '+valueText(p.at(-1).value,m.info)+' ('+p.at(-1).year+').');
-   const min=p.reduce((a,b)=>b.value<a.value?b:a);
-   const max=m.max;
-   if(p.length>1)items.push('Intervalo observado: de '+valueText(min.value,m.info)+' ('+min.year+') a '+valueText(max.value,m.info)+' ('+max.year+').');
-   if(m.missingYears)items.push('Hay '+m.missingYears+' vigencia(s) sin valores dentro del intervalo consultado.');
-   else if(p.length>1)items.push('Los '+p.length+' periodos entre '+p[0].year+' y '+p.at(-1).year+' tienen valores registrados.');
-  }else if(r.categories?.length){
-   items.push('La ficha presenta desagregaciones numéricas sin secuencia anual homogénea.');
-   items.push('Se mantiene la estructura y las categorías consignadas en el libro de origen.');
-  }
-  if(!items.length)items.push('El archivo original no aporta una serie publicable.');
-  if(items.length<3)items.push('La información corresponde a la ficha remitida por '+r.sourceFile+'.');
-  return '<section class="ds5-findings"><h3><span aria-hidden="true">▥</span> Principales hallazgos</h3>'+
-    '<ul>'+items.slice(0,4).map(x=>'<li><span aria-hidden="true">✓</span>'+esc(x)+'</li>').join('')+'</ul></section>';
+  const paragraphs=technicalParagraphs(r);
+  return '<section class="ds5-findings ds5-technical-analysis" aria-label="Interpretación técnica y metodológica">'+
+   '<h3><span aria-hidden="true">▤</span> Interpretación técnica y metodológica</h3>'+
+   '<div class="ds5-technical-body">'+paragraphs.map(item=>
+    '<p class="ds5-technical-paragraph"><strong>'+esc(item.title)+'.</strong> '+
+    esc(item.text)+'</p>').join('')+'</div></section>';
  }
  // Organizador editorial — las cantidades y las fichas siempre se obtienen del
  // catálogo realmente publicado. Nunca se suman puntuaciones con pesos o tasas.
@@ -680,7 +745,7 @@
    window.TIDataPdf.download(
      r,chartSeries(r)||mainMeasure(r),
      by('ds5-interpretation').textContent,
-     [...root.querySelectorAll('#ds5-findings-root li')].map(li=>li.textContent.trim()),
+     [...root.querySelectorAll('#ds5-findings-root .ds5-technical-paragraph')].map(p=>p.textContent.trim()),
      keyFacts(r),indicatorDescription(r)
    );
   }catch(error){
