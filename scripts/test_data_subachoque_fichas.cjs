@@ -29,6 +29,8 @@ const server=http.createServer((req,res)=>{
    await page.goto(base+'/#data?seccion=data-subachoque&dimension=institucional',{waitUntil:'domcontentloaded',timeout:45000});
    await page.locator('#data-subachoque[data-ready="true"]').waitFor({timeout:30000});
    const root=page.locator('#data-subachoque');
+   assert.equal(await root.locator('#ds5-ficha-card').isVisible(),false,'No automatic indicator selection');
+   await root.locator('.ds5-related-card').first().click();
    assert.equal(await root.locator('.k23-dim').count(),4,'four dimensions');
    assert.match(await root.locator('.k23-dim').nth(3).innerText(),/Institucional/);
    assert.equal(await root.locator('.k23-area').filter({hasText:'Gobierno Territorial'}).count(),1);
