@@ -18,7 +18,7 @@
  const trace=r=>r.sourceFile+' · Hoja '+r.sourceSheet;
  const dimLabels={social:'Dimensión Social',economica:'Dimensión Económica',ambiental:'Dimensión Ambiental y Territorial',institucional:'Dimensión Institucional'};
  const icons={social:'♧',economica:'▰',ambiental:'♧',institucional:'▤'};
- const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',search:''};
+ const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',search:'',relatedPage:0,relatedExpanded:false};
  let catalog=null, dataset=null,lookup=new Map(),catalogIndex=[];
  const dimensions=()=>catalog?.dimensiones||[];
  const dim=()=>dimensions().find(d=>d.id===state.dim)||dimensions()[0];
@@ -127,9 +127,18 @@
   const a=d.areas.find(v=>v.available&&(v.id===aid||v.code===aid))||d.areas.find(v=>v.available)||d.areas[0];
   const t=a.topics.find(v=>v.available&&(v.id===tid||v.documentCode===tid))||availableTopic(a)||a.topics[0];
   // La ficha se abre solo con selección explícita o enlace que incluya ?ficha=.
+  const sameArea=state.dim===d.id&&state.area===a.id;
   const r=indicators(t).find(v=>v.id===rid&&v.available)||null;
   state.dim=d.id;state.area=a.id;state.topic=t.id;state.indicator=r?.id||null;
   state.series=0;state.chartMode='temporal';
+  // Conservar la página si se consulta otra ficha del mismo carrusel.
+  if(!sameArea||!r){state.relatedPage=0;state.relatedExpanded=false;}
+  if(r&&!state.relatedExpanded){
+   const rows=a.topics.flatMap(item=>indicators(item)).filter(item=>item.available);
+   const index=rows.findIndex(item=>item.id===r.id);
+   const first=state.relatedPage*3;
+   if(index>=0&&(index<first||index>=first+3))state.relatedPage=Math.floor(index/3);
+  }
  }
  function readHash(){
   if(!catalog)return;
@@ -570,31 +579,44 @@
    '<circle cx="'+x(last.year).toFixed(1)+'" cy="'+y(last.value).toFixed(1)+'" r="4" fill="currentColor"/></svg>';
  }
  function relatedCard(r,context,current){
-  const groupId=groupForRelated(r,context);
-  const group=context.groups.find(g=>g.id===groupId)||{label:'Otros',icon:'otros'};
-  const val=relatedValue(r),sel=r.id===current?.id;
-  const icon=/indice de desempeno institucional/i.test(norm(r.name))?'medalla':
-   /compras y contratacion/i.test(norm(r.name))?'compras':group.icon;
-  return '<button type="button" class="ds5-related-card'+(sel?' is-current':'')+'" data-ds5-indicator="'+esc(r.id)+'"'+
-   (sel?' aria-current="true"':'')+' aria-label="'+esc(r.name+', '+val.full+', '+(sel?'indicador en consulta':'abrir ficha'))+'">'+
-   '<span class="ds5-related-card-head"><span class="ds5-related-card-icon">'+relatedIcon(icon)+'</span>'+
-   (sel?'<span class="ds5-related-current">En consulta</span>':'')+'</span>'+
-   '<span class="ds5-related-name" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+
-   '<span class="ds5-related-ref" title="Código de gráfica para consultar esta ficha">'+esc(r.graphCode)+'</span>'+
-   '<span class="ds5-related-measure" title="'+esc(val.full)+'">'+esc(val.value)+'</span>'+
-   '<span class="ds5-related-meta"><span class="ds5-related-tag">'+esc(group.label)+'</span>'+
-   '<small>'+esc(val.note)+'</small></span>'+relatedSparkline(r)+'</button>';
+  const selected=r.id===current?.id;
+  const description=indicatorDescription(r);
+  return '<button type="button" class="ds5-related-card'+(selected?' is-current':'')+'" data-ds5-indicator="'+esc(r.id)+'"'+
+    ' aria-pressed="'+selected+'"'+(selected?' aria-current="true"':'')+'>'+
+    '<span class="ds5-related-card-top"><span class="ds5-related-ref">'+esc(r.graphCode)+'</span>'+
+    (selected?'<span class="ds5-related-current">En consulta</span>':'')+'</span>'+
+    '<span class="ds5-related-name" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+
+    '<span class="ds5-related-description" title="'+esc(description)+'">'+esc(description)+'</span></button>';
  }
  function relatedList(current,context){
-  // Mostrar todos los indicadores del área, en el orden estable de la fuente.
   if(!context.rows.length)return '<p class="ds5-related-empty">No hay indicadores disponibles en esta área.</p>';
-  return '<div class="ds5-related-grid">'+context.rows.map(r=>relatedCard(r,context,current)).join('')+'</div>';
+  const pages=Math.max(1,Math.ceil(context.rows.length/3));
+  const page=Math.min(Math.max(0,state.relatedPage),pages-1);
+  state.relatedPage=page;
+  const display=state.relatedExpanded?context.rows:context.rows.slice(page*3,page*3+3);
+  return '<div class="ds5-related-grid">'+display.map(r=>relatedCard(r,context,current)).join('')+'</div>';
  }
  function related(current){
-  const context=relatedContext();
-  return '<section class="ds5-related" aria-label="Seleccionar indicador">'+
-   '<div class="ds5-related-heading"><small>'+context.rows.length+' indicadores del área disponibles</small></div>'+
-   '<div class="ds5-related-results">'+relatedList(current,context)+'</div></section>';
+  const context=relatedContext(),total=context.rows.length;
+  const pages=Math.max(1,Math.ceil(total/3)),page=Math.min(Math.max(state.relatedPage,0),pages-1);
+  state.relatedPage=page;
+  const expanded=state.relatedExpanded;
+  const first=total?page*3+1:0,last=Math.min(total,(page+1)*3);
+  const left='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  const right='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  const controls=!expanded&&total>3?
+   '<nav class="ds5-related-pagination" aria-label="Navegar de tres en tres">'+
+   '<span class="ds5-related-page-label" aria-live="polite">'+first+'–'+last+' de '+total+'</span>'+
+   '<button type="button" class="ds5-related-arrow" data-ds5-related-page="-1" aria-label="Ver los tres indicadores anteriores"'+(page===0?' disabled':'')+'>'+left+'</button>'+
+   '<button type="button" class="ds5-related-arrow" data-ds5-related-page="1" aria-label="Ver los tres indicadores siguientes"'+(page===pages-1?' disabled':'')+'>'+right+'</button></nav>':'';
+  const toggle=total>3?
+   '<div class="ds5-related-actions"><button type="button" class="ds5-related-show-all" data-ds5-related-expand="'+(!expanded)+'" aria-expanded="'+expanded+'" aria-controls="ds5-related-results">'+
+    (expanded?'Volver al carrusel':'Ver todos los '+total+' indicadores')+
+    '<span aria-hidden="true">'+(expanded?' ↑':' ↓')+'</span></button></div>':'';
+  return '<section class="ds5-related '+(expanded?'is-expanded':'is-carousel')+'" aria-label="Seleccionar indicador">'+
+   '<div class="ds5-related-heading"><small>'+total+' indicadores del área disponibles</small>'+controls+'</div>'+
+   '<div class="ds5-related-results" id="ds5-related-results">'+relatedList(current,context)+'</div>'+
+   toggle+'</section>';
  }
  // Resized charts use the actual available pixel dimensions in the card.
  // ResizeObserver only tracks the chart frame, avoiding all global layout hacks.
@@ -680,6 +702,24 @@
       if(r.id!==state.indicator)change(r.nav.dimension,r.nav.area,r.nav.topic,r.id);
       requestAnimationFrame(()=>by('ds5-ficha-card')?.scrollIntoView({behavior:'smooth',block:'start'}));
     }
+   }
+   else if(b.dataset.ds5RelatedPage){
+    const pages=Math.max(1,Math.ceil(relatedContext().rows.length/3));
+    const next=Math.min(pages-1,Math.max(0,state.relatedPage+Number(b.dataset.ds5RelatedPage)));
+    if(next!==state.relatedPage){
+     state.relatedPage=next;
+     by('ds5-related-root').innerHTML=related(active());
+     root.querySelector('.ds5-related-arrow[data-ds5-related-page="'+b.dataset.ds5RelatedPage+'"]:not(:disabled)')?.focus({preventScroll:true});
+    }
+   }
+   else if(b.dataset.ds5RelatedExpand){
+    state.relatedExpanded=b.dataset.ds5RelatedExpand==='true';
+    if(!state.relatedExpanded&&active()){
+     const rows=relatedContext().rows,index=rows.findIndex(item=>item.id===active().id);
+     if(index>=0)state.relatedPage=Math.floor(index/3);
+    }
+    by('ds5-related-root').innerHTML=related(active());
+    root.querySelector('.ds5-related-show-all')?.focus({preventScroll:true});
    }
    else if(b.dataset.ds5Search){
     const r=lookup.get(b.dataset.ds5Search);if(r?.nav)change(r.nav.dimension,r.nav.area,r.nav.topic,r.id);
