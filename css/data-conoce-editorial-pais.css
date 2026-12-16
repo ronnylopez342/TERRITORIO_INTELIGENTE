@@ -234,7 +234,6 @@ html.ti-data-embed #data-conoce .cn-pet-card p{color:#494436!important;font-size
 html.ti-data-embed #data-conoce .cn-pet-more {
  margin-top:auto!important;color:var(--olive)!important;font-weight:700!important;padding:12px 0 0!important;
 }
-html.ti-data-embed #data-conoce .cn-pet-more-arrow{border-color:var(--forest)!important;width:34px!important;height:34px!important;min-height:34px!important;min-width:34px!important}
 html.ti-data-embed #data-conoce #cn-publicaciones {
  --pb-bg:var(--paper);--pb-panel:var(--paper-light);--pb-line:var(--rule);--pb-yellow:var(--gold);
  padding:clamp(40px,4.6vw,74px) clamp(28px,5vw,80px)!important;

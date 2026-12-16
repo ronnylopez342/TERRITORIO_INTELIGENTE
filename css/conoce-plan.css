@@ -41,9 +41,10 @@
 #data-conoce .cn-pet-card{padding:1.5vw 1.75vw;min-height:22vw;display:flex;flex-direction:column;align-items:flex-start}
 #data-conoce .cn-pet-card h3{font-size:clamp(18px,1.63vw,26px);line-height:1.15;margin:1.1vw 0 .8vw;font-weight:700}
 #data-conoce .cn-pet-card p{font-size:clamp(14px,1.34vw,21px);line-height:1.32;color:#e4edf3}
-#data-conoce .cn-pet-more{margin-top:auto;display:inline-flex;align-items:center;gap:1.1vw;color:#f5f9fc;background:transparent;border:0;cursor:pointer;font-size:clamp(14px,1.25vw,20px);padding:1.3vw 0 .15vw}
-#data-conoce .cn-pet-more-arrow{display:grid;place-items:center;width:3.25vw;height:3.25vw;min-width:36px;min-height:36px;border:2px solid #b3d3e6;border-radius:50%;font-size:clamp(22px,2vw,32px);line-height:1}
-#data-conoce .cn-pet-more:hover .cn-pet-more-arrow{background:var(--cn-pet-yellow);border-color:var(--cn-pet-yellow);color:#102535}
+#data-conoce .cn-pet-more{margin-top:auto;display:inline-flex;align-items:center;gap:.6em;min-height:44px;color:#f5f9fc;background:transparent;border:0;cursor:pointer;font-size:clamp(14px,1.25vw,20px);padding:.45em 0}
+#mainContent#mainContent#mainContent #data-conoce .cn-pet-more{background:transparent!important}
+#data-conoce .cn-pet-more-arrow{font-size:1.45em;line-height:1}
+#data-conoce .cn-pet-more:hover span:last-child{text-decoration:underline;text-underline-offset:.2em}
 #data-conoce .cn-pet-dialog{max-width:680px;width:min(94vw,680px);max-height:min(88vh,780px);overflow:auto;margin:auto;border:1px solid #7493a8;border-radius:10px;background:#192f40;color:#f7fafc;padding:28px 32px;box-shadow:0 20px 65px #030e17b8;font-family:Arial,Helvetica,sans-serif}
 #data-conoce .cn-pet-dialog::backdrop{background:rgba(3,12,21,.8)}
 #data-conoce .cn-pet-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -68,8 +69,6 @@
 #data-conoce .cn-pet-stat{grid-template-columns:65px 1fr;min-height:150px;padding:20px;gap:12px}
 #data-conoce .cn-pet-icon{width:62px;height:62px}
 #data-conoce .cn-pet-card{min-height:300px;padding:22px}
-#data-conoce .cn-pet-more{padding-top:25px}
-#data-conoce .cn-pet-more-arrow{width:42px;height:42px}
 }
 @media(max-width:600px){
 #data-conoce .cn-pet{padding:30px 20px 40px}
@@ -93,7 +92,7 @@
 #data-conoce .cn-pet-card{min-height:240px;padding:22px}
 #data-conoce .cn-pet-card h3{font-size:22px;margin:15px 0 10px}
 #data-conoce .cn-pet-card p{font-size:16px}
-#data-conoce .cn-pet-more{font-size:16px;gap:14px}
+#data-conoce .cn-pet-more{font-size:16px}
 #data-conoce .cn-pet-dialog{width:calc(100% - 20px);padding:20px;max-height:90vh}
 #data-conoce .cn-pet-dialog-description{font-size:15px}
 }
