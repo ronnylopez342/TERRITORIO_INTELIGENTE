@@ -49,7 +49,7 @@ const server=http.createServer((req,res)=>{
    assert.match(id,/\+18 puntos/,'absolute yearly increase 2024 to 2025');
    assert.match(id,/3,4 puntos por debajo/,'remaining distance from the observed peak');
    assert.match(id,/Año del último dato\s+2025\s+Ficha actualizada en 2026/);
-   assert.ok(await root.locator('#ds5-kpis').evaluate(el=>el.previousElementSibling.matches('.ds5-chart-card')));
+   assert.ok(await root.locator('#ds5-kpis').evaluate(el=>el.nextElementSibling.id==='ds5-dual'));
    assert.deepEqual(await root.locator('.ds5-graph-tick').allTextContents(),['0','25','50','75','100']);
    assert.match(await root.locator('#ds5-dual').innerText(),/Departamento Administrativo de la Función Pública/);
    assert.match(await root.locator('#ds5-dual').innerText(),/2026/);
@@ -64,6 +64,11 @@ const server=http.createServer((req,res)=>{
     return {card:{left:card.left,right:card.right},chart:{left:chart.left,right:chart.right},meta:{left:meta.left,right:meta.right},tabs:{left:tab.left,right:tab.right}};
    });
    for(const r of [g.card,g.chart,g.meta,g.tabs])assert(r.left>=-2&&r.right<=width+2,'No overflow '+width+' '+JSON.stringify(r));
+   assert.ok(Math.abs((g.chart.right-g.chart.left)-(g.meta.right-g.meta.left))<1,'equal chart and sheet widths');
+   const insights=await root.locator('.ds5-analysis,.ds5-findings').evaluateAll(sections=>
+    sections.map(section=>section.getBoundingClientRect().width)
+   );
+   assert.ok(Math.abs(insights[0]-insights[1])<1,'equal interpretation and findings widths');
    // Institutional source is authoritative; dimension 4 in 2.3 is perception.
    await root.locator('.k23-dim').nth(0).click();
    assert.match(await root.locator('.k23-dim.active').innerText(),/Social/);

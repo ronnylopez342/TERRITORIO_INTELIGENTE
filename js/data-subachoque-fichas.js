@@ -666,9 +666,8 @@
   by('ds5-code').title='Código de gráfica: '+r.graphCode;
   by('ds5-subtitle').textContent=indicatorDescription(r);
   by('ds5-source-tag').textContent=trace(r);
-  by('ds5-dual').innerHTML=chart(r)+
-    '<div id="ds5-kpis" class="ds5-kpis" role="group" aria-label="Tres claves para leer la gráfica">'+kpis(r)+'</div>'+
-    metadata(r);
+  by('ds5-kpis').innerHTML=kpis(r);
+  by('ds5-dual').innerHTML=chart(r)+metadata(r);
   updateChartFit();
   by('ds5-interpretation').textContent=analytical(r);
   by('ds5-findings-root').innerHTML=findings(r);
