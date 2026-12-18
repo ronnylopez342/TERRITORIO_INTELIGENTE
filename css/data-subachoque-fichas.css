@@ -1273,13 +1273,12 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
  #data-subachoque #ds5-ficha-card .ds5-technical-paragraph strong {
   color:#0d4057!important;
  }
- /* Preservar legibilidad en pantallas pequeñas sin cambiar los datos. */
- @media(max-width:700px) {
-  #data-subachoque #ds5-ficha-card:not([hidden]) {
-   padding:12px 12px 15px!important;margin:14px 7px 18px!important;
-  }
-  #data-subachoque #ds5-ficha-card .ds5-kpi {
-   padding:12px!important;
-  }
+}
+@media screen and (max-width:700px) {
+ #data-subachoque #ds5-ficha-card:not([hidden]) {
+  padding:12px 12px 15px!important;margin:14px 7px 18px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi {
+  padding:12px!important;
  }
 }
