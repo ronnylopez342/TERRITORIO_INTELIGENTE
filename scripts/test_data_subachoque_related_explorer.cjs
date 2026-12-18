@@ -42,6 +42,20 @@ const cardIds=async panel=>panel.locator('.ds5-related-card').evaluateAll(nodes=
    assert.equal(await panel.locator('.ds5-related-arrow[data-ds5-related-page="-1"]').isDisabled(),true);
    assert.equal(await panel.locator('.ds5-related-arrow[data-ds5-related-page="1"]').isEnabled(),true);
    assert.equal(await panel.locator('.ds5-related-page-label').innerText(),'1–3 de 21');
+   const toolbar=panel.locator('.ds5-related-toolbar');
+   assert.equal(await toolbar.count(),1,'Single toolbar above the cards');
+   assert.equal(await panel.locator('.ds5-related-actions').count(),0,'No bottom Ver todos action');
+   assert.equal(await toolbar.locator('.ds5-related-show-all').innerText(),'Ver todos los 21 indicadores');
+   assert.equal(await toolbar.locator('.ds5-related-pagination').count(),1,'Counter and arrows before Ver todos');
+   const controlsGeometry=await toolbar.evaluate(node=>{
+     const nav=node.querySelector('nav.ds5-related-pagination').getBoundingClientRect();
+     const all=node.querySelector('button.ds5-related-show-all').getBoundingClientRect();
+     const cards=node.closest('.ds5-related').querySelector('.ds5-related-card').getBoundingClientRect();
+     return {navRight:nav.right,allLeft:all.left,allRight:all.right,allBottom:all.bottom,cardsTop:cards.top};
+   });
+   assert.ok(controlsGeometry.allLeft>=controlsGeometry.navRight-3,'Ver todos appears after arrows');
+   assert.ok(controlsGeometry.allBottom<=controlsGeometry.cardsTop+2,'Ver todos stays above cards');
+   assert.ok(controlsGeometry.allRight<=width+2,'No toolbar overflow at '+width);
    const tops=await panel.locator('.ds5-related-card').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
    assert.ok(tops.every(t=>Math.abs(t-tops[0])<3),'Cards stay in one horizontal row at '+width);
    await panel.locator('.ds5-related-arrow[data-ds5-related-page="1"]').click();
@@ -55,6 +69,7 @@ const cardIds=async panel=>panel.locator('.ds5-related-card').evaluateAll(nodes=
    assert.equal(await panel.locator('.ds5-related-card').count(),21,'Full grid has 21 available indicators');
    assert.equal(await panel.evaluate(el=>el.classList.contains('is-expanded')),true);
    assert.equal(await panel.locator('.ds5-related-arrow').count(),0,'No arrows in full grid');
+   assert.equal(await panel.locator('.ds5-related-toolbar .ds5-related-show-all').innerText(),'Volver al carrusel','Return action remains at top');
    const allIds=await cardIds(panel);
    assert.equal(new Set(allIds).size,21,'Unique indicators');
    assert.deepEqual(new Set(allIds),new Set(records.filter(r=>r.dim==='institucional'&&r.areaCode==='4.1').map(r=>r.id)));
@@ -82,7 +97,13 @@ const cardIds=async panel=>panel.locator('.ds5-related-card').evaluateAll(nodes=
     const panel=content.locator('.ds5-related');
     const n=Number((await panel.locator('.ds5-related-heading small').innerText()).match(/(\d+)/)[1]);
     assert.equal(await panel.locator('.ds5-related-card').count(),Math.min(3,n));
-    if(n>3)await panel.locator('.ds5-related-show-all').click();
+    if(n>3){
+     assert.equal(await panel.locator('.ds5-related-toolbar .ds5-related-show-all').innerText(),
+       'Ver todos los '+n+' indicadores','Dynamic total in '+dim+'/'+areaId);
+     await panel.locator('.ds5-related-show-all').click();
+    }else{
+     assert.equal(await panel.locator('.ds5-related-show-all').count(),0,'No redundant button for '+n+' indicators');
+    }
     const ids=await cardIds(panel);
     assert.equal(ids.length,n,'Complete catalogue '+dim+'/'+areaId);
     for(const id of ids){assert(!found.has(id),'Repeated across areas '+id);found.add(id);}
