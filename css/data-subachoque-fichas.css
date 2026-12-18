@@ -908,7 +908,26 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
   background:#115669!important;color:#fff!important;
   border-color:#8bd9df!important;box-shadow:0 4px 14px #001d2b40!important;
  }
- #data-subachoque #ds5-related-root .ds5-related-card ::selection {
-  background:#397b86!important;color:#fff!important;
+ /* Los renglones amarillos de las capturas eran selección de texto del navegador:
+    app.css define ::selection con el acento amarillo global. El catálogo es
+    navegación interactiva: desactivar esa selección solamente aquí. */
+ #data-subachoque #ds5-related-root .ds5-related-heading small,
+ #data-subachoque #ds5-related-root .ds5-related-page-label,
+ #data-subachoque #ds5-related-root .ds5-related-card,
+ #data-subachoque #ds5-related-root .ds5-related-card *,
+ #data-subachoque #ds5-related-root .ds5-related-arrow,
+ #data-subachoque #ds5-related-root .ds5-related-show-all {
+  -webkit-user-select:none!important;
+  user-select:none!important;
+ }
+ /* Red de seguridad si un navegador o extensión fuerza una selección:
+    jamás pintar de amarillo el contenido de las tarjetas. */
+ #data-subachoque #ds5-related-root ::selection,
+ #data-subachoque #ds5-related-root *::selection {
+  background:#235a6b!important;color:#f5feff!important;
+ }
+ #data-subachoque #ds5-related-root ::-moz-selection,
+ #data-subachoque #ds5-related-root *::-moz-selection {
+  background:#235a6b!important;color:#f5feff!important;
  }
 }
