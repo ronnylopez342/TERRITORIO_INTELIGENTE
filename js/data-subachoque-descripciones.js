@@ -69,7 +69,11 @@
     return long+' ('+token+')';
    });
   }
-  return s;
+  // Evitar expresiones duplicadas cuando el Excel ya escribe el concepto
+  // completo junto a su abreviatura, p. ej. pobreza multidimensional (IPM).
+  return s
+   .replace(/pobreza multidimensional \(índice de pobreza multidimensional \(IPM\)\)/gi,'pobreza multidimensional (IPM)')
+   .replace(/índice de pobreza multidimensional \(IPM\) proxy/gi,'estimación indirecta del índice de pobreza multidimensional (IPM)');
  }
  function fullSentence(s){
   const txt=nice(s);
@@ -124,7 +128,10 @@
    definition.match(/(?:cada|por)\s*(1[.,]000|100[.,]000|1000|100000)\b/);
   if(rate){
    const d=rate[1].replace(/^100000$/,'100.000').replace(/^1000$/,'1.000');
-   return 'Es una tasa por cada '+d+' personas o eventos del grupo señalado en la ficha, no un conteo total. Para interpretarla, importa identificar qué casos y qué población se utilizaron.';
+   const base=/nacidos vivos/i.test(nice(r.meta?.definition)+' '+nice(r.meta?.unit))?'nacidos vivos':
+    /\bmujeres\b/i.test(nice(r.meta?.definition)+' '+nice(r.meta?.unit))?'mujeres':'habitantes';
+   return 'La cifra expresa cuántos eventos se registran por cada '+d+' '+base+
+    '. No es el número total de casos; para comparar años debe conservarse el mismo grupo de referencia.';
   }
   if(/\b(?:cumplimiento|cambio favorable)\s*\(1\/0\)/.test(unit)){
    return 'Se registra mediante 0 o 1 según una condición definida en la ficha. No se trata de un porcentaje ni de una escala de calidad.';
