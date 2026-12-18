@@ -660,12 +660,55 @@
  function relatedCard(r,context,current){
   const selected=r.id===current?.id;
   const description=indicatorDescription(r);
+  // Protección local: ninguna hoja externa puede volver a pintar barras
+  // amarillas detrás de los textos de la tarjeta seleccionada.
+  const clear='background:transparent!important;background-color:transparent!important;'+
+   'background-image:none!important;-webkit-user-select:none!important;user-select:none!important;';
   return '<button type="button" class="ds5-related-card'+(selected?' is-current':'')+'" data-ds5-indicator="'+esc(r.id)+'"'+
     ' aria-pressed="'+selected+'"'+(selected?' aria-current="true"':'')+'>'+
-    '<span class="ds5-related-card-top"><span class="ds5-related-ref">'+esc(r.graphCode)+'</span>'+
+    '<span class="ds5-related-card-top" style="'+clear+'"><span class="ds5-related-ref">'+esc(r.graphCode)+'</span>'+
     (selected?'<span class="ds5-related-current">En consulta</span>':'')+'</span>'+
-    '<span class="ds5-related-name" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+
-    '<span class="ds5-related-description" title="'+esc(description)+'">'+esc(description)+'</span></button>';
+    '<span class="ds5-related-name" style="'+clear+'color:#f8fdff!important;" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+
+    '<span class="ds5-related-description" style="'+clear+'color:#cce6ed!important;" title="'+esc(description)+'">'+esc(description)+'</span></button>';
+ }
+ // La tarjeta es un botón de navegación, no un bloque para seleccionar texto.
+ // Restablecer sus tres áreas si un estilo inyectado o un marcador externo
+ // altera la presentación. No se modifica el catálogo, el texto ni la ficha.
+ function repairRelatedSelection(){
+  const holder=by('ds5-related-root');
+  if(!holder)return;
+  const chosen=holder.querySelector('.ds5-related-card.is-current');
+  if(!chosen)return;
+  const r=active();
+  if(!r)return;
+  const targets=[
+   [chosen.querySelector('.ds5-related-card-top'),null,null],
+   [chosen.querySelector('.ds5-related-name'),r.name,'#f8fdff'],
+   [chosen.querySelector('.ds5-related-description'),indicatorDescription(r),'#cce6ed']
+  ];
+  for(const [node,plain,color] of targets){
+   if(!node)continue;
+   // Los marcadores tipo <mark> de extensiones pueden reaparecer tras navegar.
+   if(plain!==null && (node.textContent!==plain || node.childNodes.length!==1 ||
+       node.firstChild?.nodeType!==Node.TEXT_NODE))node.textContent=plain;
+   for(const prop of ['background','background-color']){
+    if(node.style.getPropertyValue(prop)!=='transparent'||node.style.getPropertyPriority(prop)!=='important')
+     node.style.setProperty(prop,'transparent','important');
+   }
+   if(node.style.getPropertyValue('background-image')!=='none'||node.style.getPropertyPriority('background-image')!=='important')
+    node.style.setProperty('background-image','none','important');
+   if(color&&(node.style.getPropertyValue('color')!==color||node.style.getPropertyPriority('color')!=='important'))
+    node.style.setProperty('color',color,'important');
+  }
+ }
+ function clearRelatedSelection(){
+  const selected=window.getSelection?.();
+  if(!selected||selected.isCollapsed||!selected.rangeCount)return;
+  const inside=node=>{
+   const el=node?.nodeType===1?node:node?.parentElement;
+   return Boolean(el?.closest?.('#ds5-related-root'));
+  };
+  if(inside(selected.anchorNode)||inside(selected.focusNode))selected.removeAllRanges();
  }
  function relatedList(current,context){
   if(!context.rows.length)return '<p class="ds5-related-empty">No hay indicadores disponibles en esta área.</p>';
@@ -747,6 +790,8 @@
   renderDimensions();renderFilters();renderSearch();
   const r=active();
   by('ds5-related-root').innerHTML=related(r);
+  repairRelatedSelection();
+  clearRelatedSelection();
   if(r&&r.available)chooseIndicator(r);
   else by('ds5-ficha-card').hidden=true;
   by('ds5-unavailable').hidden=true;
@@ -770,6 +815,20 @@
   }
  }
  function bind(){
+  const relatedRoot=by('ds5-related-root');
+  // Se aplica al cambiar de tarjeta y al recuperar una selección guardada
+  // por el navegador o una extensión. La ficha técnica permanece intacta.
+  if(relatedRoot&&'MutationObserver' in window){
+   const observer=new MutationObserver(()=>{
+    repairRelatedSelection();
+    clearRelatedSelection();
+   });
+   observer.observe(relatedRoot,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
+  }
+  document.addEventListener('selectionchange',clearRelatedSelection);
+  root.addEventListener('pointerup',e=>{
+   if(e.target.closest?.('.ds5-related-card'))clearRelatedSelection();
+  });
   root.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b||b.disabled||!root.contains(b))return;
    if(b.dataset.ds5Dim)change(b.dataset.ds5Dim,null,null,null);
@@ -779,6 +838,8 @@
     const r=lookup.get(b.dataset.ds5Indicator);
     if(r?.nav&&r.available){
       if(r.id!==state.indicator)change(r.nav.dimension,r.nav.area,r.nav.topic,r.id);
+      repairRelatedSelection();
+      clearRelatedSelection();
       requestAnimationFrame(()=>by('ds5-ficha-card')?.scrollIntoView({behavior:'smooth',block:'start'}));
     }
    }
