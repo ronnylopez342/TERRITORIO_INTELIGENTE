@@ -1282,3 +1282,115 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
   padding:12px!important;
  }
 }
+
+/* 2026-12-18: ajuste visual fiel a la maqueta de ficha blanca.
+ * Tarjetas de lectura rápida con icono y datos verificados.
+ * El carrusel de indicadores permanece con su estética oscura. */
+@media screen {
+ #data-subachoque #ds5-ficha-card:not([hidden]) {
+  background:linear-gradient(135deg,#f7fcff 0%,#eaf6fb 100%)!important;
+  border:1px solid #acd2df!important;
+  padding:16px 18px 17px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-ficha-heading{
+  margin-bottom:12px!important;padding:5px 0 13px!important;
+  row-gap:8px!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-subtitle{
+  gap:6px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-explanation-paragraph{
+  font-size:clamp(13px,1.02vw,15px)!important;
+  line-height:1.4!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpis{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;margin:0 0 14px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi{
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;gap:12px!important;
+  min-height:75px!important;padding:11px 13px!important;
+  background:linear-gradient(110deg,#def2f6,#cceaf1)!important;
+  border:0!important;border-radius:12px!important;
+  box-shadow:none!important;min-width:0!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi-icon{
+  display:flex!important;align-items:center;justify-content:center;
+  width:46px;height:46px;min-width:46px;
+  border-radius:9px;background:#b9e4ed!important;
+  color:#0d7086!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi-icon svg{
+  display:block;width:26px;height:26px;stroke:currentColor;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi-copy{
+  min-width:0!important;display:flex!important;flex-direction:column!important;
+  gap:3px!important;justify-content:center!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi p{
+  margin:0!important;color:#244a5e!important;
+  font-size:12px!important;line-height:1.25!important;font-weight:650!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi strong{
+  font-size:clamp(16px,1.45vw,23px)!important;
+  font-weight:850!important;line-height:1.2!important;
+  letter-spacing:-.02em;color:#082f47!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi-note{
+  position:absolute!important;width:1px!important;height:1px!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;
+  white-space:nowrap!important;padding:0!important;margin:0!important;
+  border:0!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-dual{
+  align-items:stretch!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-card{
+  min-height:440px!important;
+  padding:16px 19px 13px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-frame{
+  min-height:325px!important;
+  flex:1 1 325px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-head h3{
+  font-size:clamp(19px,1.7vw,25px)!important;
+  color:#094456!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-card{
+  padding:16px 17px 12px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-card .ds5-meta-row{
+  min-height:28px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-row dt,
+ #data-subachoque #ds5-ficha-card .ds5-meta-row dd{
+  padding:6px 9px!important;line-height:1.32!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg .ds5-graph-grid line{
+  stroke:#a9c2cc!important;opacity:.65!important;
+ }
+}
+@media screen and (max-width:1000px){
+ #data-subachoque #ds5-ficha-card .ds5-chart-card{
+  min-height:470px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-frame{
+  min-height:340px!important;flex-basis:340px!important;
+ }
+}
+@media screen and (max-width:700px){
+ #data-subachoque #ds5-ficha-card .ds5-kpis{
+  grid-template-columns:1fr!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi{
+  min-height:65px!important;padding:10px 12px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-card{
+  min-height:410px!important;padding:14px 12px 11px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-frame{
+  min-height:300px!important;flex-basis:300px!important;
+ }
+}
