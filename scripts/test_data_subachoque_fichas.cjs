@@ -40,6 +40,32 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('.ds5-findings').count(),1);
    assert.equal(await root.locator('.ds5-analysis').count(),1);
    assert.equal(await root.locator('.ds5-pdf-button').count(),1);
+   // La ficha seleccionada es clara en las cuatro anchuras y el carrusel
+   // permanece azul. No cambian los valores ni las categorías de las fuentes.
+   const palette=await root.evaluate(el=>{
+    const css=sel=>getComputedStyle(el.querySelector(sel));
+    return {
+     sheet:css('#ds5-ficha-card').backgroundColor,
+     chart:css('#ds5-ficha-card .ds5-chart-card').backgroundColor,
+     technical:css('#ds5-ficha-card .ds5-meta-card').backgroundColor,
+     kpi:css('#ds5-ficha-card .ds5-kpi').backgroundImage,
+     title:css('#ds5-title').color,
+     chartTitle:css('#ds5-ficha-card .ds5-chart-head h3').color,
+     chartYear:css('#ds5-ficha-card .ds5-graph-year').fill,
+     related:css('.ds5-related-card').backgroundImage
+    };
+   });
+   const lightRgb=color=>{
+    const values=[...String(color).matchAll(/[\\d.]+/g)].map(m=>Number(m[0]));
+    return values.length>=3&&values[0]>=220&&values[1]>=230&&values[2]>=235;
+   };
+   assert(lightRgb(palette.sheet),'Ficha completa en fondo blanco suave: '+JSON.stringify(palette));
+   assert(lightRgb(palette.chart),'Gráfica sobre fondo blanco: '+JSON.stringify(palette));
+   assert(lightRgb(palette.technical),'Tabla técnica sobre fondo blanco: '+JSON.stringify(palette));
+   assert(/gradient/i.test(palette.kpi),'KPI with light blue treatment');
+   assert(!lightRgb(palette.title)&&!lightRgb(palette.chartTitle)&&!lightRgb(palette.chartYear),
+     'Text and chart-year labels use dark ink on the light panels');
+   assert(/gradient/i.test(palette.related),'Carrusel permanece en estética azul oscuro');
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
    const id=await root.locator('#ds5-kpis').innerText();
    const description=await root.locator('#ds5-subtitle').innerText();
