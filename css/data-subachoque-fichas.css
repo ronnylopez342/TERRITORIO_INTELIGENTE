@@ -627,7 +627,9 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
  }
  #data-subachoque #ds5-related-root .ds5-related-arrow{
   width:43px;height:43px;min-width:43px;display:inline-grid;place-items:center;
-  background:#0c5266;border:1px solid #4fa9b8;border-radius:12px;
+  background:transparent!important;background-color:transparent!important;
+  border:1px solid rgba(122,204,218,.33)!important;border-radius:10px;
+  box-shadow:none!important;
   color:#f5ffff;cursor:pointer;transition:background .15s,border-color .15s;
  }
  #data-subachoque #ds5-related-root .ds5-related-arrow svg{
@@ -635,7 +637,8 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
   stroke-linecap:round;stroke-linejoin:round;
  }
  #data-subachoque #ds5-related-root .ds5-related-arrow:not(:disabled):hover{
-  color:#082f42;background:#ffcf32;border-color:#ffcf32;
+  color:#fff!important;background:rgba(119,210,224,.13)!important;
+  border-color:rgba(135,220,229,.65)!important;
  }
  #data-subachoque #ds5-related-root .ds5-related-arrow:disabled{
   cursor:default;opacity:.36;
@@ -860,8 +863,9 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
  #data-subachoque #ds5-related-root .ds5-related-page-label {
   display:inline-flex;align-items:center;min-height:30px;
   padding:4px 9px;margin-right:3px;
-  color:#ffdb58!important;background:#052e40!important;
-  border:1px solid #296378!important;border-radius:7px!important;
+  color:#eaf9fc!important;background:transparent!important;
+  background-color:transparent!important;
+  border:1px solid rgba(122,204,218,.33)!important;border-radius:8px!important;
   box-shadow:none!important;
  }
  #data-subachoque #ds5-related-root .ds5-related-card.is-current {
