@@ -37,7 +37,7 @@
   if(!def)return 'la ficha no consigna una definición detallada';
   let s=def.split(/(?<=[.!?])\s+/)[0].replace(/[.!?]+$/,'').trim();
   s=s.replace(/^Mide\s+/i,'mide ')
-   .replace(/^Cantidad de\s+/i,'cuenta los ')
+   .replace(/^Cantidad de\s+/i,'registra la cantidad de ')
    .replace(/^Número total de\s+/i,'registra el total de ')
    .replace(/^Número de\s+/i,'registra el número de ')
    .replace(/^Porcentaje de\s+/i,'registra el porcentaje de ')
@@ -79,7 +79,7 @@
   if(/(?:cumplimiento|cambio favorable)\s*\(1\/0\)/.test(unit))
    return 'Dato binario: 0 = condición no registrada; 1 = registrada.';
   if(/pesos|cop|millones/.test(unit))
-   return 'En pesos: más dinero registrado no implica por sí solo mejor gestión.';
+   return 'En '+(unit.includes('millon')?'millones de pesos':'pesos')+': un monto mayor no implica por sí solo mejor gestión.';
   if(/numero|personas|familias|atenciones|jornadas|animales|auditorias|hectareas|toneladas|usuarios|servicios|participaciones|registros|habitantes|viviendas|arboles|litros|horas|gestantes|pruebas|consultas|eps|semestres/.test(unit))
    return '0 = ningún registro; valores mayores = más unidades reportadas.';
   if(/escala\s*(?:de\s*)?0\s*a\s*100/.test(definition))
