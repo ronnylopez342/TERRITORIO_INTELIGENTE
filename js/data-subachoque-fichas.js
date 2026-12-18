@@ -739,14 +739,17 @@
    '<span class="ds5-related-page-label" aria-live="polite">'+first+'–'+last+' de '+total+'</span>'+
    '<button type="button" class="ds5-related-arrow" data-ds5-related-page="-1" aria-label="Ver los tres indicadores anteriores"'+(page===0?' disabled':'')+'>'+left+'</button>'+
    '<button type="button" class="ds5-related-arrow" data-ds5-related-page="1" aria-label="Ver los tres indicadores siguientes"'+(page===pages-1?' disabled':'')+'>'+right+'</button></nav>':'';
+  // La acción es optativa y va después del contador y las flechas, no al
+  // final del catálogo. El total proviene siempre de los datos del área.
   const toggle=total>3?
-   '<div class="ds5-related-actions"><button type="button" class="ds5-related-show-all" data-ds5-related-expand="'+(!expanded)+'" aria-expanded="'+expanded+'" aria-controls="ds5-related-results">'+
-    (expanded?'Volver al carrusel':'Ver todos los '+total+' indicadores')+
-    '<span aria-hidden="true">'+(expanded?' ↑':' ↓')+'</span></button></div>':'';
+   '<button type="button" class="ds5-related-show-all" data-ds5-related-expand="'+(!expanded)+'" aria-expanded="'+expanded+'" aria-controls="ds5-related-results">'+
+    '<svg class="ds5-related-show-all-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+
+    '<path d="M4 5h12l-2 13H2L4 5Z"/></svg>'+
+    (expanded?'Volver al carrusel':'Ver todos los '+total+' indicadores')+'</button>':'';
   return '<section class="ds5-related '+(expanded?'is-expanded':'is-carousel')+'" aria-label="Seleccionar indicador">'+
-   '<div class="ds5-related-heading"><small>'+total+' indicadores del área disponibles</small>'+controls+'</div>'+
-   '<div class="ds5-related-results" id="ds5-related-results">'+relatedList(current,context)+'</div>'+
-   toggle+'</section>';
+   '<div class="ds5-related-heading"><small>'+total+' indicadores del área disponibles</small>'+
+   '<div class="ds5-related-toolbar">'+controls+toggle+'</div></div>'+
+   '<div class="ds5-related-results" id="ds5-related-results">'+relatedList(current,context)+'</div></section>';
  }
  // Resized charts use the actual available pixel dimensions in the card.
  // ResizeObserver only tracks the chart frame, avoiding all global layout hacks.
