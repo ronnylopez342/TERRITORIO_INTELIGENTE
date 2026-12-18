@@ -56,7 +56,7 @@ const server=http.createServer((req,res)=>{
     };
    });
    const lightRgb=color=>{
-    const values=[...String(color).matchAll(/[\\d.]+/g)].map(m=>Number(m[0]));
+    const values=[...String(color).matchAll(/\d+(?:\.\d+)?/g)].map(m=>Number(m[0]));
     return values.length>=3&&values[0]>=220&&values[1]>=230&&values[2]>=235;
    };
    assert(lightRgb(palette.sheet),'Ficha completa en fondo blanco suave: '+JSON.stringify(palette));
