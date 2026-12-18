@@ -51,9 +51,9 @@ const cardIds=async panel=>panel.locator('.ds5-related-card').evaluateAll(nodes=
      const nav=node.querySelector('nav.ds5-related-pagination').getBoundingClientRect();
      const all=node.querySelector('button.ds5-related-show-all').getBoundingClientRect();
      const cards=node.closest('.ds5-related').querySelector('.ds5-related-card').getBoundingClientRect();
-     return {navRight:nav.right,allLeft:all.left,allRight:all.right,allBottom:all.bottom,cardsTop:cards.top};
+     return {navRight:nav.right,navBottom:nav.bottom,allLeft:all.left,allTop:all.top,allRight:all.right,allBottom:all.bottom,cardsTop:cards.top};
    });
-   assert.ok(controlsGeometry.allLeft>=controlsGeometry.navRight-3,'Ver todos appears after arrows');
+   assert.ok(controlsGeometry.allLeft>=controlsGeometry.navRight-3 || controlsGeometry.allTop>=controlsGeometry.navBottom-2,'Ver todos appears after arrows, including mobile wrap');
    assert.ok(controlsGeometry.allBottom<=controlsGeometry.cardsTop+2,'Ver todos stays above cards');
    assert.ok(controlsGeometry.allRight<=width+2,'No toolbar overflow at '+width);
    const tops=await panel.locator('.ds5-related-card').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
