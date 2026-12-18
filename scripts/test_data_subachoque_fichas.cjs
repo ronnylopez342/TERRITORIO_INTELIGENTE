@@ -43,7 +43,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
    const id=await root.locator('#ds5-kpis').innerText();
    const description=await root.locator('#ds5-subtitle').innerText();
-   assert.match(description,/escala de 0 a 100.*Un puntaje de 0.*Función Pública.*puntaje cercano a 100/);
+   assert.match(description,/Índice de Desempeño Institucional.*Escala FURAG de 0 a 100.*cerca de 0.*cerca de 100/,'resumen ejecutivo con nombre y escala correcta');
    assert.doesNotMatch(description,/2025|87,9/);
    const simple=await root.locator('#ds5-interpretation').innerText();
    assert.match(simple,/2025.*87,9 puntos.*2024.*subió 18 puntos/,'lectura clara basada en el último dato');
