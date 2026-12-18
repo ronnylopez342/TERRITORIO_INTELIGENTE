@@ -43,7 +43,19 @@ const server=http.createServer((req,res)=>{
    assert.equal(await root.locator('#ds5-title').innerText(),'Índice de Desempeño Institucional (IDI)');
    const id=await root.locator('#ds5-kpis').innerText();
    const description=await root.locator('#ds5-subtitle').innerText();
-   assert.match(description,/Índice de Desempeño Institucional.*Escala FURAG de 0 a 100.*cerca de 0.*cerca de 100/,'resumen ejecutivo con nombre y escala correcta');
+   assert.match(description,/Qué mide:.*Cómo se obtiene:.*Cómo leerlo:/s,'Tres niveles de explicación');
+    assert.match(description,/Modelo Integrado de Planeación y Gestión.*Formulario Único de Reporte de Avances de la Gestión/s,'Siglas explicadas');
+    assert.match(description,/0 a 100 puntos/,'Escala específica del IDI');
+    const paragraphs=await root.locator('#ds5-subtitle .ds5-explanation-paragraph').count();
+    assert.equal(paragraphs,3,'Introducción en tres párrafos');
+    const header=await root.locator('.ds5-ficha-heading').evaluate(el=>{
+      const description=el.querySelector('.ds5-heading-description').getBoundingClientRect();
+      const pdf=el.querySelector('#ds5-download').getBoundingClientRect();
+      const section=el.getBoundingClientRect();
+      return {descriptionRight:description.right,descriptionTop:description.top,pdfLeft:pdf.left,pdfBottom:pdf.bottom,sectionRight:section.right};
+    });
+    if(width>=991)assert(header.descriptionRight>header.pdfLeft+10,'El párrafo aprovecha el ancho situado bajo el botón de descarga');
+    assert(header.descriptionRight<=header.sectionRight+3,'La descripción no desborda su contenedor');
    assert.doesNotMatch(description,/2025|87,9/);
    const simple=await root.locator('#ds5-interpretation').innerText();
    assert.match(simple,/2025.*87,9 puntos.*2024.*subió 18 puntos/,'lectura clara basada en el último dato');
