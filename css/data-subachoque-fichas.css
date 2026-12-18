@@ -1060,3 +1060,226 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
   font-size:14px!important;line-height:1.55!important;
  }
 }
+
+
+/* =====================================================================
+   2026-12-18 — FICHA CLARA DE INDICADORES / DISEÑO APROBADO
+   El carrusel, filtros, navegación y cuatro dimensiones conservan azul.
+   Todas las fichas seleccionadas adoptan blanco con matices azul pálido.
+   Se aplican SOLO en pantalla; la impresión existente permanece intacta.
+   ===================================================================== */
+@media screen {
+ #data-subachoque #ds5-ficha-card:not([hidden]) {
+  --ds5-paper:#f7fbfd;
+  --ds5-paper-card:#fff;
+  --ds5-paper-soft:#eaf5fa;
+  --ds5-paper-line:#bcdce9;
+  --ds5-paper-ink:#082f47;
+  --ds5-paper-body:#34556a;
+  --ds5-paper-teal:#087f96;
+  display:block;
+  background:var(--ds5-paper)!important;
+  color:var(--ds5-paper-ink)!important;
+  border:1px solid #c2dfe9!important;
+  border-radius:16px!important;
+  box-shadow:0 12px 30px rgba(0,19,37,.24),inset 0 1px rgba(255,255,255,.9)!important;
+  margin:20px 12px 22px!important;
+  padding:18px 20px 20px!important;
+  overflow:hidden;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-ficha-heading {
+  border-bottom:1px solid #dbeaf0!important;
+  padding:8px 3px 18px!important;
+  margin-bottom:17px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-heading-icon {
+  background:#e1f0f6!important;
+  color:#087c93!important;
+  box-shadow:0 2px 8px rgba(19,92,111,.10);
+ }
+ #data-subachoque #ds5-ficha-card .ds5-code {
+  display:inline-flex;align-items:center;
+  padding:7px 11px;border:1px solid #9ecfda;
+  border-radius:8px;background:#096278!important;
+  color:#fff!important;line-height:1.2!important;
+  white-space:nowrap;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-title {
+  color:var(--ds5-paper-ink)!important;
+  font-size:clamp(21px,2vw,29px)!important;
+  letter-spacing:-.022em!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-subtitle,
+ #data-subachoque #ds5-ficha-card .ds5-explanation-paragraph {
+  color:var(--ds5-paper-body)!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-explanation-label {
+  color:var(--ds5-paper-ink)!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-source-tag {
+  color:#668699!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-pdf-button {
+  border-color:#0c7287!important;
+  background:#07586e!important;
+  color:#fff!important;
+  box-shadow:0 2px 7px rgba(10,72,92,.12)!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-pdf-button:hover {
+  border-color:#0b8099!important;background:#08758d!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpis {
+  gap:12px!important;margin:0 0 14px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi {
+  background:linear-gradient(135deg,#e4f3f8,#f5fbfd)!important;
+  border:1px solid #b9dceb!important;
+  border-radius:11px!important;
+  box-shadow:0 1px 3px rgba(3,70,96,.04)!important;
+  padding:15px 16px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi p {
+  color:#42687b!important;font-size:12px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi strong {
+  color:#082f47!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-kpi small {
+  color:#526e7f!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-dual,
+ #data-subachoque #ds5-ficha-card .ds5-insights {
+  gap:12px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-card,
+ #data-subachoque #ds5-ficha-card .ds5-meta-card,
+ #data-subachoque #ds5-ficha-card .ds5-analysis,
+ #data-subachoque #ds5-ficha-card .ds5-findings,
+ #data-subachoque #ds5-ficha-card .ds5-technical-analysis {
+  color:var(--ds5-paper-ink)!important;
+  background:var(--ds5-paper-card)!important;
+  border:1px solid var(--ds5-paper-line)!important;
+  border-radius:12px!important;
+  box-shadow:0 2px 9px rgba(19,91,122,.07)!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-head h3,
+ #data-subachoque #ds5-ficha-card .ds5-meta-card h3,
+ #data-subachoque #ds5-ficha-card .ds5-analysis h3,
+ #data-subachoque #ds5-ficha-card .ds5-technical-analysis h3,
+ #data-subachoque #ds5-ficha-card .ds5-findings h3 {
+  color:#082f47!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-series-selector {
+  color:#365d70!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-series-select {
+  background:#f2f9fc!important;
+  color:#0b3b51!important;
+  border:1px solid #9bc8d7!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-modes button {
+  background:#edf7fa!important;color:#1b5469!important;
+  border-color:#a9cfda!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-modes button.active,
+ #data-subachoque #ds5-ficha-card .ds5-modes button[aria-pressed="true"] {
+  background:#096b80!important;color:#fff!important;
+  border-color:#096b80!important;
+ }
+ /* Los textos de las gráficas se generan blancos para el tema oscuro:
+    sustituir tinta y halo en ambos tipos de gráfica sin tocar los valores. */
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg text,
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg .ds5-graph-tick,
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg .ds5-graph-year,
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg .ds5-graph-value {
+  fill:#123b51!important;
+  stroke:#fff!important;
+  stroke-width:2.2px!important;
+  paint-order:stroke fill;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg .ds5-graph-value {
+  fill:#092f46!important;stroke-width:3.8px!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg .ds5-graph-grid line {
+  stroke:#a9bfcb!important;opacity:.65!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-svg .ds5-graph-data path {
+  stroke:#0baec0!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-axis-name {
+  color:#2f5368!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-chart-foot {
+  color:#5a7889!important;
+  border-color:#c9e1e9!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-bar-label,
+ #data-subachoque #ds5-ficha-card .ds5-bar-row strong {
+  color:#163e54!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-bar-track {
+  background:#e4f0f4!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-bar-track::after {
+  background:#4c8497!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-bar-fill {
+  background:linear-gradient(90deg,#118ca7,#18c5c5)!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-row {
+  border-color:#d9e6ed!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-row:nth-child(odd) {
+  background:#e8f4f9!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-row:nth-child(even) {
+  background:#fff!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-row dt {
+  color:#0e4159!important;font-weight:800!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-row dd {
+  color:#294b60!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-row a {
+  color:#007c97!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-not-supplied {
+  color:#738693!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-meta-source {
+  color:#5b7888!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-analysis {
+  background:#fff!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-technical-analysis {
+  background:#eef8fb!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-analysis h3 span {
+  color:#07879d!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-technical-analysis h3 span {
+  color:#0b758b!important;
+  background:#deeff5!important;border-color:#a7d1df!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-analysis p,
+ #data-subachoque #ds5-ficha-card .ds5-technical-paragraph {
+  color:#395a6e!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-technical-paragraph {
+  border-color:#c8e0e9!important;
+ }
+ #data-subachoque #ds5-ficha-card .ds5-technical-paragraph strong {
+  color:#0d4057!important;
+ }
+ /* Preservar legibilidad en pantallas pequeñas sin cambiar los datos. */
+ @media(max-width:700px) {
+  #data-subachoque #ds5-ficha-card:not([hidden]) {
+   padding:12px 12px 15px!important;margin:14px 7px 18px!important;
+  }
+  #data-subachoque #ds5-ficha-card .ds5-kpi {
+   padding:12px!important;
+  }
+ }
+}
