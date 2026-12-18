@@ -97,8 +97,10 @@ const server=http.createServer((req,res)=>{
      sections=>sections.filter(section=>section.getClientRects().length).length
    ),3,'technical sheet, interpretation and findings are visible');
    assert.match(id,/\+18 puntos/,'absolute yearly increase 2024 to 2025');
-   assert.match(id,/3,4 puntos por debajo/,'remaining distance from the observed peak');
-   assert.match(id,/Año del último dato\s+2025\s+Ficha actualizada en 2026/);
+   assert.match(id,/Último valor \(2025\)\s+87,9 puntos/,'latest IDI observation');
+   assert.equal(await root.locator('.ds5-kpi-icon svg').count(),3,'three distinct KPI icons');
+   assert.match(id,/Variación 2024 → 2025\s+\+18 puntos/,'comparison uses adjacent years');
+   assert.match(id,/Actualización\s+Ficha actualizada en 2026/,'source update');
    assert.ok(await root.locator('#ds5-kpis').evaluate(el=>el.nextElementSibling.id==='ds5-dual'));
    assert.deepEqual(await root.locator('.ds5-graph-tick').allTextContents(),['0','25','50','75','100']);
    assert.match(await root.locator('#ds5-dual').innerText(),/Departamento Administrativo de la Función Pública/);
