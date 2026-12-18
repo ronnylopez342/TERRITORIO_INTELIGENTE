@@ -219,7 +219,7 @@
   const meta=norm(r?.meta?.unit);
   const million=meta.includes('millon')&&raw.some(n=>Math.abs(n)>=1e8);
   const percent=(meta.includes('porcentaje')||meta.includes('%'))&&raw.length&&raw.every(n=>Math.abs(n)<=1.02);
-  const score=/escala (?:de )?0 a 100\b/.test(norm(r?.meta?.definition));
+  const score=r?.graphCode==='GRA-IN-002'||/^POL\d{2}$/.test(r?.shortCode||'')||/escala (?:de )?0 a 100\b/.test(norm(r?.meta?.definition));
   const percentUnit=/^(?:porcentaje\s*\(?%?\)?|%)$/.test(meta);
   return {million,percent,score,unit:million?'millones de pesos':score?'puntos':percentUnit?'%':r?.meta?.unit||'valor reportado',
     note:million?'Valores de origen expresados en pesos colombianos; visualización convertida a millones (÷ 1.000.000).':
@@ -247,8 +247,10 @@
   return (delta>0?'+':'')+(info.unit==='%'?number(delta,2)+' p. p.':valueText(delta,info));
  }
  function indicatorDescription(r){
-  if(r.graphCode==='GRA-IN-002')return 'El IDI evalúa la gestión pública de la Alcaldía de Subachoque en una escala de 0 a 100. Un puntaje de 0 indica que la Alcaldía no demuestra que aplica las prácticas de gestión que evalúa Función Pública. Un puntaje cercano a 100 indica que las aplica en gran medida.';
-  return nice(r.meta?.definition)||'Indicador municipal con datos reportados en el libro de origen.';
+  // La misma descripción breve alimenta la tarjeta, el encabezado y el PDF.
+  // La definición original del Excel NO se reemplaza en la ficha técnica.
+  return window.TIDataDescriptions?.describe(r)||
+   nice(r.meta?.definition)||'La ficha municipal no registra una definición.';
  }
  function keyFacts(r){
   const {p,info,latest,previous,max}=metrics(r);
