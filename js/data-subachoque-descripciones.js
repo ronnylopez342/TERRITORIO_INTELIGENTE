@@ -93,7 +93,8 @@
    '. Escala FURAG de 0 a 100: cerca de 0 = poca aplicación; cerca de 100 = mayor implementación.';
   if(r.graphCode==='GRA-IN-002')return 'El '+name+
    ' evalúa cuánto aplica la Alcaldía el MIPG. Escala FURAG de 0 a 100: cerca de 0 = poca aplicación de prácticas de gestión; cerca de 100 = mayor implementación.';
-  return '«'+name+'»: '+summary(r,name)+'. '+guidance(r);
+  const brief=summary(r,name);
+  return '«'+name+'»: '+brief+(brief.endsWith('…')?' ':'. ')+guidance(r);
  }
  return Object.freeze({describe,source:'Fichas Excel; políticas FURAG 0–100 según Función Pública'});
 });
