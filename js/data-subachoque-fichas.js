@@ -246,11 +246,28 @@
  function changeText(delta,info){
   return (delta>0?'+':'')+(info.unit==='%'?number(delta,2)+' p. p.':valueText(delta,info));
  }
- function indicatorDescription(r){
-  // La misma descripción breve alimenta la tarjeta, el encabezado y el PDF.
-  // La definición original del Excel NO se reemplaza en la ficha técnica.
-  return window.TIDataDescriptions?.describe(r)||
+ function indicatorDescription(r,mode='full'){
+  // Tarjeta: entrada corta. Ficha y PDF: explicación íntegra y contextual.
+  // No se modifica la definición oficial conservada en la ficha técnica.
+  return window.TIDataDescriptions?.describe(r,mode)||
    nice(r.meta?.definition)||'La ficha municipal no registra una definición.';
+ }
+ function renderIndicatorIntroduction(r){
+  const holder=by('ds5-subtitle');
+  holder.replaceChildren();
+  const segments=indicatorDescription(r,'full').split(/\n\s*\n/).filter(Boolean);
+  for(const segment of segments){
+   const p=document.createElement('p');
+   p.className='ds5-explanation-paragraph';
+   const match=segment.match(/^(Qué mide|Cómo se obtiene|Cómo leerlo):\s*/i);
+   if(match){
+    const label=document.createElement('strong');
+    label.className='ds5-explanation-label';
+    label.textContent=match[1]+': ';
+    p.append(label,document.createTextNode(segment.slice(match[0].length)));
+   }else p.textContent=segment;
+   holder.appendChild(p);
+  }
  }
  function keyFacts(r){
   const {p,info,latest,previous,max}=metrics(r);
@@ -661,7 +678,7 @@
  }
  function relatedCard(r,context,current){
   const selected=r.id===current?.id;
-  const description=indicatorDescription(r);
+  const description=indicatorDescription(r,'card');
   // Protección local: ninguna hoja externa puede volver a pintar barras
   // amarillas detrás de los textos de la tarjeta seleccionada.
   const clear='background:transparent!important;background-color:transparent!important;'+
@@ -686,7 +703,7 @@
   const targets=[
    [chosen.querySelector('.ds5-related-card-top'),null,null],
    [chosen.querySelector('.ds5-related-name'),r.name,'#f8fdff'],
-   [chosen.querySelector('.ds5-related-description'),indicatorDescription(r),'#cce6ed']
+   [chosen.querySelector('.ds5-related-description'),indicatorDescription(r,'card'),'#cce6ed']
   ];
   for(const [node,plain,color] of targets){
    if(!node)continue;
@@ -788,7 +805,7 @@
   by('ds5-title').textContent=r.name;
   by('ds5-code').textContent=code;
   by('ds5-code').title='Código de gráfica: '+r.graphCode;
-  by('ds5-subtitle').textContent=indicatorDescription(r);
+  renderIndicatorIntroduction(r);
   by('ds5-source-tag').textContent=trace(r);
   by('ds5-kpis').innerHTML=kpis(r);
   by('ds5-dual').innerHTML=chart(r)+metadata(r);
