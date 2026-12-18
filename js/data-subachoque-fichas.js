@@ -270,46 +270,51 @@
   }
  }
  function keyFacts(r){
-  const {p,info,latest,previous,max}=metrics(r);
+  const {info,latest,previous}=metrics(r);
   const reportedUpdate=nice(r.meta?.updated);
   const updated=reportedUpdate.match(/^\d{4}\b/)?.[0]||reportedUpdate;
-  let ds;
-  if(latest&&previous){
-   const delta=latest.value-previous.value;
-   const distance=max.value-latest.value;
-   ds=[
-    {label:'Cambio desde '+previous.year,value:changeText(delta,info),
-     note:'Pasó de '+valueText(previous.value,info)+' a '+valueText(latest.value,info)+' en '+latest.year+'.'},
-    {label:'Frente al máximo de la serie',
-     value:distance===0?'En el máximo':changeText(distance,info).replace(/^\+/,'')+' por debajo',
-     note:'Máximo de '+valueText(max.value,info)+' en '+max.year+' · Serie '+p[0].year+'–'+latest.year+'.'},
-    {label:'Año del último dato',value:String(latest.year),
-     note:updated?'Ficha actualizada en '+updated+'.':'La ficha no indica su fecha de actualización.'}
-   ];
-  }else if(latest){
-   ds=[
-    {label:'Dato de '+latest.year,value:info.score?number(latest.value,2)+' de 100 puntos':valueText(latest.value,info),
-     note:nice(chartSeries(r)?.name)},
-    {label:'Comparación en el tiempo',value:'Un solo periodo',
-     note:'La ficha no trae otro año para comparar.'},
-    {label:'Actualización de la ficha',value:updated||'No indicada',note:nice(r.meta?.sourceEntity)||trace(r)}
-   ];
-  }else{
-   const {rows,info:categoryInfo}=categoryData(r);
-   const recent=rows.at(-1),prior=rows.at(-2);
-   ds=[
-    {label:'Último periodo documentado',value:recent?valueText(recent.value,categoryInfo):'Sin dato',note:recent?.name||r.name},
-    prior&&recent?
-     {label:'Cambio frente al periodo anterior',value:changeText(recent.value-prior.value,categoryInfo),note:prior.name+' → '+recent.name}:
-     {label:'Comparación entre periodos',value:'Sin comparación',note:'La ficha no tiene un segundo valor por periodo.'},
-    {label:'Actualización de la ficha',value:updated||'No indicada',note:nice(r.meta?.sourceEntity)||trace(r)}
+  const sourceNote=updated?'Fecha de actualización consignada en la ficha: '+updated+'.':
+    'La ficha original no indica una fecha de actualización.';
+  if(latest){
+   const difference=previous?latest.value-previous.value:null;
+   return [
+    {label:'Último valor ('+latest.year+')',value:valueText(latest.value,info),icon:'bars',
+     note:'Última observación de la serie publicada; año '+latest.year+'.'},
+    previous?
+     {label:'Variación '+previous.year+' → '+latest.year,value:changeText(difference,info),icon:'trend',
+      note:'Diferencia entre '+valueText(previous.value,info)+' en '+previous.year+
+       ' y '+valueText(latest.value,info)+' en '+latest.year+'.'}:
+     {label:'Comparación temporal',value:'Sin año comparable',icon:'trend',
+      note:'La serie sólo registra un periodo: no es posible calcular una variación anual.'},
+    {label:'Actualización',value:updated?'Ficha actualizada en '+updated+'.':'Fecha no indicada',icon:'calendar',
+     note:sourceNote}
    ];
   }
-  return ds;
+  // Una categoría no representa necesariamente un año. Nunca se interpreta
+  // el último par de grupos diferentes como una variación cronológica.
+  const {rows,info:categoryInfo}=categoryData(r);
+  const observed=rows[0];
+  return [
+   {label:'Valor desagregado',value:observed?valueText(observed.value,categoryInfo):'Sin dato',
+    icon:'bars',note:observed?'Categoría de referencia: '+observed.name+'.':'Sin dato numérico publicable.'},
+   {label:'Comparación temporal',value:'No disponible',icon:'trend',
+    note:'Las categorías de esta ficha no conforman una serie anual homogénea.'},
+   {label:'Actualización',value:updated?'Ficha actualizada en '+updated+'.':'Fecha no indicada',
+    icon:'calendar',note:sourceNote}
+  ];
  }
+ const KPI_ICONS={
+  bars:'<rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 15l3 3 5-5"/>'
+ };
  function kpis(r){
-  return keyFacts(r).map(k=>'<div class="ds5-kpi"><p>'+esc(k.label)+'</p><strong>'+esc(k.value)+'</strong>'+
-    (k.note?'<small>'+esc(k.note)+'</small>':'')+'</div>').join('');
+  return keyFacts(r).map(k=>'<div class="ds5-kpi" title="'+esc(k.note||'')+'">'+
+   '<span class="ds5-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'+
+   ' stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+KPI_ICONS[k.icon]+'</svg></span>'+
+   '<div class="ds5-kpi-copy"><p>'+esc(k.label)+'</p><strong>'+esc(k.value)+'</strong>'+
+   (k.note?'<small class="ds5-kpi-note">'+esc(k.note)+'</small>':'')+
+   '</div></div>').join('');
  }
  // Chart: SVG with independent plot/legend zones; no overlapping labels.
  // Layout uses the LIVE size of its parent card. W/H are SVG viewBox units
