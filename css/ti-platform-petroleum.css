@@ -376,7 +376,7 @@
 .pa-source-open,
 .pa-tab,
 .view-body.functional-shell
-){background-color:#0a3445!important;border-color:#2a5d70!important}
+):not(:where(#data-encuesta #k23-ficha-card, #data-encuesta #k23-ficha-card *)){background-color:#0a3445!important;border-color:#2a5d70!important}
 /* Tema compartido: todas las rutas usan la misma paleta azul petróleo.
    Solo presentación; se conservan medios originales, series y cartografía. */
 :root{--ti-petroleum:#062b3a;--ti-petroleum-surface:#0a3445;--ti-petroleum-raised:#103e50;--ti-petroleum-line:#2a5d70;--ti-petroleum-text:#edf6fa;--ti-petroleum-muted:#afc8d3;--ti-petroleum-gold:#ffd02f;--ti-night:#062b3a;--ti-blue:#0a3445;--ti-blue-soft:#103e50;--ti-stroke:#2a5d70;--ti-white:#edf6fa;--ti-muted:#afc8d3;color-scheme:dark;scrollbar-color:#43768a #082f40}
