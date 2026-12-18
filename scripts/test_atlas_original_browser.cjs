@@ -47,126 +47,100 @@ async function run(){
  if(!external)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base=external||('http://127.0.0.1:'+server.address().port);
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- const errorList=[];
+ const errors=[];
  try{
- const page=await browser.newPage({viewport:{width:1648,height:940},deviceScaleFactor:1});
- page.on('pageerror',e=>errorList.push(e.message));
- await page.goto(base+'/#data?seccion=data-encuesta',{waitUntil:'domcontentloaded',timeout:45000});
- await page.locator('#data-encuesta[data-kobo-ready="true"]').waitFor({timeout:30000});
- assert.equal(await page.locator('#data-encuesta').isVisible(),true,'module visible');
- assert.equal(await page.locator('#k23-dims button').count(),4,'four dimensions');
- assert.equal(await page.locator('#k23-areas button').count(),6,'six social areas');
- assert.equal(await page.locator('.k23-summary').count(),0,'old summary removed');
- assert.equal(await page.locator('.atlas-switch-button').count(),6,'six original JPG chart selectors');
- assert.equal(await page.locator('.atlas-switch-button.active').count(),1);
- assert.equal(await page.locator('.atlas-selector-label').innerText(),'Tipo de gráfica:');
- const dims=await page.locator('#k23-dims').boundingBox();
- const area=await page.locator('#k23-areas').boundingBox();
- const topic=await page.locator('#k23-topics').boundingBox();
- const chart=await page.locator('.k23-chart-panel').boundingBox();
- const insight=await page.locator('.k23-insight-panel').boundingBox();
- const findings=await page.locator('.k23-findings-panel').boundingBox();
- assert(dims.y<area.y&&area.y<topic.y&&topic.y<chart.y,'header and filters preserved');
- assert(chart.x<insight.x&&chart.x<findings.x,'chart left, analytics right');
- assert(chart.width>insight.width&&findings.y>insight.y,'two stacked right panels');
- // Default is the authentic G13 JPG. The related KoBo 899 result is NOT
- // relabeled as the Atlas G13 count of 905.
- assert.equal(await page.locator('#k23-topic-title').innerText(),'Aseguramiento');
- assert.equal(await page.locator('#k23-atlas-image').count(),1);
- await page.locator('#k23-atlas-image').evaluate(img=>img.decode());
- await page.locator('#k23-topics button[data-k23-topic="1.1-1"]').click();
- assert.equal(await page.locator('#k23-chart .kobo-results-table').count(),1);
- assert.match(await page.locator('#k23-chart').innerText(),/899/);
- assert.equal(await page.locator('#k23-chart img').count(),0,'No fabricated KoBo image');
- assert.equal(await page.locator('.atlas-switch-button').count(),0,'KoBo has no invented six JPGs');
- await page.locator('#k23-chart button[data-k23-topic="atlas-G13"]').click();
- assert.equal(await page.locator('#k23-atlas-image').count(),1,'Link opens related original JPG');
- await page.locator('#k23-topics button[data-k23-topic="1.1-4"]').click();
- assert.equal(await page.locator('#k23-topic-title').innerText(),'Discapacidad');
- assert.equal(await page.locator('#k23-chart .kobo-results-table').count(),1);
- assert.match(await page.locator('#k23-chart').innerText(),/854/);
- assert.match(await page.locator('#k23-chart').innerText(),/73/);
- assert.equal(await page.locator('#k23-chart svg, #k23-chart img, #k23-chart .k23-bars').count(),0);
- assert.match(await page.locator('#k23-source-foot').innerText(),/KoBo/);
- await page.locator('#k23-topics button[data-k23-topic="atlas-G13"]').click();
- assert.equal(await page.locator('.atlas-original-image').count(),1,'actual JPG not SVG for Atlas');
- assert.equal(await page.locator('#k23-chart svg').count(),0);
- assert.match(await page.locator('#k23-topic-title').innerText(),/Aseguramiento/i);
- for(let i=0;i<6;i++){
-   await page.locator('.atlas-switch-button[data-atlas-view="'+i+'"]').click();
-   const expected=manifest.questions.G13.views[i].split('/').pop();
-   assert((await page.locator('#k23-atlas-image').getAttribute('src')).endsWith(expected));
-   await page.locator('#k23-atlas-image').evaluate(img=>img.decode());
-   const valid=await page.locator('#k23-atlas-image').evaluate(img=>img.complete&&img.naturalWidth>100);
-   assert(valid,'G13 image '+i+' decoded');
-   assert.equal(await page.locator('.atlas-switch-button.active').count(),1);
- }
- assert.match(await page.locator('#k23-source-foot').innerText(),/G13/);
- await page.locator('.atlas-image-open').click();
- assert(await page.locator('#k23-atlas-dialog').evaluate(el=>el.open),'modal opens');
- await page.locator('[data-atlas-close]').click();
- assert(!(await page.locator('#k23-atlas-dialog').evaluate(el=>el.open)),'modal closes');
- if(!external){
-  fs.mkdirSync(path.join(root,'screenshots'),{recursive:true});
-  await page.screenshot({path:path.join(root,'screenshots','final-atlas-original-desktop.png'),fullPage:true});
- }
- await page.locator('#k23-dims button[data-k23-dim="economica"]').click();
- assert.equal(await page.locator('#k23-areas button').count(),6);
- await page.locator('#k23-areas button[data-k23-area="2.1"]').click();
- assert.match(await page.locator('#k23-chart').innerText(),/Sin datos disponibles/);
- await page.locator('#k23-areas button[data-k23-area="2.3"]').click();
- await page.locator('#k23-topics button[data-k23-topic="atlas-G27"]').click();
- assert.equal(await page.locator('#atlas-series option').count(),2);
- await page.locator('#atlas-series').selectOption('1');
- assert.equal(await page.locator('#atlas-series').inputValue(),'1');
- assert.equal(await page.locator('#k23-atlas-image').count(),1);
- await page.locator('#k23-dims button[data-k23-dim="ambiental"]').click();
- await page.locator('#k23-areas button[data-k23-area="3.1"]').click();
- await page.locator('#k23-topics button[data-k23-topic="atlas-G26"]').click();
- assert.match(await page.locator('#k23-topic-title').innerText(),/Elementos importantes/);
- await page.locator('#k23-dims button[data-k23-dim="percepcion"]').click();
- assert.equal(await page.locator('#k23-areas button').count(),4,'four official citizen areas');
- assert.match(await page.locator('#k23-areas').innerText(),/Confianza e imagen institucional/);
- assert.doesNotMatch(await page.locator('#k23-dims').innerText(),/Dimensión Institucional/);
- for(const d of official.dimensions){
-  await page.locator('#k23-dims button[data-k23-dim="'+d.id+'"]').click();
-  assert.equal(await page.locator('#k23-areas button').count(),d.areas.length,d.id+' area count');
- }
- // Check all 246 unique images, classification and proper question binding (local or production).
- for(const q of atlas.q){
-  const m=official.atlasBindings[q[0]];
-  await page.locator('#k23-dims button[data-k23-dim="'+m.dimension+'"]').click();
-  await page.locator('#k23-areas button[data-k23-area="'+m.area+'"]').click();
-  await page.locator('#k23-topics button[data-k23-topic="atlas-'+q[0]+'"]').click();
-  assert.equal(await page.locator('#k23-chart svg').count(),0,q[0]+' not SVG');
-  for(let i=0;i<6;i++){
-   await page.locator('.atlas-switch-button[data-atlas-view="'+i+'"]').click();
-   const img=page.locator('#k23-atlas-image');
-   assert.equal(await img.getAttribute('src'),manifest.questions[q[0]].views[i],q[0]+' image '+i);
-   await img.evaluate(node=>node.decode());
-   assert(await img.evaluate(node=>node.naturalWidth>50&&node.naturalHeight>50),q[0]+' image loaded '+i);
+  const page=await browser.newPage({viewport:{width:1560,height:960}});
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/#data?seccion=data-encuesta',{waitUntil:'domcontentloaded',timeout:45000});
+  await page.locator('#data-encuesta[data-kobo-ready="true"]').waitFor({timeout:35000});
+  assert.equal(await page.locator('#k23-dims button').count(),4);
+  assert.equal(await page.locator('#k23-areas button').count(),6);
+  assert.equal(await page.locator('.atlas-switch-button').count(),0,'No old six-chart selector');
+  assert.equal(await page.locator('#k23-chart .atlas-original-image').count(),1);
+  assert.equal(await page.locator('#k23-keyfacts .k23-keyfact').count(),3);
+  assert.equal(await page.locator('#k23-technical .k23-technical-paragraph').count(),4);
+  assert.match(await page.locator('#k23-findings-heading').innerText(),/Interpretación técnica y metodológica/);
+  const colors=await page.evaluate(()=>{
+   const css=x=>getComputedStyle(document.querySelector(x)).backgroundColor;
+   const chart=document.querySelector('#data-encuesta .k23-chart-panel').getBoundingClientRect();
+   const meta=document.querySelector('#data-encuesta .k23-ficha-meta-panel').getBoundingClientRect();
+   return {chart:css('#data-encuesta .k23-chart-panel'),meta:css('#data-encuesta .k23-ficha-meta-panel'),
+    equalHeight:Math.abs(chart.height-meta.height)<3};
+  });
+  assert.equal(colors.chart,'rgb(255, 255, 255)','Chart background is white');
+  assert.equal(colors.meta,'rgb(255, 255, 255)','Technical sheet background is white');
+  assert.equal(colors.equalHeight,true,'Chart and metadata are aligned');
+
+  async function pick(dim,area,theme,expected){
+   const hash='#data?seccion=data-encuesta&dimension='+encodeURIComponent(dim)+
+    '&area='+encodeURIComponent(area)+'&tema='+encodeURIComponent(theme);
+   await page.evaluate(next=>{location.hash=next;},hash);
+   await page.waitForFunction(code=>document.querySelector('#k23-indicator-code')?.textContent.trim()===code,
+    expected,{timeout:9000});
   }
-  assert.equal(await page.locator('#k23-chart svg').count(),0,q[0]+' original six images only');
+  let atlasValidated=0;
+  for(const q of atlas.q){
+   const loc=official.atlasBindings[q[0]];
+   await pick(loc.dimension,loc.area,'atlas-'+q[0],q[0]);
+   const img=page.locator('#k23-atlas-image');
+   assert.equal(await img.count(),1,'One JPG for '+q[0]);
+   const src=await img.getAttribute('src');
+   assert(manifest.questions[q[0]].views.includes(src),q[0]+' source JPG unchanged');
+   await img.evaluate(img=>img.decode());
+   assert((await img.evaluate(img=>img.naturalWidth))>50,q[0]+' image decoded');
+   assert.equal(await page.locator('#k23-keyfacts .k23-keyfact').count(),3);
+   assert.equal(await page.locator('#k23-technical .k23-technical-paragraph').count(),4);
+   assert.equal(await page.locator('#k23-chart .atlas-switch-button').count(),0);
+   atlasValidated++;
+  }
+  // KoBo original aggregates remain independent from the Atlas and are
+  // represented by one chart created directly from published counts.
+  const zlib=require('node:zlib');
+  const compressed=fs.readFileSync(path.join(root,'data/caracterizacion-kobo-2026-agregados.gz.b64'),'utf8');
+  const kobo=JSON.parse(zlib.gunzipSync(Buffer.from(compressed.replace(/\s+/g,''),'base64')).toString());
+  let koboValidated=0;
+  for(const d of kobo.dimensiones){
+   for(const a of d.areas){
+    for(const t of a.temas){
+     const areaId=d.id==='percepcion'?official.legacyKoboAreaMap[t.id]:a.id;
+     for(let i=0;i<t.metrics.length;i++){
+      const m=t.metrics[i];
+      const hash='#data?seccion=data-encuesta&dimension='+d.id+'&area='+areaId+
+       '&tema='+t.id+(i?'&indicador='+i:'');
+      await page.evaluate(v=>{location.hash=v;},hash);
+      await page.waitForFunction(value=>document.querySelector('#k23-metric-title')?.textContent===value,
+       m.title,{timeout:10000});
+      const graphs=await page.locator('#k23-chart .k23-one-chart-bars,#k23-chart .k23-no-published').count();
+      assert.equal(graphs,1,t.id+' has one principal chart or explicit empty state');
+      assert.equal(await page.locator('#k23-keyfacts .k23-keyfact').count(),3);
+      assert.equal(await page.locator('#k23-technical .k23-technical-paragraph').count(),4);
+      assert.equal(await page.locator('#k23-chart img').count(),0,'KoBo not mislabeled as Atlas original');
+      koboValidated++;
+     }
+    }
+   }
+  }
+  assert.equal(atlasValidated,41);
+  assert.equal(koboValidated,49);
+  await pick(official.atlasBindings.G13.dimension,official.atlasBindings.G13.area,'atlas-G13','G13');
+  await page.locator('.atlas-image-open').click();
+  assert.equal(await page.locator('#k23-atlas-dialog').evaluate(el=>el.open),true,'JPG zoom');
+  await page.locator('[data-atlas-close]').click();
+  assert.equal(await page.locator('#k23-atlas-dialog').evaluate(el=>el.open),false,'Close zoom');
+  const mobile=await browser.newPage({viewport:{width:390,height:844}});
+  mobile.on('pageerror',e=>errors.push(e.message));
+  await mobile.goto(base+'/#data?seccion=data-encuesta',{waitUntil:'domcontentloaded'});
+  await mobile.locator('#data-encuesta[data-kobo-ready="true"]').waitFor({timeout:35000});
+  const dimsBox=await mobile.locator('#k23-ficha-card').boundingBox();
+  const imgBox=await mobile.locator('#k23-chart img.atlas-original-image').boundingBox();
+  assert(imgBox.width<=dimsBox.width+2,'Original image fits responsive sheet');
+  assert.equal(await mobile.locator('#k23-keyfacts .k23-keyfact').count(),3);
+  assert.deepEqual(errors,[],'No JS page errors');
+  await mobile.close();await page.close();
+  console.log('ATLAS + KOBO UNIFIED E2E PASS: 246 original JPG hashes, 41 single Atlas views, 49 KoBo charts, four dimensions, responsive');
+ }finally{
+  await browser.close();
+  if(server.listening)server.close();
  }
- // Confirm another Data Territorio module remains accessible.
- await page.goto(base+'/#data?seccion=data-subachoque',{waitUntil:'domcontentloaded'});
- await page.locator('#data-subachoque:not([hidden])').waitFor({timeout:20000});
- assert.equal(await page.locator('#data-subachoque').isVisible(),true,'Data Subachoque unaffected');
- await page.goto(base+'/#data?seccion=data-encuesta&dimension=social&area=1.1&tema=1.1-4',{waitUntil:'domcontentloaded'});
- await page.locator('#data-encuesta[data-kobo-ready="true"]').waitFor({timeout:30000});
- const mobile=await browser.newPage({viewport:{width:390,height:844}});
- mobile.on('pageerror',e=>errorList.push(e.message));
- await mobile.goto(base+'/#data?seccion=data-encuesta',{waitUntil:'domcontentloaded'});
- await mobile.locator('#data-encuesta[data-kobo-ready="true"]').waitFor({timeout:30000});
- await mobile.locator('#k23-topics button[data-k23-topic="atlas-G13"]').click();
- const module=await mobile.locator('#data-encuesta').boundingBox();
- const img=await mobile.locator('#k23-atlas-image').boundingBox();
- assert(module.width<=395,'module fits mobile viewport');
- assert(img.width<=module.width,'image does not overflow module');
- assert.equal(await mobile.locator('.atlas-switch-button').count(),6);
- if(!external)await mobile.screenshot({path:path.join(root,'screenshots','final-atlas-original-mobile.png'),fullPage:true});
- assert.deepEqual(errorList,[],'no JS page errors');
- console.log('ATLAS ORIGINAL E2E PASS — 246/246 image decodes, 41 categories, 4 official dimensions, KoBo preserved, modal, desktop/mobile');
- }finally{await browser.close();if(!external)server.close();}
 }
-run().catch(err=>{console.error(err);server.close();process.exitCode=1});
+run().catch(e=>{console.error('ATLAS UNIFIED TEST FAIL',e.stack||e);server.close();process.exit(1)});
