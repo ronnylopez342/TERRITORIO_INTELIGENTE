@@ -691,14 +691,22 @@
    // Los marcadores tipo <mark> de extensiones pueden reaparecer tras navegar.
    if(plain!==null && (node.textContent!==plain || node.childNodes.length!==1 ||
        node.firstChild?.nodeType!==Node.TEXT_NODE))node.textContent=plain;
-   for(const prop of ['background','background-color']){
-    if(node.style.getPropertyValue(prop)!=='transparent'||node.style.getPropertyPriority(prop)!=='important')
-     node.style.setProperty(prop,'transparent','important');
+   // Leer las propiedades normalizadas: Chromium expone el shorthand
+   // background como "none transparent" y los colores como rgb(...).
+   // Comparar contra "transparent" o "#fff" sin normalizar causaría
+   // un bucle de mutaciones infinito.
+   const bgColor=node.style.getPropertyValue('background-color');
+   const bgImage=node.style.getPropertyValue('background-image');
+   if(bgColor!=='transparent'||bgImage!=='none'||
+      node.style.getPropertyPriority('background-color')!=='important'||
+      node.style.getPropertyPriority('background-image')!=='important')
+    node.style.setProperty('background','none transparent','important');
+   if(color){
+    const rgb=color==='#f8fdff'?'rgb(248, 253, 255)':'rgb(204, 230, 237)';
+    const current=node.style.getPropertyValue('color');
+    if((current!==color&&current!==rgb)||node.style.getPropertyPriority('color')!=='important')
+     node.style.setProperty('color',color,'important');
    }
-   if(node.style.getPropertyValue('background-image')!=='none'||node.style.getPropertyPriority('background-image')!=='important')
-    node.style.setProperty('background-image','none','important');
-   if(color&&(node.style.getPropertyValue('color')!==color||node.style.getPropertyPriority('color')!=='important'))
-    node.style.setProperty('color',color,'important');
   }
  }
  function clearRelatedSelection(){
