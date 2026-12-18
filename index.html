@@ -823,28 +823,43 @@ html.ti-data-embed .app-view[data-view="data"] .view-body>.inner {
           <nav class="k23-selection-path" aria-label="Ruta de la información">
             <span aria-hidden="true">⌂</span><span id="k23-topic-breadcrumb">Dimensión Social › Salud y Protección Social › Aseguramiento</span>
           </nav>
-          <div class="k23-workspace">
-            <section class="k23-chart-panel" aria-labelledby="k23-topic-title">
+          <article id="k23-ficha-card" class="k23-ficha-card" aria-labelledby="k23-topic-title">
+            <header class="k23-ficha-heading">
+              <div class="k23-ficha-title-row">
+                <span class="k23-ficha-icon" aria-hidden="true">▤</span>
+                <span id="k23-indicator-code" class="k23-ficha-code">G13</span>
+                <h2 id="k23-topic-title" tabindex="-1">Aseguramiento</h2>
+              </div>
+              <p id="k23-metric-title" class="k23-ficha-description">Resultados de la caracterización territorial.</p>
+              <p id="k23-scope" class="k23-ficha-scope">Fuente: KoBo · Universo según la pregunta.</p>
               <div id="k23-metric-selector" class="k23-metric-selector" hidden></div>
-              <h2 id="k23-topic-title" tabindex="-1">Aseguramiento</h2>
-              <p id="k23-metric-title">¿Está afiliado al sistema de salud?</p>
-              <p id="k23-scope">Encuesta de caracterización · KoBo 2026</p>
-              <div id="k23-chart" class="k23-chart" aria-label="Resultados estadísticos de KoBo" aria-live="polite"></div>
-              <p class="k23-source-foot" id="k23-source-foot">Fuente: KoBo · Caracterización no técnica</p>
-            </section>
+            </header>
+            <div id="k23-keyfacts" class="k23-keyfacts" role="group" aria-label="Tres datos destacados del indicador"></div>
+            <div class="k23-ficha-dual">
+              <section class="k23-chart-panel" aria-labelledby="k23-chart-heading">
+                <h3 id="k23-chart-heading">Distribución del indicador</h3>
+                <div id="k23-chart" class="k23-chart" aria-label="Gráfica principal del indicador" aria-live="polite"></div>
+                <p class="k23-source-foot" id="k23-source-foot">Fuente de la caracterización territorial.</p>
+              </section>
+              <section class="k23-ficha-meta-panel" aria-labelledby="k23-ficha-meta-heading">
+                <h3 id="k23-ficha-meta-heading">Ficha del indicador</h3>
+                <dl id="k23-metadata" class="k23-metadata"></dl>
+              </section>
+            </div>
             <div class="k23-analysis-stack">
               <aside class="k23-insight-panel" aria-labelledby="k23-insight-heading">
-                <h3 id="k23-insight-heading"><span aria-hidden="true" class="k23-insight-icon">▥</span> Interpretación analítica</h3>
+                <h3 id="k23-insight-heading"><span aria-hidden="true">◉</span> Interpretación analítica</h3>
                 <div class="k23-insight" id="k23-insight" aria-live="polite">
-                  <p>Preparando la interpretación de los datos.</p>
+                  <p>Preparando la lectura del indicador.</p>
                 </div>
               </aside>
               <aside class="k23-findings-panel" aria-labelledby="k23-findings-heading">
-                <h3 id="k23-findings-heading"><span aria-hidden="true" class="k23-insight-icon">◎</span> Principales hallazgos</h3>
-                <ul class="k23-findings" id="k23-findings" aria-live="polite"></ul>
+                <h3 id="k23-findings-heading"><span aria-hidden="true">▤</span> Interpretación técnica y metodológica</h3>
+                <div id="k23-technical" class="k23-technical" aria-live="polite"></div>
+                <ul class="k23-findings" id="k23-findings" hidden aria-hidden="true"></ul>
               </aside>
             </div>
-          </div>
+          </article>
         </div>
         <dialog id="k23-atlas-dialog" class="k23-atlas-dialog" aria-label="Gráfica original del Atlas ampliada">
           <div class="k23-atlas-dialog-head">
