@@ -187,214 +187,248 @@
     }
     return ids.size;
   }
-  function renderTypeSelector(hasSeries=false,series=[]){
-    const labels=['Barras','Puntos','Proporciones','Mosaico','Circular','Columnas'];
-    const icons=["<path d=\"M3 5h3v3H3zM9 5h12M3 11h3v3H3zM9 11h12M3 17h3v3H3zM9 17h12\"/>", "<circle cx=\"7\" cy=\"7\" r=\"2\"/><circle cx=\"17\" cy=\"7\" r=\"2\"/><circle cx=\"12\" cy=\"17\" r=\"2\"/><path d=\"M9 8.5l2 6M15 8.5l-2 6\"/>", "<rect x=\"3\" y=\"5\" width=\"3\" height=\"14\"/><rect x=\"8\" y=\"5\" width=\"5\" height=\"14\"/><rect x=\"15\" y=\"5\" width=\"6\" height=\"14\"/>", "<rect x=\"3\" y=\"3\" width=\"8\" height=\"8\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\"/>", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 12V3M12 12l8 4M12 12l-5 7\"/>", "<rect x=\"4\" y=\"13\" width=\"3\" height=\"8\"/><rect x=\"10\" y=\"8\" width=\"3\" height=\"13\"/><rect x=\"16\" y=\"3\" width=\"3\" height=\"18\"/>"];
-    const buttons=labels.map((label,i)=>
-      '<button type="button" class="atlas-switch-button'+(i===state.atlasView?' active':'')+
-      '" data-atlas-view="'+i+'" aria-label="Mostrar gráfica de '+esc(label)+
-      '" aria-pressed="'+(state.atlasView===i)+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+
-      icons[i]+'</svg><span>'+esc(label)+'</span></button>'
-    ).join('');
-    return '<div class="atlas-selector-row"><strong class="atlas-selector-label">Tipo de gráfica:</strong>'+
-      '<div class="atlas-switch" role="group" aria-label="Tipo de gráfica">'+buttons+'</div></div>'+
-      (hasSeries&&series.length>1?'<div class="atlas-secondary-selector"><label for="atlas-series">Serie de la pregunta:</label>'+
-        '<select id="atlas-series" aria-label="Seleccionar serie del mismo indicador">'+
-        series.map((entry,i)=>'<option value="'+i+'"'+(i===state.atlasSeries?' selected':'')+'>'+
-        esc(entry[0].replaceAll('_',' '))+'</option>').join('')+'</select></div>':'');
-  }
-  // The original 100%-stacked JPGs have text-overlap in their embedded
-  // legends (confirmed in G13, G07 and others). Never change the source JPG;
-  // mask only the defective legend band and read labels from the immutable
-  // published dataset, independently of the source image.
-  const STACKED_LEGEND_IDS=new Set([
-    'G01','G05','G07','G11','G13','G15',
-    'G20','G23','G28','G29','G30','G34'
-  ]);
-  const percentTicks='<span>0 %</span><span>20 %</span><span>40 %</span>'+
-    '<span>60 %</span><span>80 %</span><span>100 %</span>';
-  const axisMask='<span class="atlas-composition-mask" aria-hidden="true">'+
-    '<span class="atlas-composition-ticks">'+percentTicks+'</span></span>';
-  function correctedLegend(rows){
-    const palette=['#226b55','#629782','#8baba0','#abc8b9','#648c79','#c9ddcd'];
-    const visible=rows.filter(r=>Number(r[1])>=5);
-    const items=visible.map((r,i)=>
-      '<li class="atlas-legible-item"><span class="atlas-swatch" style="--atlas-swatch:'+
-      palette[i%palette.length]+'" aria-hidden="true"></span><span><strong>'+
-      esc(String(r[0]||'').replaceAll('_',' '))+'</strong> · '+num(r[1])+
-      ' ('+pct(r[2])+' %)</span></li>').join('');
-    const suppressed=rows.some(r=>Number(r[1])<5);
-    return '<section class="atlas-legible-legend" aria-label="Leyenda legible de la gráfica">'+
-      '<p>Resultados de la gráfica · categorías publicadas</p>'+
-      '<ul>'+items+'</ul>'+
-      (suppressed?'<small>Por privacidad, los desgloses inferiores a cinco registros no se repiten en esta leyenda.</small>':'')+
-      '</section>';
-  }
 
+  // Una ficha = una visualización principal. El Atlas conserva las imágenes
+  // originales del notebook y KoBo conserva los conteos publicados por pregunta.
+  const paperIcon={
+    bars:'<rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
+    users:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M17 11h2a3 3 0 0 1 0 6h-2"/>',
+    file:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'
+  };
+  function showSummary(code,title,description,scope){
+    $('k23-indicator-code').textContent=code;
+    $('k23-topic-title').textContent=title;
+    $('k23-metric-title').textContent=description;
+    $('k23-scope').textContent=scope;
+  }
+  function displayFacts(facts){
+    $('k23-keyfacts').innerHTML=facts.map(f=>
+      '<div class="k23-keyfact" title="'+esc(f.note||'')+'">'+
+      '<span class="k23-keyfact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">'+
+      paperIcon[f.icon||'bars']+'</svg></span><div class="k23-keyfact-copy"><span>'+
+      esc(f.label)+'</span><strong>'+esc(f.value)+'</strong>'+
+      (f.note?'<small>'+esc(f.note)+'</small>':'')+'</div></div>').join('');
+  }
+  function displayMetadata(rows){
+    $('k23-metadata').innerHTML=rows.filter(row=>row[0]).map(([label,value])=>
+      '<div class="k23-metadata-row"><dt>'+esc(label)+'</dt><dd>'+
+      esc(String(value??'No consignado').trim()||'No consignado')+'</dd></div>').join('');
+  }
+  function displayTechnical(sections){
+    $('k23-technical').innerHTML=sections.map(([heading,text])=>
+      '<p class="k23-technical-paragraph"><strong>'+esc(heading)+'.</strong> '+
+      esc(text)+'</p>').join('');
+    $('k23-findings').replaceChildren(); // no legacy "Principales hallazgos"
+  }
+  function selectAtlasImage(q,seriesRows){
+    const counts=seriesRows.filter(r=>Number.isFinite(Number(r[1]))&&Number(r[1])>=0);
+    const total=counts.reduce((acc,r)=>acc+Number(r[1]),0);
+    // Dos o tres porciones exclusivas y sin modelación admiten un círculo
+    // legible; para subuniversos, múltiples o muchos grupos se prefieren barras.
+    if(counts.length>=2&&counts.length<=3&&Number(q[7])===0&&
+       Math.abs(total-Number(q[5]))<1)return 4;
+    return 0;
+  }
   function renderAtlas(t){
-    const q=t.atlas,id=q[0],meta=atlasManifest?.questions?.[id];
+    const q=t.atlas,id=q[0],sourceMeta=atlasManifest?.questions?.[id];
     const series=q[10]||[];
     state.atlasSeries=Math.max(0,Math.min(state.atlasSeries,series.length-1));
     const [seriesName,items]=series[state.atlasSeries]||['Sin serie',[]];
-    const valid=items.filter(r=>Number.isFinite(r[1])&&r[1]>=0);
-    const ordered=valid.slice().sort((a,b)=>b[1]-a[1]);
-    const major=ordered[0],runner=ordered[1];
-    const total=valid.reduce((sum,r)=>sum+r[1],0);
-    const modelCoverage=Number(q[7])||0;
-    const modelMarks=valid.reduce((sum,r)=>sum+(Number(r[3])||0),0);
-    const note=(modelCoverage||modelMarks)?' · Incluye estimaciones, diferenciadas de registros originales':'';
-    $('k23-chart').classList.add('atlas-chart');
-    $('k23-topic-title').textContent=id==='G13'?'Aseguramiento':q[1];
-    $('k23-topic-breadcrumb').textContent=dim().nombre+'  ›  '+area().nombre+'  ›  '+id;
-    $('k23-metric-title').textContent=(id==='G13'?q[1]+' · ':'Atlas estadístico integral · ')+seriesName.replaceAll('_',' ');
-    $('k23-scope').textContent='Escenario documentado del 17–18 de noviembre de 2026'+note;
-    const chooser=$('k23-metric-selector');
-    chooser.hidden=false;
-    chooser.innerHTML=renderTypeSelector(true,series);
-    const source=meta?.views?.[state.atlasView];
-    const safeSource=typeof source==='string'&&
-      new RegExp('^assets/atlas-original/'+id+'/'+id+'_[0-9]{2}_[a-z0-9_]+[.]jpg$').test(source);
-    if(safeSource){
-      const legendNeedsRepair=state.atlasView===2&&STACKED_LEGEND_IDS.has(id);
-      const imageMarkup='<img id="k23-atlas-image" class="atlas-original-image" src="'+esc(source)+'" '+
-        'alt="Gráfica original '+esc(id)+' · '+esc(q[1])+' · '+(state.atlasView+1)+' de seis" '+
-        'loading="eager" decoding="async" />';
+    const valid=items.filter(r=>Number.isFinite(Number(r[1]))&&Number(r[1])>=0);
+    const sorted=valid.slice().sort((a,b)=>Number(b[1])-Number(a[1]));
+    const major=sorted[0],second=sorted[1];
+    const rawOriginal=Number(q[6])||0,estimated=Number(q[7])||0;
+    const eligible=Number(q[5])||0,universe=Number(q[4])||0;
+    const status=String(q[8]||'Sin estado de validación');
+    const method=String(q[9]||'El Atlas no consigna observaciones metodológicas adicionales.');
+    const label=s=>String(s||'Sin especificar').replaceAll('_',' ');
+    state.atlasView=selectAtlasImage(q,valid);
+    $('k23-chart').className='k23-chart atlas-chart';
+    $('k23-topic-breadcrumb').textContent=dim().nombre+' › '+area().nombre+' › '+id;
+    showSummary(id,q[1],
+      'Distribución de '+label(seriesName).toLowerCase()+
+      ' entre los registros caracterizados. La ficha diferencia registros originales y estimaciones.',
+      'Atlas estadístico integral · Corte 17–18 de noviembre de 2026');
+    const selector=$('k23-metric-selector');
+    selector.hidden=series.length<=1;
+    selector.innerHTML=series.length>1?
+      '<div class="atlas-secondary-selector"><label for="atlas-series">Serie del indicador:</label>'+
+      '<select id="atlas-series" aria-label="Seleccionar la serie representada">'+
+      series.map((entry,n)=>'<option value="'+n+'"'+(state.atlasSeries===n?' selected':'')+'>'+
+      esc(label(entry[0]))+'</option>').join('')+'</select></div>':'';
+    const image=sourceMeta?.views?.[state.atlasView];
+    const allowed=typeof image==='string'&&
+      new RegExp('^assets/atlas-original/'+id+'/'+id+'_[0-9]{2}_[a-z0-9_]+[.]jpg$').test(image);
+    const visualization=state.atlasView===4?'gráfica circular':'gráfica de barras horizontales';
+    if(allowed){
       $('k23-chart').innerHTML='<figure class="atlas-original-figure">'+
-        '<button type="button" class="atlas-image-open" data-atlas-open="1" aria-label="Ampliar la gráfica original de '+esc(id)+'">'+
-        (legendNeedsRepair?'<span class="atlas-composition-image-frame">'+imageMarkup+axisMask+'</span>':imageMarkup)+
-        '</button>'+
-        (legendNeedsRepair?correctedLegend(valid):'')+
-        '<figcaption>Imagen original del notebook · '+(state.atlasView+1)+
-        ' de 6 · Haz clic para ampliar'+
-        (legendNeedsRepair?' · Leyenda corregida en la presentación, JPG original intacto':'')+
-        '</figcaption></figure>';
-      const next=meta.views[(state.atlasView+1)%6];
-      if(next&&typeof Image!=='undefined'){const preloaded=new Image();preloaded.src=next;}
+        '<button type="button" class="atlas-image-open" data-atlas-open="1" '+
+        'aria-label="Ampliar '+esc(visualization)+' original de '+esc(id)+'">'+
+        '<img id="k23-atlas-image" class="atlas-original-image" src="'+esc(image)+'" '+
+        'alt="'+esc(visualization)+' original de '+esc(q[1])+'" loading="eager" decoding="async" />'+
+        '</button><figcaption>Visualización principal seleccionada por legibilidad · JPG original del Atlas · Clic para ampliar.</figcaption></figure>';
     }else{
-      $('k23-chart').innerHTML='<div class="atlas-image-error" role="status"><strong>Imagen original no disponible.</strong>'+
-        '<p>El indicador y sus datos permanecen disponibles. Comprueba el manifiesto de imágenes antes de publicar.</p></div>';
+      $('k23-chart').innerHTML='<div class="atlas-image-error" role="status">'+
+        'La imagen original no está disponible. Se conserva la información numérica de la ficha.</div>';
     }
-    $('k23-source-foot').textContent='Fuente: Atlas estadístico integral de Subachoque | '+id+
-      ' | Corte: 17–18/11/2026 | Registros originales: '+num(q[6])+
-      ' | Estimaciones de cobertura: '+num(modelCoverage)+' | Estado: '+q[8]+'.';
-    const warning=valid.some(r=>r[1]>0&&r[1]<5);
-    $('k23-insight').innerHTML='<span class="atlas-provenance">'+
-      esc(q[8])+'</span>'+
-      '<p>En la serie <strong>'+esc(seriesName.replaceAll('_',' '))+
-      '</strong>, la categoría con más marcas publicadas es <strong>'+
-      esc(major?.[0]?.replaceAll('_',' ')||'Sin datos')+
-      '</strong> ('+num(major?.[1]||0)+' marcas; '+(major?.[2]!=null?pct(major[2])+' % del universo global':'sin porcentaje disponible')+
-      '). La base elegible es '+num(q[5])+' y el universo documental es '+num(q[4])+'.</p>'+
-      (q[9]?'<p>'+esc(q[9])+'</p>':'')+
-      (t.classification?'<p>'+esc(t.classification)+'</p>':'')+
-      ((modelCoverage||modelMarks)?'<p>Las estimaciones de cobertura ('+num(modelCoverage)+
-        ') son distintas de las marcas estimadas en esta serie ('+num(modelMarks)+
-        '); no representan nuevas encuestas originales.</p>':'')+
-      (warning?'<p>Nota de privacidad: existen categorías de frecuencia reducida; no se ofrecen cruces individuales ni datos personales.</p>':'');
-    const findings=[];
-    if(major)findings.push('Mayor frecuencia: '+major[0].replaceAll('_',' ')+', '+num(major[1])+
-      ' marcas'+(major[2]!=null?' ('+pct(major[2])+' % del universo global).':'.'));
-    if(runner)findings.push('Segunda categoría: '+runner[0].replaceAll('_',' ')+
-      ' ('+num(runner[1])+' marcas).');
-    findings.push('La serie presenta '+num(valid.length)+' categorías y '+num(total)+' marcas publicadas'+
-      (series.length>1?'; existen '+series.length+' series diferenciadas.':'.'));
-    if(modelMarks!==modelCoverage)findings.push('Las marcas estimadas por categoría y las estimaciones de cobertura miden conceptos distintos.');
-    $('k23-findings').innerHTML=findings.map(v=>'<li><span class="k23-check" aria-hidden="true">✓</span><span>'+
-      esc(v)+'</span></li>').join('');
-    $('k23-meta').textContent='Atlas '+id+'. Estado: '+q[8]+'. Fuente original: '+atlasManifest?.source+
-      '. Series: '+series.length+'.';
+    $('k23-source-foot').textContent='Fuente: Atlas estadístico integral de Subachoque · '+
+      id+' · '+num(rawOriginal)+' registros originales · '+num(estimated)+
+      ' estimaciones de cobertura · Corte 17–18/11/2026.';
+    displayFacts([
+      {icon:'bars',label:'Respuesta más frecuente',value:major?
+        num(major[1])+' registros':'Sin datos',
+        note:major?label(major[0])+(major[2]!=null?' · '+pct(major[2])+' % indicado en la fuente':''):'No hay categoría con conteo.'},
+      {icon:'users',label:'Base elegible',value:num(eligible),
+        note:'Universo documental: '+num(universe)+'. La base no siempre coincide con el universo.'},
+      {icon:'file',label:estimated?'Estimaciones de cobertura':'Registros originales',
+        value:num(estimated||rawOriginal),
+        note:estimated?'Estimaciones separadas de '+num(rawOriginal)+' registros originales.':
+          'Registros originales identificados en el Atlas.'}
+    ]);
+    displayMetadata([
+      ['Nombre del indicador',q[1]],['Código de gráfica',id],
+      ['Dimensión',dim().nombre],['Área',area().nombre],
+      ['Serie visualizada',label(seriesName)],['Tipo de gráfica',visualization],
+      ['Unidad de medida','Registros por categoría'],
+      ['Universo documental',num(universe)],['Base elegible',num(eligible)],
+      ['Registros originales',num(rawOriginal)],
+      ['Estimaciones de cobertura',num(estimated)],
+      ['Corte de la información','17–18/11/2026'],
+      ['Fuente','Atlas estadístico integral · tablas y JPG originales del notebook'],
+      ['Estado de validación',status],
+      ['Observaciones metodológicas',method]
+    ]);
+    const first=major?
+      'En '+label(seriesName)+', la respuesta que más aparece es '+label(major[0])+
+      ', con '+num(major[1])+' registros'+(major[2]!=null?
+      ' ('+pct(major[2])+' % según la tabla original)':'')+'.':'No hay suficientes registros para destacar una respuesta.';
+    $('k23-insight').innerHTML='<p>'+esc(first)+'</p>'+
+      (second?'<p>Le sigue '+esc(label(second[0]))+', con '+num(second[1])+
+      ' registros. Estas cifras describen el conjunto documentado, no todo Subachoque.</p>':
+      '<p>Los resultados corresponden a la base observada y no representan por sí solos a toda la población municipal.</p>');
+    const total=valid.reduce((acc,v)=>acc+Number(v[1]),0);
+    const modeledMarks=valid.reduce((acc,v)=>acc+(Number(v[3])||0),0);
+    const privacy=valid.some(v=>Number(v[1])>0&&Number(v[1])<5);
+    displayTechnical([
+      ['Cobertura y denominador','Universo documental de '+num(universe)+
+        ' registros; base elegible de '+num(eligible)+
+        '. Se visualizan '+num(valid.length)+' categorías con '+num(total)+
+        ' marcas en la serie '+label(seriesName)+'. Los porcentajes se conservan según el denominador usado por la fuente; no se recalculan para subgrupos.'],
+      ['Origen de la información',num(rawOriginal)+' registros originales y '+
+        num(estimated)+' estimaciones de cobertura en esta pregunta. '+
+        'Las marcas estimadas por categoría ('+num(modeledMarks)+
+        ') no son encuestas nuevas ni equivalen necesariamente a las estimaciones de cobertura.'],
+      ['Calidad y límites',status+'. '+method+
+        (t.classification?' '+t.classification:'')+
+        (privacy?' Existen categorías con frecuencias reducidas: no se publican desgloses personales.':'')],
+      ['Criterio gráfico','Se utiliza una única '+visualization+
+        ' original del notebook por su capacidad de comparar las categorías. '+
+        'Son datos transversales; no permiten calcular una regresión anual ni establecer relaciones causales.']
+    ]);
+    $('k23-meta').textContent='Atlas '+id+' · '+series.length+' serie(s).';
+  }
+  function renderKoboBars(values,m){
+    if(!values.length)return '<div class="k23-no-published" role="status">'+
+      'No hay categorías publicables de al menos cinco respuestas para esta pregunta.</div>';
+    const ordered=values.slice().sort((a,b)=>b.count-a.count);
+    const max=Math.max(...ordered.map(x=>x.count),1);
+    const markup=ordered.map(v=>{
+      const width=Math.max(0,Math.min(100,v.count/max*100));
+      return '<div class="k23-one-bar"><div class="k23-one-bar-heading"><span>'+
+        esc(v.label)+'</span><strong>'+num(v.count)+' · '+pct(v.pct)+' %</strong></div>'+
+        '<div class="k23-one-bar-track" aria-label="'+esc(v.label)+': '+num(v.count)+
+        ' respuestas publicadas"><span class="k23-one-bar-fill" style="width:'+width.toFixed(3)+'%"></span></div></div>';
+    }).join('');
+    return '<div class="k23-one-chart-bars" role="img" aria-label="Barras horizontales basadas en los conteos agregados de KoBo">'+
+      markup+'</div><p class="k23-bar-caption">Las barras comparan conteos entre categorías publicadas. '+
+      'Los porcentajes se transcriben del agregado original; la longitud de cada barra se ajusta respecto al máximo observado.'+
+      (m.type==='multi'?' La pregunta permite respuestas múltiples: los porcentajes pueden sumar más de 100 %.':'')+
+      '</p>';
   }
   function renderMetric(){
     const t=topic(),m=metric();
-    if(t?.atlas){$('k23-chart').classList.remove('kobo-image-chart','kobo-tabular-chart');return renderAtlas(t);}
-    $('k23-chart').classList.remove('atlas-chart','kobo-image-chart','kobo-tabular-chart');
+    if(t?.atlas)return renderAtlas(t);
+    $('k23-chart').className='k23-chart kobo-chart';
     if(!t||!m){
-      $('k23-topic-title').textContent=area()?.nombre||'Sin indicadores';
-      $('k23-topic-breadcrumb').textContent=dim().nombre+'  ›  '+area().nombre;
-      $('k23-metric-title').textContent='Esta área oficial todavía no dispone de indicadores publicados.';
-      $('k23-scope').textContent='No se presentan cifras ni categorías inventadas.';
+      $('k23-topic-breadcrumb').textContent=dim().nombre+' › '+area().nombre;
+      showSummary('—',area()?.nombre||'Sin indicador',
+        'Esta área todavía no dispone de indicadores publicados.','Catálogo territorial · sin valor disponible');
       $('k23-metric-selector').hidden=true;
       $('k23-metric-selector').replaceChildren();
-      $('k23-chart').innerHTML='<div class="k23-no-published" role="status">Sin datos disponibles para esta área. Puedes seleccionar otra área o dimensión.</div>';
-      $('k23-insight').innerHTML='<p>Esta área forma parte de la estructura territorial oficial. No se identificó una medición pública verificable para este apartado.</p>';
-      $('k23-findings').replaceChildren();
-      $('k23-source-foot').textContent='Fuente: catálogo oficial de dimensiones · Sin indicador integrado.';
+      $('k23-chart').innerHTML='<div class="k23-no-published">No se dispone de registros verificables para dibujar una gráfica.</div>';
+      $('k23-source-foot').textContent='Catálogo oficial · Sin datos incorporados.';
+      $('k23-keyfacts').replaceChildren();
+      displayMetadata([['Estado','Sin indicador incorporado'],['Dimensión',dim().nombre],['Área',area().nombre]]);
+      $('k23-insight').innerHTML='<p>No hay datos disponibles para explicar este indicador.</p>';
+      displayTechnical([['Alcance','No se presentan cifras, tendencias ni estimaciones sin evidencia registrada.']]);
       return;
     }
     state.metric=Math.min(state.metric,t.metrics.length-1);
-    $('k23-topic-title').textContent=t.nombre;
-    $('k23-topic-breadcrumb').textContent=dim().nombre+'  ›  '+area().nombre+'  ›  '+t.nombre;
-    $('k23-metric-title').textContent=m.title;
-    $('k23-scope').textContent='Resultados declarados · '+(m.universe||'Base según la pregunta');
-    $('k23-source-foot').textContent='Fuente: KoBo · Caracterización no técnica  |  Pregunta: '+m.q+'  |  Corte: '+data.corte;
+    const values=getMetricLabels(m),sorted=values.slice().sort((a,b)=>b.count-a.count);
+    const largest=sorted[0],runner=sorted[1],unit=m.unit||'respuestas';
+    const code=m.q||t.id;
+    $('k23-topic-breadcrumb').textContent=dim().nombre+' › '+area().nombre+' › '+t.nombre;
+    showSummary(code,t.nombre,m.title,
+      'Encuesta de caracterización · KoBo 2026 · '+(m.universe||'Base válida de la pregunta'));
     const selector=$('k23-metric-selector');
     selector.hidden=t.metrics.length<=1;
-    selector.innerHTML=t.metrics.length>1?'<div class="atlas-secondary-selector"><label for="k23-metric-select">Indicador KoBo:</label>'+
-      '<select id="k23-metric-select" aria-label="Seleccionar indicador de KoBo">'+
-      t.metrics.map((v,i)=>'<option value="'+i+'"'+(i===state.metric?' selected':'')+'>'+esc(v.title)+'</option>').join('')+
-      '</select></div>':'';
-    const values=getMetricLabels(m);
-    const focused=values.find(v=>v.label===m.focusCategory);
-    const units=m.unit==='personas registradas'?'personas registradas':'encuestas respondidas';
-    // Actual notebook JPGs belong to the separate Gxx Atlas indicators.
-    // A KoBo direct response with different counts is shown AS DATA, not a
-    // fabricated image or mislabeled notebook graphic. Preserve the response.
-    const originalRelated=m.id==='kobo_1'?'atlas-G13':null;
-    $('k23-chart').classList.add('kobo-tabular-chart');
-    const content=values.length?
-      '<table class="kobo-results-table"><thead><tr><th scope="col">Respuesta publicada</th>'+
-      '<th scope="col">Registros</th><th scope="col">Porcentaje</th></tr></thead><tbody>'+
-      values.map(v=>'<tr><th scope="row">'+esc(v.label)+'</th>'+
-        '<td>'+num(v.count)+'</td><td>'+pct(v.pct)+' %</td></tr>').join('')+
-      '</tbody></table>':
-      '<p>No hay categorías publicables en esta pregunta.</p>';
-    $('k23-chart').innerHTML='<section class="kobo-results-panel" aria-label="Datos KoBo sin gráfica reconstruida">'+
-      '<h3>Resultados originales declarados en KoBo</h3>'+
-      '<p class="kobo-results-intro">Respuestas agregadas: base de '+num(m.n)+' '+esc(m.unit)+
-      '. No se inventa una visualización que el notebook original no contiene.</p>'+
-      content+
-      (m.type==='multi'?'<p class="kobo-results-note">Respuesta múltiple: los porcentajes pueden superar el 100 %.</p>':'')+
-      (originalRelated?
-        '<div class="kobo-original-related"><p><strong>Hay un indicador relacionado en el Atlas (G13).</strong> '+
-        'Sus cifras incluyen conciliaciones o estimaciones y no deben interpretarse como idénticas a KoBo.</p>'+
-        '<button type="button" class="kobo-original-link" data-k23-topic="'+originalRelated+'">'+
-        'Ver las seis imágenes JPG originales de G13</button></div>':
-        '<p class="kobo-results-note">Los indicadores Gxx del Atlas, cuando existen, muestran las seis imágenes JPG originales del notebook.</p>')+
-      '</section>';
-    const sorted=values.slice().sort((a,b)=>b.count-a.count);
-    const biggest=sorted[0],second=sorted[1];
-    const highlighted=focused||biggest;
-    const focusText=focused?'La opción destacada para esta categoría es':'La respuesta más frecuente entre las opciones publicadas es';
-    const badge=m.coverage==='directa'?'Respuesta directa de KoBo':'Aproximación, no medición técnica';
-    const shownSum=values.reduce((sum,x)=>sum+x.count,0);
-    const suppressNote=shownSum<m.n&&m.type!=='multi'?
-      'Algunas opciones infrecuentes se agruparon u omitieron para proteger la privacidad.':'';
-    $('k23-insight').innerHTML='<span class="k23-data-badge">'+esc(badge)+'</span>'+
-      '<p>'+focusText+' <strong>'+esc(highlighted?.label||'Sin categoría publicable')+'</strong>: <strong>'+
-      num(highlighted?.count||0)+'</strong> de '+num(m.n)+' '+esc(units)+' ('+num(highlighted?.pct||0)+' %).</p>'+
-      '<p>'+(m.unit==='personas registradas'?
-        'La base corresponde a personas registradas en hogares participantes, no al número total de encuestas.':
-        'La base corresponde únicamente a quienes respondieron esta pregunta.')+
-      ' Los resultados describen una encuesta no probabilística; no representan a toda la población de Subachoque.</p>'+
-      (m.hasFilter?'<p><strong>Pregunta condicional:</strong> '+esc(m.universe||'Se aplicó únicamente a un grupo definido.')+'</p>':'')+
-      (m.coverageNote?'<p>'+esc(m.coverageNote)+'</p>':m.coverage==='aproximada'?
-        '<p>Esta aproximación no equivale a un indicador técnico o administrativo.</p>':'')+
-      (m.focusNote?'<p>'+esc(m.focusNote)+'</p>':'')+
-      (m.privacyNote?'<p>'+esc(m.privacyNote)+'</p>':suppressNote?'<p>'+esc(suppressNote)+'</p>':'');
-    const findings=[];
-    if(highlighted)findings.push('La respuesta destacada fue '+highlighted.label+': '+num(highlighted.count)+' registros ('+num(highlighted.pct)+' %).');
-    if(second&&second.label!==highlighted?.label)findings.push('Otra respuesta frecuente fue '+second.label+', con '+num(second.count)+' registros ('+num(second.pct)+' %).');
-    else if(biggest&&highlighted&&biggest.label!==highlighted.label)findings.push('La opción más frecuente del conjunto fue '+biggest.label+' ('+num(biggest.pct)+' %).');
-    findings.push('La base válida de esta pregunta reúne '+num(m.n)+' '+m.unit+'.');
-    if(m.type==='multi')findings.push('Se admitieron respuestas múltiples; los porcentajes no son categorías excluyentes.');
-    else if(m.coverage==='aproximada')findings.push('La medición es una aproximación declarada, no un indicador técnico.');
-    else if(suppressNote)findings.push(suppressNote);
-    $('k23-findings').innerHTML=findings.map(statement=>'<li><span class="k23-check" aria-hidden="true">✓</span><span>'+esc(statement)+'</span></li>').join('');
-    // Preserve provenance and original question metadata, but do not expose its old oversized panel.
-    $('k23-meta').innerHTML='<div><span>Fuente y unidad</span><strong>KoBo · Caracterización no técnica · '+esc(m.unit)+'</strong></div>'+
-      '<div><span>Pregunta original</span><strong>'+esc(m.q)+'</strong><details class="k23-question-details"><summary>Leer el texto literal</summary><p>'+esc(m.questionLabel||m.title)+'</p></details></div>'+
-      '<div><span>Base válida</span><strong>'+num(m.n)+'</strong></div>'+
-      '<div><span>Corte</span><strong>'+esc(data.corte)+'</strong></div>';
+    selector.innerHTML=t.metrics.length>1?
+      '<div class="atlas-secondary-selector"><label for="k23-metric-select">Indicador KoBo:</label>'+
+      '<select id="k23-metric-select" aria-label="Seleccionar indicador">'+
+      t.metrics.map((entry,n)=>'<option value="'+n+'"'+(n===state.metric?' selected':'')+'>'+
+      esc(entry.title)+'</option>').join('')+'</select></div>':'';
+    $('k23-chart').innerHTML=renderKoboBars(values,m);
+    $('k23-source-foot').textContent='Fuente: KoBo · encuesta agregada de caracterización · '+
+      'Pregunta '+code+' · Corte '+data.corte+'. Se excluyen respuestas individuales.';
+    displayFacts([
+      {icon:'bars',label:'Respuesta más frecuente',value:largest?
+        num(largest.count)+' registros':'Sin cifra',note:largest?
+        largest.label+' · '+pct(largest.pct)+' % de la base indicada':'Sin categoría publicable.'},
+      {icon:'users',label:'Base válida',value:num(m.n)+' registros',
+        note:unit+' · '+(m.universe||'denominador de la pregunta')},
+      {icon:'file',label:'Categorías publicadas',value:num(values.length),
+        note:'Se publican únicamente categorías con cinco o más registros.'}
+    ]);
+    displayMetadata([
+      ['Nombre del indicador',t.nombre],['Código de pregunta',code],
+      ['Pregunta original',m.questionLabel||m.title],
+      ['Dimensión',dim().nombre],['Área',area().nombre],
+      ['Unidad de medida',unit],['Base válida',num(m.n)],
+      ['Universo de la pregunta',m.universe||'No detallado'],
+      ['Tipo de respuesta',m.type==='multi'?'Selección múltiple':'Según el formulario original'],
+      ['Cobertura',m.coverage==='aproximada'?'Aproximación declarada':'Respuesta directa de KoBo'],
+      ['Corte de la información',data.corte],
+      ['Fuente','Encuesta municipal de caracterización KoBo · datos agregados'],
+      ['Observaciones',m.coverageNote||m.focusNote||m.privacyNote||'No se publican datos individuales.']
+    ]);
+    const highlighted=values.find(v=>v.label===m.focusCategory)||largest;
+    $('k23-insight').innerHTML=highlighted?
+      '<p>Entre las respuestas publicadas, '+esc(highlighted.label)+
+      ' aparece '+num(highlighted.count)+' veces ('+pct(highlighted.pct)+
+      ' % según el agregado de la pregunta).</p>'+
+      (runner?'<p>Otra respuesta frecuente es '+esc(runner.label)+' ('+
+      num(runner.count)+' registros). Se trata de personas u hogares encuestados, no de un censo municipal.</p>':
+      '<p>Es una descripción de quienes respondieron, no una medición de todo el municipio.</p>'):
+      '<p>No hay categorías publicables suficientes para hacer una lectura comparativa.</p>';
+    const sum=values.reduce((acc,v)=>acc+v.count,0);
+    displayTechnical([
+      ['Cobertura y universo','La pregunta registra '+num(m.n)+' '+unit+
+        '. '+(m.universe||'El denominador corresponde a las respuestas válidas.')+
+        (m.hasFilter?' La pregunta era condicional y no se aplicó a todas las encuestas.':'')],
+      ['Tratamiento estadístico',num(values.length)+' categorías publicables y '+
+        num(sum)+' marcas en las frecuencias mostradas. '+
+        (m.type==='multi'?'Admite respuestas múltiples; no se deben sumar sus porcentajes como si fueran excluyentes.':
+        'Los porcentajes se conservan de la tabla agregada sin alterar sus denominadores.')],
+      ['Privacidad y comparabilidad','Los grupos con menos de cinco registros no se presentan en la gráfica. '+
+        (m.privacyNote||'No se muestran respuestas individuales ni identificadores.')+
+        ' La encuesta no es una muestra probabilística representativa de todo Subachoque.'],
+      ['Alcance metodológico',(m.coverageNote||m.focusNote||
+        (m.coverage==='aproximada'?'Es una aproximación declarada y no una medición técnica.':
+        'Se usan exclusivamente respuestas agregadas de KoBo.'))+
+        ' Es una comparación entre categorías, no una serie temporal; no corresponde ajustar una regresión anual.']
+    ]);
+    $('k23-meta').innerHTML='<div><strong>KoBo · '+esc(code)+
+      '</strong><span>Base '+num(m.n)+' · '+esc(data.corte)+'</span></div>';
   }
   function renderGaps(){
     const wrap=$('k23-gaps');
