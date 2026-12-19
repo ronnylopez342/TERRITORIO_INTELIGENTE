@@ -229,6 +229,27 @@
        Math.abs(total-Number(q[5]))<1)return 4;
     return 0;
   }
+  // Fuente Atlas: el universo de una gráfica puede corresponder a personas,
+  // viviendas, hogares, respuestas o casos técnicos.  No son intercambiables.
+  const ATLAS_VIVIENDAS=new Set(['G01','G02','G03']);
+  const ATLAS_HOGARES=new Set(['G04','G09','G15','G24','G25','G37','G38','G39','G40','G41']);
+  function atlasScope(q){
+    const id=q[0],universe=Number(q[4])||0,eligible=Number(q[5])||0;
+    let unit='encuestas de caracterización',shortUnit='encuestas';
+    if(universe===971){unit='personas caracterizadas';shortUnit='personas';}
+    else if(id==='G42'){unit='casos de mejoramiento';shortUnit='casos';}
+    else if(ATLAS_VIVIENDAS.has(id)){unit='viviendas visitadas';shortUnit='viviendas';}
+    else if(ATLAS_HOGARES.has(id)){unit='hogares encuestados';shortUnit='hogares';}
+    const caption=num(universe)+' '+unit;
+    const detail=eligible!==universe?
+      'Base aplicable: '+num(eligible)+' '+shortUnit+' · Universo: '+num(universe):
+      'Base del indicador: '+num(eligible)+' '+shortUnit;
+    return {caption,detail,unit,shortUnit,universe,eligible};
+  }
+  function atlasHeadingMarkup(q,scope){
+    return '<span class="atlas-source-heading-title">'+esc(q[0])+' | '+esc(q[1])+'</span>'+
+      '<span class="atlas-source-heading-base">'+esc(scope.caption)+' · '+esc(scope.detail)+'</span>';
+  }
   function renderAtlas(t){
     const q=t.atlas,id=q[0],sourceMeta=atlasManifest?.questions?.[id];
     const series=q[10]||[];
@@ -239,6 +260,7 @@
     const major=sorted[0],second=sorted[1];
     const rawOriginal=Number(q[6])||0,estimated=Number(q[7])||0;
     const eligible=Number(q[5])||0,universe=Number(q[4])||0;
+    const scope=atlasScope(q);
     const status=String(q[8]||'Sin estado de validación');
     const method=String(q[9]||'El Atlas no consigna observaciones metodológicas adicionales.');
     const label=s=>String(s||'Sin especificar').replaceAll('_',' ');
@@ -247,7 +269,7 @@
     $('k23-topic-breadcrumb').textContent=dim().nombre+' › '+area().nombre+' › '+id;
     showSummary(id,q[1],
       'Distribución de '+label(seriesName).toLowerCase()+
-      ' entre los registros caracterizados. La ficha diferencia registros originales y estimaciones.',
+      ' en '+scope.caption.toLowerCase()+'. La ficha diferencia registros originales y estimaciones.',
       'Atlas estadístico integral · Corte 17–18 de noviembre de 2026');
     const selector=$('k23-metric-selector');
     selector.hidden=series.length<=1;
@@ -263,23 +285,27 @@
     if(allowed){
       $('k23-chart').innerHTML='<figure class="atlas-original-figure">'+
         '<button type="button" class="atlas-image-open" data-atlas-open="1" '+
-        'aria-label="Ampliar '+esc(visualization)+' original de '+esc(id)+'">'+
+        'aria-label="Ampliar '+esc(visualization)+' de '+esc(id)+'; '+esc(scope.caption)+'">'+
+        '<span class="atlas-annotated-image">'+
         '<img id="k23-atlas-image" class="atlas-original-image" src="'+esc(image)+'" '+
-        'alt="'+esc(visualization)+' original de '+esc(q[1])+'" loading="eager" decoding="async" />'+
-        '</button><figcaption>Visualización principal seleccionada por legibilidad · JPG original del Atlas · Clic para ampliar.</figcaption></figure>';
+        'alt="'+esc(visualization)+' de '+esc(q[1])+'; universo: '+esc(scope.caption)+
+        '" loading="eager" decoding="async" />'+
+        '<span class="atlas-source-heading" aria-hidden="true">'+atlasHeadingMarkup(q,scope)+'</span>'+
+        '</span></button><figcaption>Fuente gráfica original del Atlas; universo: '+esc(scope.caption)+
+        '. Clic para ampliar.</figcaption></figure>';
     }else{
       $('k23-chart').innerHTML='<div class="atlas-image-error" role="status">'+
         'La imagen original no está disponible. Se conserva la información numérica de la ficha.</div>';
     }
     $('k23-source-foot').textContent='Fuente: Atlas estadístico integral de Subachoque · '+
-      id+' · '+num(rawOriginal)+' registros originales · '+num(estimated)+
+      id+' · '+scope.caption+' · '+num(rawOriginal)+' registros originales · '+num(estimated)+
       ' estimaciones de cobertura · Corte 17–18/11/2026.';
     displayFacts([
       {icon:'bars',label:'Respuesta más frecuente',value:major?
         num(major[1])+' registros':'Sin datos',
         note:major?label(major[0])+(major[2]!=null?' · '+pct(major[2])+' % indicado en la fuente':''):'No hay categoría con conteo.'},
-      {icon:'users',label:'Base elegible',value:num(eligible),
-        note:'Universo documental: '+num(universe)+'. La base no siempre coincide con el universo.'},
+      {icon:'users',label:'Base elegible',value:num(eligible)+' '+scope.shortUnit,
+        note:scope.detail+'. La base no siempre coincide con el universo.'},
       {icon:'file',label:estimated?'Estimaciones de cobertura':'Registros originales',
         value:num(estimated||rawOriginal),
         note:estimated?'Estimaciones separadas de '+num(rawOriginal)+' registros originales.':
@@ -289,8 +315,9 @@
       ['Nombre del indicador',q[1]],['Código de gráfica',id],
       ['Dimensión',dim().nombre],['Área',area().nombre],
       ['Serie visualizada',label(seriesName)],['Tipo de gráfica',visualization],
-      ['Unidad de medida','Registros por categoría'],
-      ['Universo documental',num(universe)],['Base elegible',num(eligible)],
+      ['Unidad de medida','Frecuencia por categoría · '+scope.shortUnit],
+      ['Unidad de análisis',scope.unit],
+      ['Universo documental',scope.caption],['Base elegible',num(eligible)+' '+scope.shortUnit],
       ['Registros originales',num(rawOriginal)],
       ['Estimaciones de cobertura',num(estimated)],
       ['Corte de la información','17–18/11/2026'],
@@ -310,8 +337,8 @@
     const modeledMarks=valid.reduce((acc,v)=>acc+(Number(v[3])||0),0);
     const privacy=valid.some(v=>Number(v[1])>0&&Number(v[1])<5);
     displayTechnical([
-      ['Cobertura y denominador','Universo documental de '+num(universe)+
-        ' registros; base elegible de '+num(eligible)+
+      ['Cobertura y denominador','Universo documental de '+scope.caption+
+        '; base elegible de '+num(eligible)+' '+scope.shortUnit+
         '. Se visualizan '+num(valid.length)+' categorías con '+num(total)+
         ' marcas en la serie '+label(seriesName)+'. Los porcentajes se conservan según el denominador usado por la fuente; no se recalculan para subgrupos.'],
       ['Origen de la información',num(rawOriginal)+' registros originales y '+
@@ -480,6 +507,9 @@
       if(image?.src&&dialog?.showModal){
         $('k23-atlas-dialog-img').src=image.src;
         $('k23-atlas-dialog-img').alt=image.alt;
+        const liveHeading=$('k23-atlas-dialog-source-heading');
+        const sourceHeading=root.querySelector('#k23-chart .atlas-source-heading');
+        if(liveHeading){liveHeading.innerHTML=sourceHeading?.innerHTML||'';liveHeading.hidden=!sourceHeading;}
         const hasRepair=Boolean(image.closest('.atlas-composition-image-frame'));
         const modalMask=$('k23-atlas-dialog-mask'),modalLegend=$('k23-atlas-dialog-legend');
         const content=$('k23-atlas-dialog-body');
