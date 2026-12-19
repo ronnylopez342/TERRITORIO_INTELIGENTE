@@ -1,0 +1,28 @@
+#tiImageEditorTools,
+#tiImageEditorToolbar,
+#tiImageEditorMessage,
+#tiImageLoginDialog{font-family:Arial,sans-serif}
+#tiImageEditorTools{position:fixed;inset:0;z-index:2147483646;pointer-events:none}
+.ti-image-edit-tools{position:fixed;display:flex;flex-wrap:wrap;gap:5px;max-width:min(310px,calc(100vw - 16px));padding:6px;border:1px solid #ffffff99;border-radius:8px;background:#08263beF;box-shadow:0 6px 20px #0007;pointer-events:auto}
+.ti-image-edit-tools button,.ti-image-editor-toolbar button,#tiImageLoginDialog button{min-height:34px;padding:7px 10px;border:0;border-radius:5px;background:#f2c14e;color:#132b3b;font-size:12px;font-weight:700;cursor:pointer}
+.ti-image-edit-tools button[data-action="publish"]{background:#a5e0bb}
+.ti-image-edit-tools button:disabled{opacity:.55;cursor:not-allowed}
+.ti-image-edit-tools button[data-action="discard"]{background:#e8e4de}
+.ti-image-edit-tools input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tiImageEditorToolbar{position:fixed;right:12px;top:12px;z-index:2147483647;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 10px;border:1px solid #ffffff66;border-radius:8px;background:#08263bf2;color:#fff;box-shadow:0 4px 18px #0005;font-size:12px}
+#tiImageEditorToolbar[hidden],#tiImageEditorTools[hidden],#tiImageEditorMessage[hidden]{display:none}
+#tiImageEditorMessage{position:fixed;left:50%;bottom:18px;z-index:2147483647;max-width:min(560px,calc(100vw - 28px));transform:translateX(-50%);padding:11px 16px;border:1px solid #ffffff55;border-radius:8px;background:#08263bf2;color:#fff;box-shadow:0 6px 22px #0006;font-size:14px;line-height:1.45}
+#tiImageEditorMessage[data-kind="error"]{background:#782f2f}
+#tiImageEditorMessage[data-kind="success"]{background:#15593c}
+#tiImageLoginDialog{width:min(440px,calc(100vw - 28px));padding:0;border:1px solid #b8c5ce;border-radius:12px;color:#183345;box-shadow:0 18px 70px #0008}
+#tiImageLoginDialog::backdrop{background:#071b2bcc}
+.ti-image-login-card{padding:24px}
+.ti-image-login-card h2{margin:0 0 8px;font-size:23px}
+.ti-image-login-card p{margin:0 0 18px;color:#526675;line-height:1.5}
+.ti-image-login-card label{display:grid;gap:6px;margin:14px 0;font-size:13px;font-weight:700}
+.ti-image-login-card input{min-height:42px;padding:9px 11px;border:1px solid #9aabb7;border-radius:6px;font:inherit}
+.ti-image-login-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.ti-image-login-actions button[data-action="cancel"]{background:#e8e4de!important}
+#tiImageLoginStatus{min-height:1.4em;color:#9b2e2e;font-size:13px}
+[data-ti-photo-before]::before{background-image:var(--ti-photo-before)!important}
+[data-ti-photo-after]::after{background-image:var(--ti-photo-after)!important}
