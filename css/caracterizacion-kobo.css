@@ -310,6 +310,12 @@
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
   align-items:stretch!important;gap:12px!important;min-width:0;
  }
+ /* La distribución antigua reservaba dos filas 1fr aunque los dos paneles
+    comparten una única fila horizontal. No dejar filas fantasma. */
+ #data-encuesta .k23-ficha-card .k23-analysis-stack{
+  grid-template-rows:auto!important;
+  grid-auto-rows:auto!important;
+ }
  #data-encuesta .k23-ficha-card .k23-ficha-dual{margin:0 0 13px}
  #data-encuesta .k23-ficha-card .k23-chart-panel,
  #data-encuesta .k23-ficha-card .k23-ficha-meta-panel,
