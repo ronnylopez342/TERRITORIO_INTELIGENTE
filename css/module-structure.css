@@ -34,3 +34,6 @@
 .ti-stage-one .login-form p{color:var(--module-muted)!important}
 @media(max-width:900px){.ti-stage-one .ti-module-layout{grid-template-columns:1fr;gap:40px}.ti-stage-one .module-subnav,.ti-stage-one #dataSubnav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.ti-stage-one .module-subnav button{height:100%}.ti-stage-one .ti-project-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ti-stage-one .ti-module-hero{padding-top:42px}}
 @media(max-width:480px){.ti-stage-one .module-subnav,.ti-stage-one #dataSubnav{grid-template-columns:1fr}.ti-stage-one .ti-module-layout{padding-top:30px}.ti-stage-one .ti-content-state{padding:24px}.ti-stage-one .ti-module-hero p:not(.ti-module-kicker){font-size:17px}}
+#tiDataDropdownMenu [data-data-destination="data-explorando"],
+#tiMobileDataMenu [data-data-destination="data-explorando"],
+#dataSubnav [data-module-panel="data-explorando"]{display:none!important}

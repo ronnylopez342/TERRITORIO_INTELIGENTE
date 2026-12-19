@@ -35,6 +35,12 @@ async function run(){
    await page.goto('http://127.0.0.1:'+server.address().port+'/#data',{waitUntil:'domcontentloaded',timeout:45000});
    await page.waitForFunction(()=>!!document.querySelector('.app-view.active[data-view="data"]'),{timeout:25000});
    assert.equal(await page.locator('#dataSubnav [data-module-panel]').count(),4);
+   const hiddenNavigation=await page.evaluate(()=>[
+     document.querySelector('#tiDataDropdownMenu [data-data-destination="data-explorando"]'),
+     document.querySelector('#tiMobileDataMenu [data-data-destination="data-explorando"]'),
+     document.querySelector('#dataSubnav [data-module-panel="data-explorando"]')
+   ].every(item=>item&&getComputedStyle(item).display==='none'));
+   assert.equal(hiddenNavigation,true,'La vista 2.4 debe quedar oculta en la navegacion');
    // M2: cada localizador editorial reconstruido debe existir una sola vez en el DOM real.
    const registry=JSON.parse(fs.readFileSync(path.join(root,'editor/registry.json'),'utf8'));
    const located=await page.evaluate(entries=>entries.map(entry=>({
