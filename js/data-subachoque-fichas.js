@@ -18,7 +18,7 @@
  const trace=r=>r.sourceFile+' · Hoja '+r.sourceSheet;
  const dimLabels={social:'Dimensión Social',economica:'Dimensión Económica',ambiental:'Dimensión Ambiental y Territorial',institucional:'Dimensión Institucional'};
  const icons={social:'♧',economica:'▰',ambiental:'♧',institucional:'▤'};
- const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',search:'',relatedPage:0,relatedExpanded:false};
+ const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',chartZoom:1,search:'',relatedPage:0,relatedExpanded:false};
  let catalog=null, dataset=null,lookup=new Map(),catalogIndex=[];
  const dimensions=()=>catalog?.dimensiones||[];
  const dim=()=>dimensions().find(d=>d.id===state.dim)||dimensions()[0];
@@ -129,6 +129,7 @@
   // La ficha se abre solo con selección explícita o enlace que incluya ?ficha=.
   const sameArea=state.dim===d.id&&state.area===a.id;
   const r=indicators(t).find(v=>v.id===rid&&v.available)||null;
+  if(state.indicator!==r?.id)state.chartZoom=1;
   state.dim=d.id;state.area=a.id;state.topic=t.id;state.indicator=r?.id||null;
   state.series=0;state.chartMode='temporal';
   // Conservar la página si se consulta otra ficha del mismo carrusel.
@@ -322,7 +323,7 @@
  function lineChart(r,width=850,height=525){
   const series=chartSeries(r)||mainMeasure(r),p=normalizedPoints(r,series),inf=unitInfo(r,series);
   if(!p.length)return '<p class="ds5-missing">No hay puntos publicables para la serie.</p>';
-  const W=Math.max(300,Math.round(width)),H=Math.max(300,Math.round(height));
+  const W=Math.max(120,Math.round(width)),H=Math.max(160,Math.round(height));
   const narrow=W<530,small=W<720;
   const ft=narrow?12:small?14:16;
   const yearFont=narrow?13:small?15:18;
@@ -444,10 +445,17 @@
   const seriesSelect=!useCategories&&all.length>1?'<label class="ds5-series-selector">Serie de la ficha <select id="ds5-series-select" aria-label="Elegir serie para la gráfica">'+
    all.map((s,i)=>'<option value="'+i+'"'+(i===state.series?' selected':'')+'>'+esc(s.name)+'</option>').join('')+
    '</select></label>':'';
+  const zoomControls='<div class="ds5-chart-zoom" role="group" aria-label="Controles de zoom de la gráfica">'+
+   '<button type="button" data-ds5-chart-zoom="out" aria-label="Reducir gráfica" title="Reducir gráfica">−</button>'+
+   '<span data-ds5-chart-zoom-level aria-live="polite">'+Math.round(state.chartZoom*100)+'%</span>'+
+   '<button type="button" data-ds5-chart-zoom="in" aria-label="Ampliar gráfica" title="Ampliar gráfica">+</button>'+
+   '<button type="button" data-ds5-chart-zoom="reset" aria-label="Restablecer tamaño de la gráfica" title="Restablecer tamaño">Restablecer</button></div>';
   return '<section class="ds5-chart-card" aria-labelledby="ds5-chart-title">'+
    '<div class="ds5-chart-head"><h3 id="ds5-chart-title">'+(useCategories?'Desagregaciones del indicador':'Evolución del indicador')+'</h3>'+seriesSelect+'</div>'+
    switches+
-   '<div class="ds5-chart-frame">'+graph+'</div>'+
+   '<div class="ds5-chart-frame">'+zoomControls+
+    '<div class="ds5-chart-viewport" id="ds5-chart-viewport" tabindex="0" aria-label="Gráfica ampliable; desplázate dentro de esta área para explorarla">'+
+    '<div class="ds5-chart-zoom-content">'+graph+'</div></div></div>'+
    (!useCategories&&all.length?'<div class="ds5-chart-axis-name">'+
      esc((chartSeries(r)||mainMeasure(r)).name)+' · '+esc(unitInfo(r,chartSeries(r)||mainMeasure(r)).unit)+'</div>':'')+
    '<p class="ds5-chart-foot">'+esc(m.info.note||'Visualización exclusiva de los valores y desagregaciones de la ficha Excel original.')+
@@ -775,21 +783,25 @@
    '<div class="ds5-related-toolbar">'+controls+toggle+'</div></div>'+
    '<div class="ds5-related-results" id="ds5-related-results">'+relatedList(current,context)+'</div></section>';
  }
- // Resized charts use the actual available pixel dimensions in the card.
- // ResizeObserver only tracks the chart frame, avoiding all global layout hacks.
+ // Build line plots to the available viewport size; zoom stays inside that viewport.
+ // ResizeObserver only tracks the chart frame, avoiding global layout changes.
  let plotObserver=null;
  function fitChartFrame(frame){
   if(!frame?.isConnected)return;
   const r=active();
   if(!r||!availableSeries(r).length)return;
   if(state.chartMode==='categorias'&&(r.categories||[]).some(c=>c.values?.length))return;
-  const width=Math.round(frame.getBoundingClientRect().width);
-  const height=Math.round(frame.getBoundingClientRect().height);
+  const viewport=frame.querySelector('.ds5-chart-viewport');
+  const content=frame.querySelector('.ds5-chart-zoom-content');
+  if(!viewport||!content)return;
+  const width=Math.round(viewport.getBoundingClientRect().width);
+  const height=Math.round(viewport.getBoundingClientRect().height);
   if(width<120||height<120)return;
   const signature=r.id+':'+state.series+':'+width+'x'+height;
   if(frame.dataset.plotSize===signature)return;
   frame.dataset.plotSize=signature;
-  frame.innerHTML=lineChart(r,width,height);
+  content.innerHTML=lineChart(r,width,height);
+  updateChartZoom();
  }
  function updateChartFit(){
   if(plotObserver){plotObserver.disconnect();plotObserver=null;}
@@ -805,6 +817,27 @@
    }
   });
  }
+ function updateChartZoom(){
+  const content=root.querySelector('.ds5-chart-zoom-content');
+  const level=root.querySelector('[data-ds5-chart-zoom-level]');
+  if(!content||!level)return;
+  const scale=state.chartZoom;
+  content.style.width=(scale*100)+'%';
+  content.style.height=(scale*100)+'%';
+  const bars=content.querySelector('.ds5-bar-list');
+  if(bars){
+   bars.style.width=(100/scale)+'%';
+   bars.style.transform=scale===1?'':'scale('+scale+')';
+   bars.style.transformOrigin='top left';
+  }
+  level.textContent=Math.round(state.chartZoom*100)+'%';
+  const out=root.querySelector('[data-ds5-chart-zoom="out"]');
+  const reset=root.querySelector('[data-ds5-chart-zoom="reset"]');
+  const inside=root.querySelector('[data-ds5-chart-zoom="in"]');
+  if(out)out.disabled=state.chartZoom<=1;
+  if(reset)reset.disabled=state.chartZoom===1;
+  if(inside)inside.disabled=state.chartZoom>=3;
+ }
  function chooseIndicator(r){
   const code=r.graphCode;
   by('ds5-title').textContent=r.name;
@@ -814,6 +847,7 @@
   by('ds5-source-tag').textContent=trace(r);
   by('ds5-kpis').innerHTML=kpis(r);
   by('ds5-dual').innerHTML=chart(r)+metadata(r);
+  updateChartZoom();
   updateChartFit();
   by('ds5-interpretation').textContent=analytical(r);
   by('ds5-findings-root').innerHTML=findings(r);
@@ -906,9 +940,16 @@
     if(r){
       root.querySelector('.ds5-chart-card')?.replaceWith(document.createRange().createContextualFragment(chart(r)));
       updateChartFit();
+      updateChartZoom();
       by('ds5-interpretation').textContent=analytical(r);
       by('ds5-findings-root').innerHTML=findings(r);
     }
+   }
+   else if(b.dataset.ds5ChartZoom){
+    if(b.dataset.ds5ChartZoom==='in')state.chartZoom=Math.min(3,Number((state.chartZoom+0.25).toFixed(2)));
+    else if(b.dataset.ds5ChartZoom==='out')state.chartZoom=Math.max(1,Number((state.chartZoom-0.25).toFixed(2)));
+    else state.chartZoom=1;
+    updateChartZoom();
    }
    else if(b.id==='ds5-download')printPdf();
   });
@@ -919,6 +960,7 @@
      by('ds5-kpis').innerHTML=kpis(r);
      root.querySelector('.ds5-chart-card')?.replaceWith(document.createRange().createContextualFragment(chart(r)));
      updateChartFit();
+     updateChartZoom();
      by('ds5-interpretation').textContent=analytical(r);
      by('ds5-findings-root').innerHTML=findings(r);
     }

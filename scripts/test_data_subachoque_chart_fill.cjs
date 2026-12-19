@@ -29,6 +29,7 @@ async function geometry(page,r){
  const result=await page.evaluate(()=>{
   const frame=document.querySelector('#data-subachoque .ds5-chart-frame');
   const card=frame.closest('.ds5-chart-card');
+  const viewport=frame.querySelector('.ds5-chart-viewport');
   const svg=frame.querySelector('svg.ds5-chart-svg');
   const bounds=el=>{const b=el.getBoundingClientRect();return{x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
   const visualTexts=(svg?.querySelectorAll('.ds5-graph-value,.ds5-graph-year,.ds5-graph-tick')||[]);
@@ -37,7 +38,7 @@ async function geometry(page,r){
      text:el.textContent,x:b.x,y:b.y,w:b.width,h:b.height,font:parseFloat(el.getAttribute('font-size')||getComputedStyle(el).fontSize)};
   });
   const corners=svg?svg.viewBox.baseVal:null;
-  return{frame:bounds(frame),card:bounds(card),svg:svg&&bounds(svg),
+  return{frame:bounds(frame),card:bounds(card),viewport:bounds(viewport),svg:svg&&bounds(svg),
     view:corners?{w:corners.width,h:corners.height}:null,
     plotSize:frame.dataset.plotSize,labels,
     axisText:document.querySelector('#data-subachoque .ds5-chart-axis-name')?.textContent||'',
@@ -46,11 +47,11 @@ async function geometry(page,r){
     chartType:svg?'temporal':'categorical'};
  });
  if(result.svg){
-  assert(Math.abs(result.svg.w-result.frame.w)<2.5,'chart should use entire width');
-  assert(Math.abs(result.svg.h-result.frame.h)<2.5,'chart should use entire height');
-  assert(Math.abs(result.view.w-result.frame.w)<=3,'SVG logical and real width equal');
-  assert(Math.abs(result.view.h-result.frame.h)<=3,'SVG logical and real height equal');
-  assert(result.frame.h>=320,'graph card should be tall enough');
+  assert(Math.abs(result.svg.w-result.viewport.w)<2.5,'chart should use entire viewport width');
+  assert(Math.abs(result.svg.h-result.viewport.h)<2.5,'chart should use entire viewport height');
+  assert(Math.abs(result.view.w-result.viewport.w)<=3,'SVG logical and real width equal');
+  assert(Math.abs(result.view.h-result.viewport.h)<=3,'SVG logical and real height equal');
+  assert(result.viewport.h>=220,'graph viewport should be tall enough');
   assert(result.labels.filter(x=>x.type==='value').every(x=>x.font>=17),'value labels too small');
   const textCollision=(x,y)=>x.x<y.x+y.w-2&&x.x+x.w>y.x+2&&x.y<y.y+y.h-2&&x.y+x.h>y.y+2;
   const nums=result.labels.filter(x=>x.type==='value');
@@ -92,6 +93,32 @@ async function geometry(page,r){
      assert(g.svgAccessible.includes('2025: 65 %')||g.svgAccessible.includes('2025: 65'),'2025 value preserved');
      assert(g.labels.some(x=>x.type==='value'&&x.text.startsWith('100')));
      assert(g.labels.some(x=>x.type==='value'&&x.text.startsWith('65')));
+     if(width===1600){
+      const before=await page.evaluate(()=>{
+       const frame=document.querySelector('#data-subachoque .ds5-chart-frame');
+       const viewport=frame.querySelector('.ds5-chart-viewport'),svg=frame.querySelector('svg');
+       const card=frame.closest('.ds5-chart-card');
+       return{viewport:viewport.getBoundingClientRect().toJSON(),svg:svg.getBoundingClientRect().toJSON(),
+        card:card.getBoundingClientRect().toJSON(),docWidth:document.documentElement.scrollWidth};
+      });
+      await page.locator('#data-subachoque [data-ds5-chart-zoom="in"]').click();
+      await page.locator('#data-subachoque [data-ds5-chart-zoom="in"]').click();
+      assert.equal(await page.locator('#data-subachoque [data-ds5-chart-zoom-level]').innerText(),'150%');
+      const zoomed=await page.evaluate(()=>{
+       const frame=document.querySelector('#data-subachoque .ds5-chart-frame');
+       const viewport=frame.querySelector('.ds5-chart-viewport'),svg=frame.querySelector('svg');
+       const card=frame.closest('.ds5-chart-card');
+       return{viewport:viewport.getBoundingClientRect().toJSON(),svg:svg.getBoundingClientRect().toJSON(),
+        card:card.getBoundingClientRect().toJSON(),docWidth:document.documentElement.scrollWidth};
+      });
+      assert(zoomed.svg.width>before.svg.width*1.45,'zoom enlarges only the SVG');
+      assert(Math.abs(zoomed.viewport.width-before.viewport.width)<1,'chart viewport width remains fixed');
+      assert(Math.abs(zoomed.viewport.height-before.viewport.height)<1,'chart viewport height remains fixed');
+      assert(Math.abs(zoomed.card.height-before.card.height)<1,'chart card height remains fixed');
+      assert.equal(zoomed.docWidth,before.docWidth,'zoom must not widen the page');
+      await page.locator('#data-subachoque [data-ds5-chart-zoom="reset"]').click();
+      assert.equal(await page.locator('#data-subachoque [data-ds5-chart-zoom-level]').innerText(),'100%');
+     }
      if(width===1600||width===390){
       await page.locator('#data-subachoque .ds5-chart-card').scrollIntoViewIfNeeded();
       await page.locator('#data-subachoque .ds5-chart-card').screenshot({path:'/tmp/chart-full-'+width+'.png'});
@@ -101,8 +128,26 @@ async function geometry(page,r){
      await page.locator('#data-subachoque [data-ds5-chartmode="categorias"]').click();
      g=await geometry(page,r);
      assert.equal(g.chartType,'categorical');assert.equal(g.categories,32,'all 32 category values kept');
-     const scroll=await frame.evaluate(n=>({height:n.scrollHeight,client:n.clientHeight}));
-     assert(scroll.height<=scroll.client+6,'categorical graph must not have internal scrollbar');
+     const beforeCategoryZoom=await page.evaluate(()=>{
+      const frame=document.querySelector('#data-subachoque .ds5-chart-frame');
+      const viewport=frame.querySelector('.ds5-chart-viewport');
+      return{card:frame.closest('.ds5-chart-card').getBoundingClientRect().height,
+       viewport:viewport.getBoundingClientRect().height,scrollWidth:viewport.scrollWidth,
+       clientWidth:viewport.clientWidth};
+     });
+     await page.locator('#data-subachoque [data-ds5-chart-zoom="in"]').click();
+     assert.equal(await page.locator('#data-subachoque .ds5-bar-row').count(),32,'zoom keeps all category values');
+     const afterCategoryZoom=await page.evaluate(()=>{
+      const frame=document.querySelector('#data-subachoque .ds5-chart-frame');
+      const viewport=frame.querySelector('.ds5-chart-viewport');
+      return{card:frame.closest('.ds5-chart-card').getBoundingClientRect().height,
+       viewport:viewport.getBoundingClientRect().height,scrollWidth:viewport.scrollWidth,
+       clientWidth:viewport.clientWidth};
+     });
+     assert(Math.abs(afterCategoryZoom.card-beforeCategoryZoom.card)<1,'categorical zoom must not grow the card');
+     assert(Math.abs(afterCategoryZoom.viewport-beforeCategoryZoom.viewport)<1,'categorical zoom keeps viewport height');
+     assert(afterCategoryZoom.scrollWidth>afterCategoryZoom.clientWidth,'categorical zoom scroll stays inside graph viewport');
+     await page.locator('#data-subachoque [data-ds5-chart-zoom="reset"]').click();
     }
     checks++;
    }

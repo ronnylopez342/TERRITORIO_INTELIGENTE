@@ -207,6 +207,10 @@
  #data-subachoque .ds5-chart-svg line{stroke:#d4e3e9!important}
  #data-subachoque .ds5-chart-svg path{stroke:#18a3b5!important}
  #data-subachoque .ds5-chart-svg{aspect-ratio:1040/412}
+ #data-subachoque .ds5-chart-zoom{display:none!important}
+ #data-subachoque .ds5-chart-viewport{overflow:visible!important}
+ #data-subachoque .ds5-chart-zoom-content{width:100%!important;height:100%!important}
+ #data-subachoque .ds5-chart-zoom-content .ds5-bar-list{width:100%!important;transform:none!important}
  #data-subachoque .ds5-meta-row:nth-child(odd){background:#f5fafb!important}
  #data-subachoque .ds5-meta-row{border-bottom:1px solid #dee8ee!important}
  #data-subachoque .ds5-meta-row dt,#data-subachoque .ds5-meta-row dd{font-size:7px!important;padding:3px!important}
@@ -458,16 +462,40 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
    min-height:38px;font-size:12px;max-width:100%;
  }
  #data-subachoque .ds5-chart-frame{
-   display:flex!important;position:relative;align-items:stretch!important;
+   display:flex!important;flex-direction:column;position:relative;align-items:stretch!important;
    flex:1 1 460px!important;min-width:0!important;
    min-height:clamp(410px,33vw,670px)!important;
    width:100%!important;box-sizing:border-box;
  }
+ #data-subachoque .ds5-chart-zoom{
+   display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:7px;
+   min-height:38px;margin:0 0 7px;color:#365d70;font-size:12px;font-weight:750;
+ }
+ #data-subachoque .ds5-chart-zoom button{
+   display:inline-flex;min-width:36px;min-height:34px;align-items:center;justify-content:center;
+   padding:5px 10px;border:1px solid #9bc8d7;border-radius:7px;
+   background:#edf7fa;color:#1b5469;font:700 14px/1 Arial,Helvetica,sans-serif;cursor:pointer;
+ }
+ #data-subachoque .ds5-chart-zoom button:hover:not(:disabled){background:#d9eff4}
+ #data-subachoque .ds5-chart-zoom button:focus-visible{outline:3px solid #ffca2a;outline-offset:2px}
+ #data-subachoque .ds5-chart-zoom button:disabled{opacity:.5;cursor:not-allowed}
+ #data-subachoque .ds5-chart-zoom [data-ds5-chart-zoom-level]{min-width:42px;text-align:center}
+ #data-subachoque .ds5-chart-viewport{
+   position:relative;flex:1 1 0;min-width:0;min-height:0;width:100%;
+   overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ }
+ #data-subachoque .ds5-chart-zoom-content{
+   display:flex;width:100%;height:100%;min-width:100%;min-height:100%;
+ }
  #data-subachoque .ds5-chart-svg{
-   display:block!important;flex:1 1 auto;
+   display:block!important;flex:1 0 auto;
    width:100%!important;height:100%!important;
    min-height:0!important;aspect-ratio:auto!important;
    overflow:hidden!important;
+ }
+ #data-subachoque .ds5-chart-viewport:focus-visible{outline:3px solid #ffca2a;outline-offset:-3px}
+ #data-subachoque .ds5-chart-viewport .ds5-bar-list{
+   flex:1 0 auto;width:100%;max-height:none;overflow:visible;
  }
  #data-subachoque .ds5-chart-svg text{
    font-family:Arial,Helvetica,sans-serif;
@@ -541,15 +569,14 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
  #data-subachoque .ds5-bar-track{grid-column:1 / -1!important;grid-row:2!important;height:19px!important}
 }
 @media screen{
- /* The long categorical listings must grow the card itself, never hide rows
-    behind an internal scrollbar or overflow the plot's own border. */
+ /* Keep categorical charts inside their own zoomable viewport. */
  #data-subachoque .ds5-chart-card:has(.ds5-bar-list) .ds5-chart-frame{
-   display:block!important;flex:0 0 auto!important;height:auto!important;
-   min-height:0!important;overflow:visible!important;
+   display:flex!important;flex-direction:column!important;flex:1 1 460px!important;
+   height:auto!important;min-height:clamp(410px,33vw,670px)!important;
  }
  #data-subachoque .ds5-chart-card:has(.ds5-bar-list) .ds5-bar-list{
-   display:flex!important;flex:0 0 auto!important;
-   height:auto!important;min-height:0!important;max-height:none!important;
+   display:flex!important;flex:1 0 auto!important;
+   height:auto!important;min-height:100%!important;max-height:none!important;
    overflow:visible!important;
  }
 }
