@@ -71,6 +71,16 @@ async function run(){
   assert.equal(colors.meta,'rgb(255, 255, 255)','Technical sheet background is white');
   assert.equal(colors.equalHeight,true,'Chart and metadata are aligned');
 
+  const emptyRow=await page.locator('#k23-ficha-card .k23-analysis-stack').evaluate(el=>{
+    const last=el.lastElementChild.getBoundingClientRect();
+    const frame=el.getBoundingClientRect();
+    const rows=getComputedStyle(el).gridTemplateRows.split(' ').filter(Boolean);
+    return {unused:frame.bottom-last.bottom,rows:rows.length};
+  });
+  assert.equal(emptyRow.rows,1,'El análisis no reserva una segunda fila invisible en escritorio');
+  assert(emptyRow.unused<4,'Sin espacio blanco debajo de las interpretaciones');
+
+
   async function pick(dim,area,theme,expected){
    const hash='#data?seccion=data-encuesta&dimension='+encodeURIComponent(dim)+
     '&area='+encodeURIComponent(area)+'&tema='+encodeURIComponent(theme);
