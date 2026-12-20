@@ -6,8 +6,8 @@
 #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs {
   display: grid !important;
   grid-template-columns:
-    minmax(0, .74fr)
-    minmax(0, 1.43fr)
+    minmax(0, 1.46fr)
+    minmax(0, .71fr)
     minmax(0, 1.24fr)
     minmax(0, 1.11fr)
     minmax(0, 1.16fr)
@@ -61,6 +61,15 @@
   cursor: pointer !important;
 }
 
+/* Información General necesita la anchura mayor; Avance queda compacta,
+   sin espacio lateral desperdiciado pero conservando icono y etiqueta. */
+#desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab[data-pa-tab="general"] {
+  padding-inline: 7px !important;
+}
+#desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab[data-pa-tab="summary"] {
+  padding-inline: 3px !important;
+  gap: 4px !important;
+}
 #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab + .pa-tab {
   margin-left: 0 !important;
 }
@@ -112,7 +121,7 @@
  * en filas completas; NO se ocultan tras una barra horizontal ni se abrevian. */
 @media (max-width: 1240px) {
   #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, .76fr) repeat(3, minmax(0, 1fr)) !important;
     grid-auto-rows: minmax(48px, auto) !important;
   }
   #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab {
