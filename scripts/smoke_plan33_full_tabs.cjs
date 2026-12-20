@@ -105,6 +105,16 @@ async function run(){
       assert.ok(text.length>80,'Panel vacío o incompleto: '+key+' longitud '+text.length);
       assert.ok(!/No fue posible cargar|No se pudieron cargar los datos|Error de lectura/i.test(text),
         'Error de carga en '+key+': '+text.slice(0,350));
+      if(key==='summary'){
+        const cards=page.locator('#desarrollo-accion .pa-dashboard-cards>.pa-card-row>.pa-card');
+        assert.equal(await page.locator('#desarrollo-accion .pa-summary-analytics>.pa-card').count(),2,
+          'Resumen conserva los dos paneles de avance');
+        assert.equal(await cards.count(),3,'Resumen muestra solo los dos avances y la tabla de actividades');
+        assert.equal(await page.locator('#desarrollo-accion .pa-row-table>.pa-activity-card').count(),1,
+          'Resumen conserva la tabla de actividades');
+        assert.equal(await page.locator('#desarrollo-accion .pa-row-mixed, #desarrollo-accion .pa-docs-card, #desarrollo-accion .pa-gallery-dialog').count(),0,
+          'Resumen no muestra personas, mapa, producto/fotos ni documentos destacados');
+      }
       if(key==='supports'){
         await page.waitForSelector('#desarrollo-accion [data-pa-su-audit-summary]',{timeout:25000});
         const audit=await page.locator('#desarrollo-accion [data-pa-su-audit-summary]').innerText();
