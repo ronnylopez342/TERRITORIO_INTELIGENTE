@@ -209,3 +209,45 @@
 #desarrollo-accion.pa-mounted .pa-act-compare-explain{display:flex;gap:7px;align-items:flex-start;font-size:10px!important;line-height:1.35!important;color:#315574!important;background:#edf5fc;border-radius:6px;padding:8px 9px;margin:2px 0 0!important}
 #desarrollo-accion.pa-mounted .pa-act-compare-explain>span{flex:none;color:#187ad7;font-size:16px;line-height:1}
 @media(max-width:700px){#desarrollo-accion.pa-mounted .pa-act-compare-toolbar .pa-act-chart-legend{justify-content:flex-start}#desarrollo-accion.pa-mounted .pa-act-chart-nav{margin:0 0 -4px}}
+
+
+/* 3.3 Actividades — cifras visibles sobre azul claro, sin texto blanco
+   heredado del tema petróleo. Solo afecta la franja superior de cinco KPI. */
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis {
+  background: #d7eff7 !important;
+  background-color: #d7eff7 !important;
+  color: #082d41 !important;
+  border: 1px solid #a8d0df !important;
+  box-shadow: 0 2px 12px rgba(0,25,45,.10) !important;
+}
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi {
+  color: #082d41 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi + .pa-act-kpi::before {
+  background: #9cc7d7 !important;
+  background-color: #9cc7d7 !important;
+}
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text,
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text strong {
+  color: #082d41 !important;
+  text-shadow: none !important;
+}
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text span {
+  color: #23485d !important;
+  text-shadow: none !important;
+}
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-icon,
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-icon svg {
+  color: #0a6077 !important;
+  stroke: currentColor !important;
+}
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-done .pa-act-kpi-icon,
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-done .pa-act-kpi-icon svg {
+  color: #137648 !important;
+}
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-alert .pa-act-kpi-icon,
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-alert .pa-act-kpi-icon svg {
+  color: #a3422d !important;
+}
