@@ -154,13 +154,14 @@
       const layerVeredas=L.geoJSON(veredas,{renderer,style:f=>basePolygonStyle(f,veredas.features.indexOf(f)),
         onEachFeature:(f,l)=>{
           const title=display(f),key=normal(name(f));byName.set(key,l);
-          l.bindPopup('<strong class="ti-ed-popup-title">'+safe(title)+'</strong><span>Vereda · Subachoque</span><small>Cartografía georreferenciada de referencia. Precisión posicional por verificar.</small>');
+          if(!options.externalInfoPanel)l.bindPopup('<strong class="ti-ed-popup-title">'+safe(title)+'</strong><span>Vereda · Subachoque</span><small>Cartografía georreferenciada de referencia. Precisión posicional por verificar.</small>');
           l.on('mouseover',()=>l.setStyle({color:'#ffffff',weight:borderWeight()+.9,fillOpacity:1}));
           l.on('mouseout',()=>{if(!disposed)l.setStyle({...basePolygonStyle(f,veredas.features.indexOf(f)),...(lastName===key?{color:'#ffffff',weight:borderWeight()+1.2}:{})});});
           l.on('click',()=>select(title,{notify:true,focus:false}));
         }});
       const layerCasco=L.geoJSON(casco,{renderer,style:{color:'#fffefa',weight:borderWeight(),fillColor:'#C7A6DB',fillOpacity:1,lineJoin:'round'},onEachFeature:(f,l)=>{
-        l.bindPopup('<strong class="ti-ed-popup-title">Casco urbano de Subachoque</strong><span>Área urbana representada en la cartografía de referencia</span>');
+        if(!options.externalInfoPanel)l.bindPopup('<strong class="ti-ed-popup-title">Casco urbano de Subachoque</strong><span>Área urbana representada en la cartografía de referencia</span>');
+        if(options.externalInfoPanel)l.on('click',()=>{map.closePopup();options.onSelect?.('Casco Urbano',f);});
       }});
       // El ruido SVG es una capa de grano translúcido. No se aplica a la imagen
       // ni al fondo: sigue cada polígono y no recibe eventos del puntero.
@@ -550,7 +551,7 @@
           old.setStyle(basePolygonStyle(f,veredas.features.indexOf(f)));
         }
         lastName=key;target.setStyle({color:'#ffffff',weight:borderWeight()+1.2,fillOpacity:1});
-        if(focus){userNavigated=true;map.fitBounds(target.getBounds(),{padding:[14,14],maxZoom:15});target.openPopup();}
+        if(focus){userNavigated=true;map.fitBounds(target.getBounds(),{padding:[14,14],maxZoom:15});if(!options.externalInfoPanel)target.openPopup();}
         if(notify&&typeof options.onSelect==='function')options.onSelect(display(target.feature),target.feature);
         return true;
       }
@@ -652,7 +653,11 @@
           filter:f=>f.geometry?.type!=='Point'||inside(boundary,f.geometry.coordinates[0],f.geometry.coordinates[1]),
           style:f=>themed(f,kind),
           pointToLayer:(f,latlng)=>L.circleMarker(latlng,{renderer,radius:kind==='escuelas'?4.7:4.1,color:'#fffefa',weight:1.5,fillColor:kind==='escuelas'?'#356d8c':'#d28c65',fillOpacity:1}),
-          onEachFeature:(f,l)=>l.bindPopup(featurePopup(f,kind))
+          onEachFeature:(f,l)=>{
+            if(options.externalInfoPanel){
+              l.on('click',()=>{map.closePopup();options.onSelect?.(String(f.properties?.name||f.properties?.nombre||layerNames[kind]),f,{kind});});
+            }else l.bindPopup(featurePopup(f,kind));
+          }
         });
         mapLayers[kind]=group;clippedGroups.add(group);
         return group;
@@ -737,6 +742,7 @@
         return content.join('');
       }
       function updateDocumentaryPopups(){
+        if(options.externalInfoPanel){map.closePopup();return;} // Los datos se muestran exclusivamente en el panel lateral.
         layerVeredas.eachLayer(layer=>layer.bindPopup(documentaryPopup(layer.feature)));
         layerCasco.eachLayer(layer=>{
           const current=[...documentaryActive];
