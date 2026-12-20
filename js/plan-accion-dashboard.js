@@ -10,7 +10,7 @@
 
   const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const fullMonths = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  const categories = ['Resumen','Información General','Actividades','Avance Físico','Beneficiarios','Ejecución Presupuestal','Territorio','Contratación de Inversión','Soportes','Observaciones'];
+  const categories = ['Avance','Información General','Actividades','Avance Físico','Beneficiarios','Ejecución Presupuestal','Territorio','Contratación de Inversión','Soportes','Observaciones'];
   const navSvg = inner => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
   const categoryIcons = [
     navSvg("<rect x=\"3\" y=\"3.5\" width=\"18\" height=\"17\" rx=\"1.5\"/><rect x=\"7\" y=\"8\" width=\"10\" height=\"8\" rx=\".5\"/><path d=\"M9 11h6\"/>"),
@@ -2140,7 +2140,7 @@
   // segundo encabezado panorámico ni un selector anual duplicado.
   function sectionHeadingMarkup(tab=state.activeTab) {
     const sections={
-      summary:['Resumen de la Meta','Consulta el estado general de la meta, sus avances y principales indicadores.'],
+      summary:['Avance de la Meta','Consulta la ejecución física y presupuestal de la meta, sus actividades y sus indicadores.'],
       overall:['Totalizador del Plan','Consulta el consolidado de todas las metas, sus avances físicos y su ejecución presupuestal.'],
       search:['Resultados de la búsqueda','Selecciona una meta para continuar en la pestaña actual.'],
       general:['Información General','Conoce el detalle de la meta, su propósito, alcance y la información estratégica asociada.'],
