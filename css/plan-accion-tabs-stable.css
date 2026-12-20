@@ -1,7 +1,6 @@
-/* 3.3 PLANES DE ACCIÓN — navegación completa en TODAS las diez secciones.
- * La antigua rejilla incluía 11 columnas para 10 pestañas y aplicaba ellipsis:
- * dejaba espacio en blanco y recortaba Ejecución Presupuestal, Contratación de
- * Inversión y Observaciones. Una sola geometría compartida, sin cortes.
+/* 3.3 PLANES DE ACCIÓN — nueve pestañas sin sección presupuestal independiente.
+ * La ejecución presupuestal permanece representada en la pestaña Avance.
+ * La navegación distribuye todas las secciones visibles sin columnas vacías.
  */
 #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs {
   display: grid !important;
@@ -11,7 +10,6 @@
     minmax(0, 1.24fr)
     minmax(0, 1.11fr)
     minmax(0, 1.16fr)
-    minmax(0, 1.78fr)
     minmax(0, .92fr)
     minmax(0, 2.04fr)
     minmax(0, .85fr)
@@ -117,7 +115,7 @@
   outline-offset: -3px !important;
   z-index: 1;
 }
-/* Si las diez etiquetas no caben legiblemente en una única fila, se distribuyen
+/* Si las nueve etiquetas no caben legiblemente en una única fila, se distribuyen
  * en filas completas; NO se ocultan tras una barra horizontal ni se abrevian. */
 @media (max-width: 1240px) {
   #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs {
