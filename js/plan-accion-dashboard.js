@@ -1184,43 +1184,41 @@
   /* Solo registros geográficos declarados; no existe una cifra de avance
      atribuible a una vereda salvo desagregación explícita en los Excel. */
   function trInspectorMarkup(){
-    return '<aside class="pa-tr-inspector" aria-label="Interpretación del territorio">'+
+    return '<aside class="pa-tr-inspector" aria-label="Información de la zona seleccionada">'+
       '<div class="pa-tr-inspector-kicker">'+trIcon('pin')+' Elemento seleccionado</div>'+
       '<div id="pa-tr-inspector-content" class="pa-tr-inspector-content" aria-live="polite" aria-atomic="true">'+
-      '<div class="pa-tr-inspector-empty"><span>'+trIcon('pin')+'</span>'+
-      '<h4>Selecciona una zona del mapa</h4>'+
-      '<p>Haz clic en una vereda. Sus registros se mostrarán aquí, sin abrir ventanas sobre el mapa.</p>'+
-      '</div></div></aside>';
+      '<div class="pa-tr-inspector-empty"><h4>Selecciona una vereda</h4></div>'+
+      '</div></aside>';
   }
   function trRenderInspector(){
     const target=panel.querySelector('#pa-tr-inspector-content');
     if(!target)return;
     const label=state.territorySelectedLabel;
-    if(!label){target.innerHTML='<div class="pa-tr-inspector-empty"><h4>Selecciona una zona del mapa</h4><p>Haz clic sobre una vereda para consultar los registros territoriales aquí.</p></div>';return;}
+    if(!label){
+      target.innerHTML='<div class="pa-tr-inspector-empty"><h4>Selecciona una vereda</h4></div>';
+      return;
+    }
     const bundle=territorialBundle(),key=state.territorySelected;
     const items=(window.TITerritoryEvidence?.catalogue||[]).map(config=>({
-      config,records:state.territorySelectedFeatureKind?[]:(bundle?.themes?.[config.id]?.items?.[key]||[]),
+      config,
+      records:state.territorySelectedFeatureKind?[]:(bundle?.themes?.[config.id]?.items?.[key]||[]),
       active:state.territoryThemeActive.has(config.id)
     }));
-    const related=items.find(x=>x.config.id==='interventions')?.records||[];
-    const rows=items.map(({config,records,active})=>'<div class="pa-tr-inspector-row'+(active?' is-active':'')+'">'+
-      '<span class="pa-tr-inspector-swatch" style="background:'+html(config.color)+'"></span>'+
-      '<div class="pa-tr-inspector-row-copy"><strong>'+html(config.label)+'</strong><span>'+
-      (records.length?fmtInt.format(records.length)+(records.length===1?' actividad con mención territorial':' actividades con mención territorial'):'Sin registros específicos para esta zona')+
-      '</span></div><b class="pa-tr-inspector-count">'+fmtInt.format(records.length)+'</b></div>').join('');
-    const unique=[...new Map(related.map(r=>[r.id,r])).values()];
-    const details=unique.length?'<div class="pa-tr-inspector-activities"><strong>Actividades registradas</strong>'+
-      unique.slice(0,6).map(r=>'<button type="button" data-pa-tr-act-detail="'+html(r.id)+'" title="'+html(r.name)+'">'+
-      'Actividad '+html(r.id)+' <span aria-hidden="true">↗</span></button>').join('')+
-      (unique.length>6?'<small>'+fmtInt.format(unique.length-6)+' actividades adicionales en la fuente.</small>':'')+'</div>':
-      '<p class="pa-tr-inspector-empty-data">No hay actividades con mención expresa de esta zona en esta meta. Esto no significa que no existan intervenciones.</p>';
+    const rows=items.map(({config,records,active})=>
+      '<div class="pa-tr-inspector-row'+(active?' is-active':'')+'">'+
+      '<span class="pa-tr-inspector-swatch" style="background:'+html(config.color)+'" aria-hidden="true"></span>'+
+      '<strong class="pa-tr-inspector-category">'+html(config.label)+'</strong>'+
+      '<strong class="pa-tr-inspector-count" aria-label="'+fmtInt.format(records.length)+' registros: '+html(config.label)+'">'+
+      fmtInt.format(records.length)+'</strong></div>'
+    ).join('');
     target.innerHTML='<div class="pa-tr-inspector-selected">'+
-      '<div class="pa-tr-inspector-name"><span>'+trIcon('pin')+'</span><h4>'+html(label)+'</h4></div>'+
-      '<p class="pa-tr-inspector-explain">Referencia cartográfica. Una mención territorial no certifica la ubicación exacta ni la ejecución de una obra.</p>'+
-      '<div class="pa-tr-inspector-meta"><span>Meta '+html(state.current)+' · '+html(state.year)+'</span><span>'+
-      state.territoryThemeActive.size+' de '+items.length+' capas activas</span></div>'+
-      '<div class="pa-tr-inspector-rows">'+rows+'</div>'+details+
-      '<p class="pa-tr-inspector-caveat">No se calcula avance porcentual ni población beneficiaria específica de la vereda sin datos desagregados verificables.</p></div>';
+      '<h4 class="pa-tr-inspector-place">'+html(label)+'</h4>'+
+      '<div class="pa-tr-inspector-meta">'+
+      '<strong>Meta '+html(state.current)+' · '+html(state.year)+'</strong>'+
+      '<strong>'+fmtInt.format(state.territoryThemeActive.size)+' de '+fmtInt.format(items.length)+' capas activas</strong>'+
+      '</div>'+
+      '<div class="pa-tr-inspector-rows">'+rows+'</div>'+
+      '</div>';
   }
   function trSelectMapFeature(label,feature,context){
     const name=String(label||window.TISubachoqueMap?.featureName(feature)||'Zona sin nombre').trim();
