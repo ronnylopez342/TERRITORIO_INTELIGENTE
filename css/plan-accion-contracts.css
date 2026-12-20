@@ -403,3 +403,156 @@
   text-align:center !important;
   font-size:12px !important;
 }
+
+/* Contratación 3.3 · Cronograma ejecutivo (propuesta 1).
+   Columnas Contrato / Estado + meses alineados; fechas del Excel original. */
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-charts > .pa-ct-gantt-exec {
+  grid-column:1 / -1!important;
+  padding:20px 20px 15px!important;
+  border:1px solid #367d94!important;
+  border-radius:14px!important;
+  background:#083548!important;
+  color:#f2fbff!important;
+  box-shadow:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;flex-wrap:wrap!important;margin-bottom:15px!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-top h3{
+  font-size:clamp(17px,1.35vw,24px)!important;line-height:1.2!important;
+  font-weight:900!important;margin:0!important;color:#f5fbff!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-legend{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:flex-end!important;gap:12px 22px!important;
+  font-size:clamp(11px,.82vw,14px)!important;color:#ecf6fa!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-legend span{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-legend i{
+  display:inline-block!important;width:22px!important;height:13px!important;
+  border-radius:5px!important;border:1px solid #ffffff40!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-legend i.is-initial{background:#18c979!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-legend i.is-extension{background:#ffc928!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-scroll{
+  max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;
+  overscroll-behavior-inline:contain!important;scrollbar-width:thin!important;
+  scrollbar-color:#397a92 transparent!important;border:1px solid #1b637b!important;
+  border-radius:10px!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-grid{
+  width:100%!important;min-width:930px!important;min-height:0!important;
+  display:block!important;background:#073649!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-header,
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-row{
+  display:grid!important;grid-template-columns:180px 138px minmax(0,1fr)!important;
+  align-items:stretch!important;margin:0!important;gap:0!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-header{
+  min-height:42px!important;background:#105064!important;
+  border-bottom:1px solid #3a8497!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-header>span{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  color:#f7fcff!important;font-weight:850!important;font-size:12px!important;
+  padding:10px 13px!important;border-right:1px solid #458599!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-calendar-head{
+  display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  align-items:stretch!important;width:100%!important;background:#105064!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-month{
+  display:grid!important;place-items:center!important;
+  text-align:center!important;color:#f7fcff!important;
+  font-size:clamp(10px,.75vw,13px)!important;font-weight:850!important;
+  border-right:1px solid #427c90!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-month:last-child{border-right:0!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-row{
+  min-height:52px!important;height:52px!important;
+  border-bottom:1px solid #226075!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-row:last-child{border-bottom:0!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-row:nth-child(odd){background:#0b4053!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-contract{
+  display:flex!important;align-items:center!important;width:100%!important;
+  border:0!important;border-right:1px solid #356f81!important;
+  border-radius:0!important;background:transparent!important;color:#f5fbff!important;
+  font-size:clamp(11px,.86vw,14px)!important;font-weight:800!important;
+  padding:0 13px!important;text-align:left!important;cursor:pointer!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;overflow:hidden!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-contract:hover{
+  background:#256a80!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  padding:4px 8px!important;border-right:1px solid #356f81!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state-chip{
+  display:inline-flex!important;align-items:center!important;gap:6px!important;
+  width:auto!important;max-width:100%!important;
+  padding:6px 9px!important;border-radius:100px!important;
+  font-weight:750!important;font-size:10px!important;line-height:1.2!important;
+  white-space:normal!important;overflow-wrap:break-word!important;
+  background:#486a79!important;color:#f8fcff!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state-chip::before{
+  content:""!important;width:6px!important;height:6px!important;
+  display:inline-block!important;flex:0 0 6px!important;border-radius:50%!important;
+  background:currentColor!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state-chip.is-running{background:#097d50!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state-chip.is-finished{background:#176c9f!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state-chip.is-liquidated{background:#72519d!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state-chip.is-suspended{background:#91670c!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-state-chip.is-cancelled{background:#983e47!important}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-track{
+  position:relative!important;min-width:0!important;height:100%!important;
+  background:repeating-linear-gradient(to right,transparent 0,transparent calc(8.333333% - 1px),#42859a65 calc(8.333333% - 1px),#42859a65 8.333333%)!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-bar{
+  display:block!important;position:absolute!important;top:17px!important;
+  height:17px!important;min-width:3px!important;
+  padding:0!important;border:1px solid #80f5ba88!important;
+  border-radius:8px!important;
+  background:#18c979!important;box-shadow:0 2px 7px #001e2280!important;
+  cursor:pointer!important;z-index:1!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-bar.is-selected{
+  outline:2px solid #e1fff3a6!important;outline-offset:2px!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-bar.is-extension{
+  background:#ffc928!important;border-color:#ffe68a!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-out{
+  display:inline-flex!important;align-items:center!important;height:100%!important;
+  padding:0 10px!important;color:#acc5d0!important;
+  font-size:10px!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-empty{
+  color:#c4e3ed!important;text-align:center!important;padding:16px 14px!important;
+  font-size:12px!important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-source{
+  color:#b5d3df!important;font-size:clamp(10px,.78vw,12px)!important;
+  margin:12px 0 0!important;line-height:1.45!important;
+}
+@media(max-width:740px){
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-charts > .pa-ct-gantt-exec {
+    padding:15px 10px!important;
+  }
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-top {
+    align-items:flex-start!important;
+  }
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-gantt-exec .pa-ct-exec-legend {
+    justify-content:flex-start!important;
+  }
+}
