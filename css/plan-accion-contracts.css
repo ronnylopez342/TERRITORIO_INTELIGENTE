@@ -202,3 +202,102 @@
 #desarrollo-accion .pa-ct-evidence-crosscheck button{background:#137953;color:#fff;border:0;border-radius:5px;padding:8px 12px;cursor:pointer;font-weight:750;font-size:12px}
 #desarrollo-accion .pa-ct-evidence-crosscheck button:hover{background:#09583e}
 #desarrollo-accion .pa-ct-evidence-crosscheck button:focus-visible{outline:3px solid #f7ba30;outline-offset:2px}
+
+
+/* RESTAURACIÓN CONTRACTUAL 3.3 — KPI y gráficas visibles en el resumen,
+   manteniendo el detalle lateral y los datos originales del Excel. */
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-dashboard > .pa-ct-stats {
+  display: grid !important;
+  grid-template-columns: repeat(6,minmax(0,1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 8px 0 16px !important;
+  min-width: 0 !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-dashboard > .pa-ct-stats .pa-ct-stat {
+  display:flex !important;
+  align-items:center !important;
+  min-height:92px !important;
+  padding:13px 10px !important;
+  border:1px solid #457c91 !important;
+  border-radius:10px !important;
+  background:#124759 !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-dashboard > .pa-ct-stats .pa-ct-stat :is(strong,small) {
+  display:block !important;
+  color:#f5fcff !important;
+  opacity:1 !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-dashboard > .pa-ct-stats .pa-ct-stat strong {
+  font-size:clamp(17px,1.36vw,24px) !important;
+  line-height:1.23 !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-charts {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:12px !important;
+  width:100% !important;
+  min-width:0 !important;
+  overflow:visible !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-charts > .pa-ct-card {
+  display:block !important;
+  min-width:0 !important;
+  min-height:230px !important;
+  overflow:visible !important;
+  border:1px solid #467c92 !important;
+  border-radius:10px !important;
+  padding:15px !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-charts > .pa-ct-gantt {
+  grid-column:1 / -1 !important;
+  min-height:178px !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-bottom {
+  display:grid !important;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) !important;
+  gap:12px !important;
+  margin-top:13px !important;
+  min-width:0 !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-bottom > .pa-ct-card {
+  display:block !important;
+  min-width:0 !important;
+  border:1px solid #467c92 !important;
+  border-radius:10px !important;
+  padding:14px !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-table-panel {
+  display:block !important;
+  margin-top:14px !important;
+  border:1px solid #467c92 !important;
+  border-radius:10px !important;
+}
+@media (max-width:1320px) {
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-dashboard > .pa-ct-stats {
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-charts {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:1000px) {
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-bottom {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-rubro {
+    grid-column:1 / -1 !important;
+  }
+}
+@media (max-width:730px) {
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-dashboard > .pa-ct-stats {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-charts,
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-bottom {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-main .pa-ct-rubro {
+    grid-column:auto !important;
+  }
+}
