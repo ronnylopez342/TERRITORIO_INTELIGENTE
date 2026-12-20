@@ -348,3 +348,58 @@
    grid-template-columns:minmax(0,1fr) !important;
  }
 }
+
+
+/* 3.3 Contratación: acciones SECOP sin heredar el footer global negro. */
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-detail-inner .pa-ct-detail-actions {
+  display:flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:8px !important;
+  min-height:55px !important;
+  height:auto !important;
+  margin:10px 0 0 !important;
+  padding:10px 12px !important;
+  background:#123e52 !important;
+  background-image:none !important;
+  border:1px solid #39788f !important;
+  border-radius:9px !important;
+  box-shadow:none !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-detail-inner .pa-ct-detail-actions a {
+  display:inline-flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  flex:0 1 260px !important;
+  min-width:0 !important;
+  min-height:39px !important;
+  gap:8px !important;
+  padding:9px 13px !important;
+  background:#1b6077 !important;
+  background-image:none !important;
+  color:#f5fbff !important;
+  border:1px solid #4c91a7 !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+  font-size:12px !important;
+  line-height:1.3 !important;
+  text-align:center !important;
+  font-weight:750 !important;
+  text-decoration:none !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-detail-inner .pa-ct-detail-actions a:hover,
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-detail-inner .pa-ct-detail-actions a:focus-visible {
+  background:#287a93 !important;
+  border-color:#81cadc !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-detail-inner .pa-ct-detail-actions svg {
+  width:16px !important;
+  height:16px !important;
+  flex:0 0 auto !important;
+}
+#desarrollo-accion.pa-mounted .pa-contract-mode .pa-ct-detail-inner .pa-ct-detail-actions .pa-ct-detail-no-link{
+  color:#d5eaf2 !important;
+  text-align:center !important;
+  font-size:12px !important;
+}
