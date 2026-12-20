@@ -1403,6 +1403,10 @@
       if(seq!==trInitSequence||!host.isConnected){instance.destroy();return;}
       trMap=instance;trMapLayers={municipio:true,veredas:true};
       instance.setDocumentaryData(territorialBundle(),[...state.territoryThemeActive]);
+      // Retirar completamente las etiquetas editoriales del visor de esta meta.
+      // El motor compartido conserva sus etiquetas en los demás mapas.
+      host.querySelectorAll('.ti-ed-georeference,.ti-ed-source,.ti-ed-evidence-alert')
+        .forEach(label=>label.remove());
       updateMainThematicNotes();
       const geos=await Promise.all([engine.getGeo('municipio'),engine.getGeo('veredas')]);
       if(seq!==trInitSequence)return;
