@@ -2070,7 +2070,7 @@
     if(state.year==='2027')return `<div class="pa-ig-meta"><div class="pa-ig-number"><small>Meta</small><strong>${m.id}</strong></div><div class="pa-ig-meta-text"><h2>${html(m.name)}</h2><p>Sin base de contratación de 2027.</p></div><span class="pa-state-chip pa-ig-state pa-state-unavailable">Sin datos contractuales</span></div>`;
     return igMetaHeader(m,infoRecord());
   }
-  function ctSwitchMeta(){const arr=metas().length?metas():(state.data?.periods?.['2025']?.metas||[]);return `<div class="pa-ct-meta-switch"><label for="pa-ct-meta-select">Consultar otra meta<select id="pa-ct-meta-select">${arr.map(m=>`<option value="${m.id}" ${m.id===state.current?'selected':''}>${m.id} · ${html(m.name).slice(0,66)}</option>`).join('')}</select></label>${!state.ctPanelOpen?'<button type="button" class="pa-ct-open" data-pa-ct-open>Mostrar detalle del contrato</button>':''}<span class="pa-ct-datasource">Fuente: contratos de inversión de ${state.year} · Vinculación por número de meta registrado</span></div>`;}
+  function ctSwitchMeta(){return `<div class="pa-ct-meta-switch">${!state.ctPanelOpen?'<button type="button" class="pa-ct-open" data-pa-ct-open>Mostrar detalle del contrato</button>':''}<span class="pa-ct-datasource">Fuente: contratos de inversión de ${state.year} · Vinculación por número de meta registrado</span></div>`;}
   function ctSummary(list){
     const sum=key=>list.reduce((v,c)=>v+(isNumeric(c[key])?c[key]:0),0);
     const valid=key=>list.some(c=>isNumeric(c[key]));
