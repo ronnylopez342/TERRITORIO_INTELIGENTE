@@ -912,3 +912,61 @@
   width: 0 !important;
   height: 0 !important;
 }
+
+
+/* TERRITORIO 3.3 — mostrar las cinco capas completas sin scroll interno.
+   La columna del mapa comparte la altura natural del inspector; se conserva
+   la legibilidad de las tarjetas y el scroll normal de toda la pagina. */
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspection-layout {
+  align-items: stretch !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspection-map .pa-tr-map-frame {
+  height: clamp(710px, 78vh, 890px) !important;
+  min-height: 710px !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-primary-map.pa-tr-expanded .pa-tr-inspector {
+  height: auto !important;
+  min-height: clamp(710px, 78vh, 890px) !important;
+  max-height: none !important;
+  overflow: visible !important;
+  gap: 12px !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-content {
+  flex: 1 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  scrollbar-width: none !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-selected {
+  gap: 13px !important;
+  padding: 4px 1px !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-rows {
+  gap: 8px !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row.is-active {
+  min-height: 61px !important;
+  padding: 10px 12px !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-meta {
+  padding: 12px 13px !important;
+  gap: 7px 12px !important;
+}
+@media (max-width: 1060px) {
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspection-map .pa-tr-map-frame {
+    height: clamp(400px, 58vh, 660px) !important;
+    min-height: 400px !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector,
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-primary-map.pa-tr-expanded .pa-tr-inspector {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-content {
+    max-height: none !important;
+  }
+}
