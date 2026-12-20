@@ -1206,7 +1206,7 @@
     const rows=items.map(({config,records,active})=>'<div class="pa-tr-inspector-row'+(active?' is-active':'')+'">'+
       '<span class="pa-tr-inspector-swatch" style="background:'+html(config.color)+'"></span>'+
       '<div class="pa-tr-inspector-row-copy"><strong>'+html(config.label)+'</strong><span>'+
-      (records.length?fmtInt.format(records.length)+' actividad(es) con mención territorial':'Sin registros específicos para esta zona')+
+      (records.length?fmtInt.format(records.length)+(records.length===1?' actividad con mención territorial':' actividades con mención territorial'):'Sin registros específicos para esta zona')+
       '</span></div><b class="pa-tr-inspector-count">'+fmtInt.format(records.length)+'</b></div>').join('');
     const unique=[...new Map(related.map(r=>[r.id,r])).values()];
     const details=unique.length?'<div class="pa-tr-inspector-activities"><strong>Actividades registradas</strong>'+
