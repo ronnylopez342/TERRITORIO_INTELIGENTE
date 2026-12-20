@@ -563,3 +563,26 @@
 #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-after a {
   color: #91e1f3 !important;
 }
+
+
+/* 3.3 Territorio: fondo cartografico azulado. Solo para el visor de la meta,
+   sin cambiar otros mapas, geometria, zoom, controles ni nombres. */
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-frame,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-frame:has(.ti-ed-map),
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-canvas.ti-ed-map,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .ti-ed-map,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .ti-ed-map .ti-ed-frame,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .ti-ed-map .ti-ed-canvas,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .ti-ed-map .ti-ed-canvas.leaflet-container {
+  background: #d7eaf3 !important;
+  background-color: #d7eaf3 !important;
+  background-image: none !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .ti-ed-georeference,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .ti-ed-source,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .ti-ed-evidence-alert {
+  display: none !important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-after {
+  justify-content: flex-end !important;
+}
