@@ -793,3 +793,110 @@
     max-height:550px!important;
   }
 }
+
+
+/* INSPECTOR COMPACTO 3.3 — lectura limpia: vereda, meta, capas y cinco conteos.
+   No se muestran notas técnicas, avisos de ausencia ni botones de detalle. */
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector {
+  gap:18px!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-content {
+  overflow-y:auto!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-selected {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:19px!important;
+  min-width:0!important;
+  padding:6px 1px!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector .pa-tr-inspector-place {
+  margin:3px 0 2px!important;
+  color:#fff!important;
+  font-size:clamp(25px,2vw,35px)!important;
+  font-weight:900!important;
+  line-height:1.18!important;
+  letter-spacing:-.018em!important;
+  overflow-wrap:anywhere!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector .pa-tr-inspector-meta {
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:wrap!important;
+  gap:12px 14px!important;
+  margin:0!important;
+  padding:15px 13px!important;
+  border:1px solid #34899e!important;
+  border-radius:11px!important;
+  background:#0e526a!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-meta>strong {
+  color:#fff!important;
+  font-size:clamp(16px,1.15vw,20px)!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+  letter-spacing:-.015em!important;
+  white-space:normal!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-rows {
+  gap:11px!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row.is-active {
+  min-height:64px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:11px!important;
+  padding:12px 13px!important;
+  background:#15546d!important;
+  border:1px solid #347f97!important;
+  border-radius:11px!important;
+  box-sizing:border-box!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row.is-active {
+  border-color:#78c9df!important;
+  background:#1b657b!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-swatch {
+  width:15px!important;
+  height:15px!important;
+  flex:0 0 15px!important;
+  border-radius:5px!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-category {
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:#fff!important;
+  font-size:clamp(13px,1.04vw,16px)!important;
+  font-weight:850!important;
+  line-height:1.27!important;
+  overflow-wrap:break-word!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-count {
+  min-width:43px!important;
+  height:38px!important;
+  flex:0 0 auto!important;
+  padding:4px 9px!important;
+  border-radius:9px!important;
+  font-size:clamp(17px,1.24vw,23px)!important;
+  font-weight:900!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-empty {
+  min-height:52%!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+@media(max-width:1060px){
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-selected {
+    gap:15px!important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row {
+    min-height:58px!important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-meta>strong {
+    font-size:18px!important;
+  }
+}
