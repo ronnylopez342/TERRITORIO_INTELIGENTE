@@ -970,3 +970,55 @@
     max-height: none !important;
   }
 }
+
+
+/* Territorio 3.3: las cinco tarjetas de lectura territorial crecen de forma
+   equitativa hasta ocupar toda la altura disponible del panel. Sin scroll. */
+@media (min-width:1061px) {
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector,
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-primary-map.pa-tr-expanded .pa-tr-inspector {
+    height: clamp(710px, 78vh, 890px) !important;
+    min-height: 710px !important;
+    overflow: hidden !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-selected {
+    display: grid !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+    align-content: stretch !important;
+    gap: clamp(12px, 1.6vh, 18px) !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-rows {
+    display: grid !important;
+    grid-template-rows: repeat(5, minmax(0, 1fr)) !important;
+    min-height: 0 !important;
+    gap: clamp(8px, 1vh, 12px) !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row,
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row.is-active {
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: clamp(11px, 1.1vh, 17px) 13px !important;
+  }
+}
+@media (max-width:1060px) {
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-selected {
+    height: auto !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-rows {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-row {
+    min-height: 72px !important;
+  }
+}
