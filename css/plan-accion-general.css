@@ -150,3 +150,38 @@
  #desarrollo-accion.pa-mounted .pa-ig-kpi-grid{grid-template-columns:1fr}
  #desarrollo-accion.pa-mounted .pa-ig-kpi-beneficiarios{grid-column:auto}
 }
+
+/* 3.3 Informacion General: las dos fichas principales comparten el ancho
+   completo del panel (50% y 50%). No se reserva una tercera columna vacia. */
+#desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  column-gap:clamp(12px,1.2vw,22px)!important;
+  row-gap:14px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid>.pa-ig-strategic,
+#desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid>.pa-ig-technical{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+  grid-column:auto!important;
+}
+#desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid .pa-ig-table{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:860px){
+  #desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  #desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid>.pa-ig-strategic,
+  #desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid>.pa-ig-technical{
+    height:auto!important;
+  }
+}
