@@ -900,3 +900,15 @@
     font-size:18px!important;
   }
 }
+
+/* 3.3 Territorio: desplazamiento del inspector sin barra visible */
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-content {
+  overflow-y: auto !important;
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* navegadores antiguos */
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-inspector-content::-webkit-scrollbar {
+  display: none !important; /* Chromium, Chrome, Edge y Safari */
+  width: 0 !important;
+  height: 0 !important;
+}
