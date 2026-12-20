@@ -301,7 +301,6 @@
       ['Meta Producto',inf?.metaName || m.name],
       ['Tipo de Meta Producto',inf?.metaType || m.type],
       ['Línea Base',inf?.baseline ?? m.base],
-      ['Fuente',inf?.source],
       ['Valor esperado cuatrienio',inf?.expected ?? m.expected]
     ]),'pa-ig-technical');
   }
@@ -379,7 +378,7 @@
   function generalDashboard(m){
     const inf=infoRecord();
     if(state.infoLoading){return '<div class="pa-ig-pending">Preparando la ficha oficial de Información General…</div>';}
-    return `<div class="pa-ig-dashboard"><div class="pa-ig-top-grid">${igStrategic(m,inf)}${igTechnical(m,inf)}${igChain(m,inf)}</div><div class="pa-ig-bottom-grid">${igTerritory(m)}${igKPIs(m,inf)}${igDocs(m)}</div><p class="pa-ig-method">${igSourceNote()} Los porcentajes y estados son los mismos de Resumen; los indicadores no equivalen necesariamente a avances físicos en unidades.</p></div>`;
+    return `<div class="pa-ig-dashboard"><div class="pa-ig-top-grid">${igStrategic(m,inf)}${igTechnical(m,inf)}${igChain(m,inf)}</div><div class="pa-ig-bottom-grid">${igTerritory(m)}${igKPIs(m,inf)}${igDocs(m)}</div></div>`;
   }
   function generalResults(){
     if(state.loading)return tabMarkup(null)+`<div class="pa-empty"><h2>Cargando registros de Información General…</h2><p>Preparando los datos de los Excel.</p></div>`;
