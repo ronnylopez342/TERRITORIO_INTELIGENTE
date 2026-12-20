@@ -482,3 +482,60 @@
     max-width:90%;
   }
 }
+
+
+/* 3.3 Territorio — visor único de ancho completo. Retira la vieja
+   distribución a dos columnas y da al mapa toda el área de la pestaña. */
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-upper,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-col,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-primary-map{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-upper{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto!important;
+  gap:0!important;
+  align-items:stretch!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-col{
+  display:block!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-primary-map{
+  display:flex!important;
+  flex-direction:column!important;
+  margin:0!important;
+  padding:clamp(10px,1.25vw,20px)!important;
+  gap:clamp(10px,1vw,16px)!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-frame{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:clamp(520px,72vh,940px)!important;
+  min-height:520px!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-theme-toolbar,
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-after{
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+#desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-primary-map.pa-tr-expanded .pa-tr-map-frame{
+  height:clamp(660px,86vh,1100px)!important;
+}
+@media(max-width:700px){
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-map-frame{
+    height:clamp(410px,62vh,700px)!important;
+    min-height:410px!important;
+  }
+  #desarrollo-accion.pa-mounted .pa-territory-mode .pa-tr-dashboard--full-map .pa-tr-primary-map.pa-tr-expanded .pa-tr-map-frame{
+    height:clamp(510px,77vh,830px)!important;
+  }
+}
