@@ -138,3 +138,89 @@
     margin-bottom: 7px !important;
   }
 }
+
+
+/* 3.3 Resumen: restituir tabla visible inmediatamente debajo de las dos
+   gráficas. La tabla utiliza la misma meta/año que Actividades y permite
+   desplazamiento horizontal; nunca oculta filas tras scroll vertical. */
+#desarrollo-accion.pa-mounted .pa-dashboard-cards>.pa-row-table[data-pa-summary-activities]{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:0!important;
+  visibility:visible!important;
+  opacity:1!important;
+  margin:2px 0 16px!important;
+  padding:0!important;
+}
+#desarrollo-accion.pa-mounted .pa-row-table[data-pa-summary-activities]>.pa-activity-card{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+  padding:clamp(15px,1.3vw,22px)!important;
+}
+#desarrollo-accion.pa-mounted .pa-row-table[data-pa-summary-activities]>.pa-activity-card>h3{
+  margin:0 0 13px!important;
+  font-size:clamp(17px,1.4vw,23px)!important;
+  line-height:1.35!important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-activities-intro{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  gap:12px;min-width:0;margin:0 0 14px;
+  padding:11px 14px;border-radius:9px;
+  background:rgba(118,203,218,.10);
+  border:1px solid rgba(126,210,224,.25);
+}
+#desarrollo-accion.pa-mounted .pa-summary-activities-intro>div{
+  display:flex;flex-direction:column;gap:4px;min-width:0;
+}
+#desarrollo-accion.pa-mounted .pa-summary-activities-intro strong{
+  font-size:clamp(13px,1.06vw,16px);font-weight:850;line-height:1.3;
+}
+#desarrollo-accion.pa-mounted .pa-summary-activities-intro span:not(.pa-summary-activities-count){
+  font-size:clamp(11px,.87vw,13px);line-height:1.4;opacity:.83;
+}
+#desarrollo-accion.pa-mounted .pa-summary-activities-count{
+  display:inline-flex;align-items:center;justify-content:center;
+  white-space:nowrap;font-weight:850;line-height:1.2;
+  padding:9px 13px;border:1px solid #e0bb36;
+  border-radius:8px;background:#ffd33e;color:#0b3145;
+}
+#desarrollo-accion.pa-mounted .pa-row-table[data-pa-summary-activities] .pa-table-wrap{
+  display:block!important;
+  width:100%!important;max-width:100%!important;
+  min-height:0!important;height:auto!important;
+  max-height:none!important;
+  overflow-x:auto!important;
+  overflow-y:auto!important;
+  scrollbar-width:thin!important;
+  -webkit-overflow-scrolling:touch;
+  border-radius:9px!important;
+}
+#desarrollo-accion.pa-mounted .pa-row-table[data-pa-summary-activities] .pa-act-table{
+  width:100%!important;
+  min-width:880px!important;
+  table-layout:auto!important;
+}
+#desarrollo-accion.pa-mounted .pa-row-table[data-pa-summary-activities] .pa-act-table th{
+  position:sticky;top:0;z-index:1;
+}
+#desarrollo-accion.pa-mounted .pa-summary-activities-note{
+  margin:12px 0 0!important;
+  font-size:11px;line-height:1.5;opacity:.8;
+}
+@media(max-width:750px){
+  #desarrollo-accion.pa-mounted .pa-row-table[data-pa-summary-activities]>.pa-activity-card{
+    padding:13px!important;
+  }
+  #desarrollo-accion.pa-mounted .pa-summary-activities-intro{
+    align-items:flex-start;padding:10px;
+  }
+}
