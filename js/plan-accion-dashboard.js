@@ -1443,10 +1443,10 @@
     try{
       const engine=window.TISubachoqueMap;
       if(!engine)throw Error('No se encontró el motor cartográfico compartido');
-      const instance=await engine.mount(host,{onSelect:(label,feature)=>{
-        const m=selected(),place=m?trMatchedPlace(feature,m):null;
-        if(place)trSelectPlace(place.key,false);
-      }});
+      const instance=await engine.mount(host,{
+        externalInfoPanel:true,
+        onSelect:(label,feature,context)=>trSelectMapFeature(label,feature,context)
+      });
       if(!instance)return;
       if(seq!==trInitSequence||!host.isConnected){instance.destroy();return;}
       trMap=instance;trMapLayers={municipio:true,veredas:true};
@@ -1456,6 +1456,7 @@
       host.querySelectorAll('.ti-ed-georeference,.ti-ed-source,.ti-ed-evidence-alert')
         .forEach(label=>label.remove());
       updateMainThematicNotes();
+      if(state.territorySelectedLabel){trMap.select(state.territorySelectedLabel);trRenderInspector();}
       const geos=await Promise.all([engine.getGeo('municipio'),engine.getGeo('veredas')]);
       if(seq!==trInitSequence)return;
       trGeoData={municipio:geos[0],veredas:geos[1]};
@@ -1470,14 +1471,11 @@
     if(button)button.disabled=false;
   }
   function trSelectPlace(key,withScroll){
-    state.territorySelected=key;
-    panel.querySelectorAll('[data-pa-tr-place]').forEach(button=>{const selected=button.dataset.paTrPlace===key;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));});
-    const popupPlace=trPlaceData(selected()).places.find(p=>p.key===key);
-    let info=panel.querySelector('.pa-tr-selected-info');
-    if(!info){info=document.createElement('div');info.className='pa-tr-selected-info';panel.querySelector('.pa-tr-places')?.appendChild(info);}
-    if(info&&popupPlace)info.innerHTML=`<strong>${html(popupPlace.label)}</strong><span>${popupPlace.activities.map(a=>`<button type="button" data-pa-tr-act-detail="${html(a.n)}">Actividad ${html(a.n)} ↗</button>`).join(' · ')} · mención territorial, no punto exacto de obra.</span>`;
-    if(trMap&&popupPlace)trMap.focus(popupPlace.label,true);
-    if(withScroll)panel.querySelector('.pa-tr-primary-map')?.scrollIntoView({behavior:'smooth',block:'center'});
+    const place=trPlaceData(selected()).places.find(p=>p.key===key);
+    if(!place)return;
+    trSelectMapFeature(place.label);
+    trMap?.select(place.label);
+    if(withScroll)panel.querySelector('.pa-tr-inspector')?.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   function trChangeBasemap(){trMap?.toggleLayerPanel();}
   function trToggleLayer(kind,enabled){trMap?.toggle(kind,enabled);}
@@ -2258,7 +2256,7 @@
     if(state.activeTab==='observations'&&currentYear()&&!state.list&&!state.obLoaded&&!state.obLoading&&!state.obError)obLoad();
     if(preserveFocus&&id){const replacement=panel.querySelector('#'+id);if(replacement){replacement.focus({preventScroll:true});try{replacement.setSelectionRange(sel,selEnd)}catch{}}}
   }
-  function focusMeta(id){const found=metas().find(m=>m.id===id);if(!found)return;state.current=found.id;state.territoryThemeActive.clear();state.list=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.listCategory='all';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();const header=panel.querySelector('.pa-context-heading, .pa-ig-meta');header?.scrollIntoView({behavior:'smooth',block:'start'});}
+  function focusMeta(id){const found=metas().find(m=>m.id===id);if(!found)return;state.current=found.id;state.territoryThemeActive.clear();state.list=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.listCategory='all';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();const header=panel.querySelector('.pa-context-heading, .pa-ig-meta');header?.scrollIntoView({behavior:'smooth',block:'start'});}
   function searchAction(){
     if(!currentYear()){state.list=false;refresh();return;}
     const rawNum=state.qNumber.trim(),rawWord=normalizeQuery(state.qKeyword);
@@ -2279,7 +2277,7 @@
       if(themeInput.checked)state.territoryThemeActive.add(kind);
       else state.territoryThemeActive.delete(kind);
       trMap?.setDocumentaryVisibility(kind,themeInput.checked);
-      updateMainThematicNotes();return;
+      updateMainThematicNotes();trRenderInspector();return;
     }
     const filterMap={'pa-act-filter-state':'status','pa-act-filter-owner':'owner','pa-act-filter-place':'place'};
     if(filterMap[ev.target.id]){state.activityFilters[filterMap[ev.target.id]]=ev.target.value;refresh();return;}
@@ -2297,7 +2295,7 @@
     if(!['pa-year-select','pa-ig-year-select','pa-act-year-select','pa-ph-year-select','pa-ph-table-year','pa-ben-year-select','pa-bu-year-select','pa-tr-year-select','pa-su-year-select','pa-ob-year-select','pa-ct-year-select'].includes(ev.target.id))return;
     state.year=ev.target.value;state.territoryThemeActive.clear();
     if(metas().length&&!metas().some(m=>m.id===state.current))state.current=metas()[0].id;
-    state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
+    state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
   });
   panel.addEventListener('click',ev=>{
     const visibleChooser=panel.querySelector('.pa-meta-chooser[open]');
