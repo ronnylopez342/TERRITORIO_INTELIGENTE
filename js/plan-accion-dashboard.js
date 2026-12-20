@@ -2083,17 +2083,43 @@
   function ctStatusChart(){const list=ctRecords(),n=list.length;let offset=0;const parts=ctStatusDefs.map(([key,label,color])=>{const count=list.filter(c=>c.statusKey===key).length;const start=offset;offset+=n?count/n*100:0;return {key,label,color,count,start,end:offset};});const active=parts.filter(p=>p.count>0),grad=n?'conic-gradient('+active.map(p=>`${p.color} ${p.start}% ${p.end}%`).join(',')+')':'conic-gradient(#dce6ee 0 100%)';return `<section class="pa-ct-card pa-ct-state-card"><h3>Estado de los contratos</h3><div class="pa-ct-donutrow"><div class="pa-ct-donut" style="background:${grad}"><div><strong>${n}</strong><small>Contratos</small></div></div><div class="pa-ct-legend">${(n?active:parts.slice(0,3)).map(p=>`<button type="button" data-pa-ct-filter-state="${p.key}" title="Filtrar: ${p.label}"><i style="background:${p.color}"></i><span>${p.label}</span><b>${p.count} ${n?'('+ctPercent(p.count,n)+')':''}</b></button>`).join('')}</div></div></section>`;}
   function ctSelectionChart(){const counts=new Map();for(const c of ctRecords()){const k=c.selection||'No registrada';counts.set(k,(counts.get(k)||0)+1);}const sorted=[...counts].sort((a,b)=>b[1]-a[1]),max=Math.max(1,...sorted.map(x=>x[1]));return `<section class="pa-ct-card pa-ct-selection"><h3>Modalidad de selección</h3>${sorted.length?sorted.slice(0,6).map(([s,n],i)=>`<button class="pa-ct-hbar" type="button" data-pa-ct-filter-selection="${html(s)}" title="${html(s)}: ${n} contratos"><span>${html(s)}</span><i><b style="width:${n/max*100}%;background:${ctColors[i%ctColors.length]}"></b></i><strong>${n}</strong></button>`).join(''):'<p class="pa-ct-note">No hay modalidades documentadas para esta meta.</p>'}</section>`;}
   function ctExecutionChart(){const list=ctRecords().filter(c=>isNumeric(c.value)),s=list.slice().sort((a,b)=>b.value-a.value).slice(0,5),max=Math.max(1,...s.map(c=>c.value));return `<section class="pa-ct-card pa-ct-execution"><h3>Valores por contrato</h3><p class="pa-ct-subline">Comparación de importes contractuales; no representa pagos ni ejecución porcentual.</p>${s.length?s.map(c=>`<button class="pa-ct-contractbar ${state.ctSelected===c.id?'selected':''}" type="button" data-pa-ct-contract="${html(c.id)}" title="${html(c.contract||c.process)}: ${ctMoney(c.value)}"><span>${html(c.contract||c.process||'Sin número')}</span><i><b style="width:${c.value/max*100}%"></b></i><strong>${ctShortMoney(c.value)}</strong></button>`).join(''):'<p class="pa-ct-note">No hay valores financieros verificables.</p>'}<p class="pa-ct-caption">La base no aporta importes de obligaciones o pagos por contrato para calcular su ejecución financiera.</p></section>`;}
-  function ctGantt(){const src=ctRecords(),selected=ctCurrent(),data=[...(selected?[selected]:[]),...src.filter(c=>c.id!==selected?.id)].filter(c=>c.started||c.signed).slice(0,5),yr=Number(state.year),start=Date.UTC(yr,0,1),end=Date.UTC(yr+1,0,1),days=end-start;
-    const head=months.map(x=>`<span>${x}</span>`).join('');
+  function ctGantt(){
+    const src=ctRecords(),selected=ctCurrent();
+    const data=[...(selected?[selected]:[]),...src.filter(c=>c.id!==selected?.id)]
+      .filter(c=>c.started||c.signed).slice(0,5);
+    const yr=Number(state.year),start=Date.UTC(yr,0,1),end=Date.UTC(yr+1,0,1),days=end-start;
+    const parse=v=>v?Date.parse(v+'T00:00:00Z'):NaN;
+    const head=months.map(label=>'<span class="pa-ct-exec-month" role="columnheader">'+html(label)+'</span>').join('');
     const rows=data.map(c=>{
-      const from=Date.parse((c.started||c.signed)+'T00:00:00Z'),last=Date.parse((c.ended||c.finalEnd||c.started||c.signed)+'T00:00:00Z'),final=c.finalEnd?Date.parse(c.finalEnd+'T00:00:00Z'):last;
-      if(!Number.isFinite(from)||!Number.isFinite(last))return '';
-      const first=Math.max(start,from),baseEnd=Math.min(end,Math.max(last,from+86400000)),newEnd=Math.min(end,Math.max(final,last));
-      let bars='';if(baseEnd>first){bars+=`<button type="button" data-pa-ct-contract="${html(c.id)}" class="pa-ct-gantt-bar ${state.ctSelected===c.id?'selected':''}" style="left:${100*(first-start)/days}%;width:${100*(baseEnd-first)/days}%" title="${html(c.contract||c.process)}: ${ctDate(c.started||c.signed)} — ${ctDate(c.ended)}"></button>`;}
-      if(final>last&&newEnd>Math.max(last,start)){const extStart=Math.max(start,last);bars+=`<button type="button" data-pa-ct-contract="${html(c.id)}" class="pa-ct-gantt-bar extension" style="left:${100*(extStart-start)/days}%;width:${100*(newEnd-extStart)/days}%" title="Prórroga documentada hasta ${ctDate(c.finalEnd)}"></button>`;}
-      return `<div class="pa-ct-gantt-row"><span title="${html(c.contract||c.process)}">${html(c.contract||c.process||'Contrato')}</span><div class="pa-ct-gantt-track">${bars||'<span class="pa-ct-gantt-out">Fuera de vigencia</span>'}</div></div>`;
+      const begin=parse(c.started||c.signed),lastRaw=parse(c.ended||c.finalEnd||c.started||c.signed),final=parse(c.finalEnd);
+      if(!Number.isFinite(begin)||!Number.isFinite(lastRaw))return '';
+      const from=Math.max(start,begin),to=Math.min(end,Math.max(lastRaw,begin+86400000));
+      const position=(a,b)=>'left:'+Math.max(0,100*(a-start)/days)+'%;width:'+Math.max(0,100*(b-a)/days)+'%';
+      const id=html(c.id),label=html(c.contract||c.process||'Contrato sin número'),title=html(c.contract||c.process||'');
+      let bars='';
+      if(to>from)bars+='<button type="button" data-pa-ct-contract="'+id+'" class="pa-ct-exec-bar'+(state.ctSelected===c.id?' is-selected':'')+'" style="'+position(from,to)+'" title="'+title+': '+ctDate(c.started||c.signed)+' — '+ctDate(c.ended||c.finalEnd)+'" aria-label="Plazo inicial. Ver detalle de '+title+'"></button>';
+      if(Number.isFinite(final)&&final>lastRaw){
+        const extFrom=Math.max(start,lastRaw),extTo=Math.min(end,final);
+        if(extTo>extFrom)bars+='<button type="button" data-pa-ct-contract="'+id+'" class="pa-ct-exec-bar is-extension" style="'+position(extFrom,extTo)+'" title="Prórroga registrada hasta '+ctDate(c.finalEnd)+'" aria-label="Prórroga registrada. Ver detalle de '+title+'"></button>';
+      }
+      const statusClass=['running','finished','liquidated','suspended','cancelled'].includes(c.statusKey)?c.statusKey:'unknown';
+      return '<div class="pa-ct-exec-row" role="row">'+
+        '<button type="button" class="pa-ct-exec-contract" data-pa-ct-contract="'+id+'" title="Ver detalle de '+label+'">'+label+'</button>'+
+        '<div class="pa-ct-exec-state" role="cell"><span class="pa-ct-exec-state-chip is-'+statusClass+'">'+html(ctStatusLabel(c.statusKey))+'</span></div>'+
+        '<div class="pa-ct-exec-track" role="cell">'+(bars||'<span class="pa-ct-exec-out">Sin vigencia en este año</span>')+'</div></div>';
     }).join('');
-    return `<section class="pa-ct-card pa-ct-gantt"><h3>Cronograma contractual · ${state.year}</h3><div class="pa-ct-gantt-legend"><span><i></i> Plazo inicial</span><span><i class="extension"></i> Prórroga verificada</span></div><div class="pa-ct-gantt-head"><span></span><div>${head}</div></div>${rows||'<p class="pa-ct-note">Sin fechas de inicio verificables.</p>'}<p class="pa-ct-caption">Contraste con el PAA pendiente de su versión oficial e identificadores de correspondencia. Las fechas son las registradas en el Excel.</p></section>`;
+    return '<section class="pa-ct-card pa-ct-gantt pa-ct-gantt-exec" aria-label="Cronograma contractual de '+state.year+'">'+
+      '<div class="pa-ct-exec-top"><h3>Cronograma contractual · '+state.year+'</h3>'+
+      '<div class="pa-ct-exec-legend" aria-label="Convenciones"><span><i class="is-initial" aria-hidden="true"></i> Plazo inicial</span>'+
+      '<span><i class="is-extension" aria-hidden="true"></i> Prórroga registrada</span></div></div>'+
+      '<div class="pa-ct-exec-scroll" role="region" aria-label="Tabla de vigencias contractuales" tabindex="0">'+
+      '<div class="pa-ct-exec-grid" role="table" aria-label="Contratos y plazos registrados">'+
+      '<div class="pa-ct-exec-header" role="row"><span role="columnheader">Contrato</span><span role="columnheader">Estado</span>'+
+      '<div class="pa-ct-exec-calendar-head" role="presentation">'+head+'</div></div>'+
+      (rows||'<p class="pa-ct-exec-empty">No hay fechas contractuales registradas para esta meta y vigencia.</p>')+
+      '</div></div>'+
+      '<p class="pa-ct-exec-source">Las fechas proceden del Excel de contratación. El contraste con el PAA está pendiente de su versión oficial y de identificadores de correspondencia.</p>'+
+      '</section>';
   }
   function ctSelect(id,label,values,active){return `<label>${label}<select id="${id}"><option value="all">Todos</option>${values.map(v=>`<option value="${html(v)}" ${v===active?'selected':''}>${html(id==='pa-ct-filter-state'?ctStatusLabel(v):v)}</option>`).join('')}</select></label>`;}
   function ctBarCharts(){return `<div class="pa-ct-charts">${ctStatusChart()}${ctSelectionChart()}${ctExecutionChart()}${ctGantt()}</div>`;}
