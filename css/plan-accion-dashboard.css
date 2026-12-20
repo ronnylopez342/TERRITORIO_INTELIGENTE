@@ -72,7 +72,7 @@
 #desarrollo-accion .pa-card-row{display:grid;gap:9px;min-width:0}
 #desarrollo-accion .pa-row-3{grid-template-columns:1fr 1.02fr 1.06fr}
 #desarrollo-accion .pa-row-mixed{grid-template-columns:1fr 1.08fr 1.03fr}
-#desarrollo-accion .pa-row-table{grid-template-columns:2.14fr .97fr}
+#desarrollo-accion .pa-row-table{grid-template-columns:minmax(0,1fr)}
 #desarrollo-accion .pa-card{padding:9px 11px 11px;border:1px solid #dbe3ec;border-radius:7px;background:#fff;color:#1a3557;min-width:0;overflow:hidden;min-height:188px}
 #desarrollo-accion .pa-card h3{font-size:clamp(12px,.95vw,15px)!important;font-weight:850!important;color:#1e3758!important;line-height:1.2!important;margin:0 0 10px!important}
 #desarrollo-accion .pa-progress-card{display:grid;grid-template-columns:minmax(105px,44%) minmax(0,1fr);gap:12px;align-items:center}

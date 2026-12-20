@@ -99,7 +99,7 @@ body:has(.app-view[data-view="desarrollo"].active #desarrollo-accion:not([hidden
 #desarrollo-accion.pa-mounted .pa-card-row{gap:10px!important}
 #desarrollo-accion.pa-mounted .pa-row-3{grid-template-columns:1fr 1.02fr 1.07fr!important}
 #desarrollo-accion.pa-mounted .pa-row-mixed{grid-template-columns:1fr 1.09fr 1.03fr!important}
-#desarrollo-accion.pa-mounted .pa-row-table{grid-template-columns:2.1fr 1fr!important}
+#desarrollo-accion.pa-mounted .pa-row-table{grid-template-columns:minmax(0,1fr)!important}
 #desarrollo-accion.pa-mounted .pa-card{
   min-height:202px!important;padding:13px 15px 14px!important;border-radius:7px!important;
   background:#fff!important;box-shadow:0 1px 2px #122d410b!important;

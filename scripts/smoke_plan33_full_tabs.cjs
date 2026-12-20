@@ -112,6 +112,11 @@ async function run(){
         assert.equal(await cards.count(),3,'Resumen muestra solo los dos avances y la tabla de actividades');
         assert.equal(await page.locator('#desarrollo-accion .pa-row-table>.pa-activity-card').count(),1,
           'Resumen conserva la tabla de actividades');
+        const tableRow=await page.locator('#desarrollo-accion .pa-row-table').boundingBox();
+        const activityCard=await page.locator('#desarrollo-accion .pa-row-table>.pa-activity-card').boundingBox();
+        assert.ok(tableRow&&activityCard,'La tabla de actividades debe estar visible en el Resumen');
+        assert.ok(activityCard.width>=tableRow.width-2,
+          'La tabla de actividades usa todo el ancho disponible');
         assert.equal(await page.locator('#desarrollo-accion .pa-method-note').count(),0,
           'Resumen omite el bloque inferior de Otras metas y criterios de lectura');
         assert.equal(await page.locator('#desarrollo-accion .pa-row-mixed, #desarrollo-accion .pa-docs-card, #desarrollo-accion .pa-gallery-dialog').count(),0,
