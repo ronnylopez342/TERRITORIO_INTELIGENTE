@@ -134,7 +134,7 @@
   if(!items.length)return `<div class="pa-act-nodata" role="status">Sin valores físicos programados y ejecutados comparables para la meta ${m.id} de ${state.year}. Consulta el detalle de Actividades.</div>`;
   const high=Math.max(100,...items.map(a=>a.progress/a.target*100));
   const yMax=Math.max(100,Math.ceil(high/25)*25);
-  const W=Math.max(740,items.length*88+115),H=255,L=52,T=16,B=52,R=14;
+  const W=Math.max(820,items.length*104+160),H=345,L=64,T=24,B=66,R=20;
   const h=H-T-B,band=(W-L-R)/items.length,barWidth=Math.min(29,band*.27),y=v=>T+h*(1-v/yMax);
   const lines=[0,.25,.5,.75,1].map(q=>{
     const value=yMax*q,yy=y(value);
@@ -207,7 +207,7 @@
     const gap=(high/power>4?power:power/2);
     const max=Math.max(gap,Math.ceil(high/gap)*gap);
     const nTicks=Math.min(7,Math.max(1,Math.round(max/gap)));
-    const W=800,H=248,L=132,R=16,T=14,B=60;
+    const W=880,H=335,L=150,R=20,T=22,B=78;
     const area=H-T-B,band=(W-L-R)/titles.length,bar=Math.min(75,band*.65);
     const y=v=>T+area*(1-Math.max(0,Math.min(max,v))/max);
     const grid=Array.from({length:nTicks+1},(_,i)=>{
