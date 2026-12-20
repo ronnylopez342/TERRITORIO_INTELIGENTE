@@ -1445,6 +1445,7 @@
       if(!engine)throw Error('No se encontró el motor cartográfico compartido');
       const instance=await engine.mount(host,{
         externalInfoPanel:true,
+        minZoomAtOverview:true,
         onSelect:(label,feature,context)=>trSelectMapFeature(label,feature,context)
       });
       if(!instance)return;
