@@ -142,6 +142,22 @@
       const outline=L.geoJSON(municipio,{renderer,interactive:false,style:{fill:false,weight:5,color:'#ffffff',opacity:1,lineCap:'round',lineJoin:'round'}});
       const boundary=municipio.features[0];
       let lastName='',disposed=false,ready=false,firstFit=false,userNavigated=false,lastFitWidth=0,lastFitHeight=0,overviewLayoutKey='';
+      // Solo la vista 3.3 Territorio limita el zoom de alejamiento al encuadre municipal.
+      const lockOverviewZoom=options.minZoomAtOverview===true;
+      let zoomOutButton=null;
+      function syncZoomOutButton(){
+        if(!lockOverviewZoom||!zoomOutButton)return;
+        const atFloor=map.getZoom()<=map.getMinZoom()+.001;
+        zoomOutButton.disabled=atFloor;
+        zoomOutButton.setAttribute('aria-disabled',String(atFloor));
+        zoomOutButton.title=atFloor?'Vista general: zoom mínimo alcanzado':'Reducir mapa';
+      }
+      function syncOverviewFloor(){
+        if(!lockOverviewZoom||!bounds.isValid())return;
+        const target=map.getBoundsZoom(bounds,false,L.point(10,10));
+        if(Number.isFinite(target))map.setMinZoom(Math.max(6,target));
+        syncZoomOutButton();
+      }
       let mapLayers={},mapMarkers=L.layerGroup().addTo(map);
       let labelGroup=L.layerGroup().addTo(map);
       const byName=new Map(),labels=[];
@@ -188,9 +204,13 @@
         // Automatic fit is repeated after a real container resize until the user
         // actively pans/zooms. Otherwise an initially small viewport leaves huge
         // whitespace when the activity map is opened or expanded.
+        // Desbloquear el nivel previo antes de recalcular el encuadre en otro tamaño.
+        if(lockOverviewZoom)map.setMinZoom(6);
         map.invalidateSize({pan:false});
         map.fitBounds(bounds,{padding:[5,5],animate:false});
+        if(lockOverviewZoom)map.setMinZoom(map.getZoom());
         map.setMaxBounds(bounds.pad(.1));
+        syncZoomOutButton();
         lastFitWidth=canvas.clientWidth;
         lastFitHeight=canvas.clientHeight;
         userNavigated=false;
@@ -562,7 +582,8 @@
         button.addEventListener('click',action);shell.append(button);return button;
       };
       addButton('+','Ampliar mapa',()=>{userNavigated=true;map.zoomIn();});
-      addButton('−','Reducir mapa',()=>{userNavigated=true;map.zoomOut();});
+      zoomOutButton=addButton('−','Reducir mapa',()=>{if(lockOverviewZoom&&map.getZoom()<=map.getMinZoom()+.001)return;userNavigated=true;map.zoomOut();});
+      syncZoomOutButton();
       addButton('⌖','Ver todo Subachoque',()=>fit());
       const panelButton=addButton('▧','Mostrar u ocultar capas',()=>{layerPanel.hidden=!layerPanel.hidden;panelButton.setAttribute('aria-expanded',String(!layerPanel.hidden));});
       panelButton.setAttribute('aria-expanded','false');
@@ -835,7 +856,7 @@
         getGeo:geo,
         destroy:()=>{if(disposed)return;disposed=true;resize.disconnect();map.off('zoomend moveend resize',reproject);map.remove();host.replaceChildren();instances.delete(host);}
       };
-      function reproject(){applyClip();updateLabelVisibility();}
+      function reproject(){applyClip();updateLabelVisibility();syncZoomOutButton();}
       map.on('zoomend moveend resize',reproject);
       // ResizeObserver matters for the full-size map (3.3 Territorio):
       // the host may expand after its initial Leaflet fit. Never keep the
@@ -846,13 +867,19 @@
         if(width<10||height<10)return;
         const changed=!firstFit||Math.abs(width-lastFitWidth)>3||Math.abs(height-lastFitHeight)>3;
         if(changed&&!userNavigated)fit();
-        else map.invalidateSize({pan:false});
+        else{
+          map.invalidateSize({pan:false});
+          if(changed)syncOverviewFloor();
+        }
         reproject();
       });
       // User-initiated navigation is retained across responsive resizes; the
       // "Ver todo Subachoque" control returns to automatic close framing.
-      canvas.addEventListener('wheel',()=>{userNavigated=true;},{passive:true});
-      canvas.addEventListener('pointerdown',()=>{userNavigated=true;},{passive:true});
+      canvas.addEventListener('wheel',event=>{
+        // Intentar alejarse más allá del mínimo no debe alterar el layout de nombres.
+        if(!lockOverviewZoom||event.deltaY<0||map.getZoom()>map.getMinZoom()+.001)userNavigated=true;
+      },{passive:true});
+      canvas.addEventListener('pointerdown',()=>{if(!lockOverviewZoom)userNavigated=true;},{passive:true});
       canvas.addEventListener('keydown',event=>{
         if(['+','-','=','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))
           userNavigated=true;
