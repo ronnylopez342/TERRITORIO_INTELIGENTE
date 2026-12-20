@@ -112,6 +112,10 @@ async function run(){
         assert.equal(await cards.count(),3,'Resumen muestra solo los dos avances y la tabla de actividades');
         assert.equal(await page.locator('#desarrollo-accion .pa-row-table>.pa-activity-card').count(),1,
           'Resumen conserva la tabla de actividades');
+        const summaryNote=await page.locator('#desarrollo-accion .pa-method-note').innerText();
+        assert.doesNotMatch(summaryNote,/Fuente:/,'Resumen omite el bloque Fuente');
+        assert.match(summaryNote,/Otras metas:/,'Resumen conserva el contexto de otras metas');
+        assert.match(summaryNote,/Criterios de lectura:/,'Resumen conserva los criterios de lectura');
         assert.equal(await page.locator('#desarrollo-accion .pa-row-mixed, #desarrollo-accion .pa-docs-card, #desarrollo-accion .pa-gallery-dialog').count(),0,
           'Resumen no muestra personas, mapa, producto/fotos ni documentos destacados');
       }
