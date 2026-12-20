@@ -1316,7 +1316,10 @@
     return trCard('Mapas y datos del territorio',body,'pa-tr-downloads');
   }
   function trDashboard(m){
-    return `<div class="pa-tr-dashboard"><div class="pa-tr-upper"><div class="pa-tr-map-col">${trMapPanel(m)}</div><div class="pa-tr-data-col">${trCoverageStats(m)}${trDetailTable(m)}</div></div><div class="pa-tr-lower">${trGallery(m)}${trCoverageDonut(m)}${trDownloads(m)}</div><p class="pa-tr-source"><strong>Fuente de actividades y ubicaciones:</strong> ${html(currentYear()?.source||'Excel del Plan de Acción')} · ${state.year==='2026'?'Corte: tercer trimestre de 2026.':'Vigencia 2025.'} La información geográfica oficial sirve como referencia municipal y veredal; no demuestra coordenadas exactas de intervenciones. Las cifras del ejemplo visual no se trasladaron al tablero.</p></div>`;
+    // Territorio es una vista cartográfica de ancho completo. Las capas,
+    // controles y su estado permanecen dentro del panel del mapa.
+    // Las tablas auxiliares y la nota de fuente ya no ocupan esta pestaña.
+    return `<div class="pa-tr-dashboard pa-tr-dashboard--full-map"><div class="pa-tr-upper"><div class="pa-tr-map-col">${trMapPanel(m)}</div></div></div>`;
   }
   function trResults(){
     if(state.loading)return tabMarkup(null)+'<div class="pa-empty"><h2>Cargando Territorio…</h2></div>';
