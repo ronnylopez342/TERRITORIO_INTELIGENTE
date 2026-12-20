@@ -1174,16 +1174,10 @@
       '<div id="pa-tr-map" class="pa-tr-map-canvas" data-ti-map="territory" data-ti-map-manual="1" role="region"'+
       ' aria-label="Mapa maestro territorial con capas documentales combinables"></div>'+
       '<div class="pa-tr-map-fallback" id="pa-tr-map-fallback" role="status">Cargando cartografía…</div>'+
-      controls+'<div class="pa-tr-map-bottom">'+trIcon('info')+
-      '<span>Base vectorial WGS84. Capas del Excel, sin puntos de obras inventados.</span></div></div>';
-    const layers='<div class="pa-tr-theme-toolbar"><div class="pa-tr-theme-heading"><strong>Capas de información</strong>'+
-      '<span>Selecciona una o varias para superponerlas en este mismo mapa.</span></div>'+
-      '<div class="pa-tr-theme-chips" role="group" aria-label="Capas temáticas">'+choices+'</div>'+
-      '<p class="pa-tr-theme-status" id="pa-tr-theme-status" role="status">Mapa base · sin capas temáticas activas.</p>'+
-      '<p class="pa-tr-theme-quality" id="pa-tr-theme-quality">Contrastando información territorial…</p></div>';
-    const after='<div class="pa-tr-map-after"><span>Subachoque · Cundinamarca · DIVIPOLA 25769</span>'+
-      '<span class="pa-tr-map-status" id="pa-tr-map-status">Cartografía de referencia WGS84</span>'+
-      '<a href="#data?seccion=data-explorando">Abrir mapa completo ↗</a></div>';
+      controls+'</div>';
+    const layers='<div class="pa-tr-theme-toolbar"><div class="pa-tr-theme-heading"><strong>Capas de información</strong></div>'+
+      '<div class="pa-tr-theme-chips" role="group" aria-label="Capas temáticas">'+choices+'</div></div>';
+    const after='<div class="pa-tr-map-after"><a href="#data?seccion=data-explorando">Abrir mapa completo ↗</a></div>';
     return trCard('Mapa de Intervenciones de la Meta',map+layers+after,'pa-tr-primary-map');
   }
   function trCoverageStats(m){
