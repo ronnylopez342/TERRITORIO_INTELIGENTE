@@ -171,6 +171,12 @@
   box-sizing:border-box!important;
   grid-column:auto!important;
 }
+#desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid>.pa-ig-chain-card{
+  grid-column:1 / -1!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
 #desarrollo-accion.pa-mounted .pa-general-mode .pa-ig-top-grid .pa-ig-table{
   width:100%!important;
   min-width:0!important;
