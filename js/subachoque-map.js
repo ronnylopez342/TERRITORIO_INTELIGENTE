@@ -154,6 +154,8 @@
       }
       function syncOverviewFloor(){
         if(!lockOverviewZoom||!bounds.isValid())return;
+        // Recalcular el mínimo incluso si el visor se vuelve más pequeño.
+        map.setMinZoom(6);
         const target=map.getBoundsZoom(bounds,false,L.point(10,10));
         if(Number.isFinite(target))map.setMinZoom(Math.max(6,target));
         syncZoomOutButton();
@@ -581,8 +583,8 @@
         const button=node('button','ti-ed-tool',value);button.type='button';button.title=title;button.setAttribute('aria-label',title);
         button.addEventListener('click',action);shell.append(button);return button;
       };
-      addButton('+','Ampliar mapa',()=>{userNavigated=true;map.zoomIn();});
-      zoomOutButton=addButton('−','Reducir mapa',()=>{if(lockOverviewZoom&&map.getZoom()<=map.getMinZoom()+.001)return;userNavigated=true;map.zoomOut();});
+      addButton('+','Ampliar mapa',()=>{userNavigated=true;map.zoomIn();syncZoomOutButton();});
+      zoomOutButton=addButton('−','Reducir mapa',()=>{if(lockOverviewZoom&&map.getZoom()<=map.getMinZoom()+.001)return;userNavigated=true;map.zoomOut();syncZoomOutButton();});
       syncZoomOutButton();
       addButton('⌖','Ver todo Subachoque',()=>fit());
       const panelButton=addButton('▧','Mostrar u ocultar capas',()=>{layerPanel.hidden=!layerPanel.hidden;panelButton.setAttribute('aria-expanded',String(!layerPanel.hidden));});
@@ -856,7 +858,7 @@
         getGeo:geo,
         destroy:()=>{if(disposed)return;disposed=true;resize.disconnect();map.off('zoomend moveend resize',reproject);map.remove();host.replaceChildren();instances.delete(host);}
       };
-      function reproject(){applyClip();updateLabelVisibility();syncZoomOutButton();}
+      function reproject(){syncZoomOutButton();applyClip();updateLabelVisibility();}
       map.on('zoomend moveend resize',reproject);
       // ResizeObserver matters for the full-size map (3.3 Territorio):
       // the host may expand after its initial Leaflet fit. Never keep the
