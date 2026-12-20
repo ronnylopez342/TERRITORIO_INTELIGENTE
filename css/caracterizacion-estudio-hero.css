@@ -64,7 +64,7 @@
  }
  #mainContent#mainContent#mainContent #data-encuesta .k23-hero .k23-hero-top>div:first-child {
   display:flex!important;flex-direction:column!important;align-items:flex-start!important;
-  width:50%!important;max-width:710px!important;min-width:0!important;
+  width:100%!important;max-width:900px!important;min-width:0!important;
   margin:0!important;padding:0!important;
  }
  #mainContent#mainContent#mainContent #data-encuesta .k23-hero .k23-hero-rule {
@@ -268,7 +268,7 @@
   background-position:58% center!important;opacity:.95!important;
  }
  #mainContent#mainContent#mainContent #data-encuesta .k23-hero .k23-hero-top>div:first-child{
-  width:58%!important;max-width:640px!important;
+  width:100%!important;max-width:640px!important;
  }
  #mainContent#mainContent#mainContent #data-encuesta .k23-study-summary{
   overflow-x:auto!important;overscroll-behavior-x:contain;
@@ -298,7 +298,7 @@
   width:100%!important;max-width:100%!important;
  }
  #mainContent#mainContent#mainContent #data-encuesta .k23-hero #k23-main-title{
-  font-size:clamp(34px,8vw,50px)!important;
+  font-size:clamp(21px,6.6vw,46px)!important;
   line-height:1!important;max-width:100%!important;
   margin-bottom:19px!important;
  }

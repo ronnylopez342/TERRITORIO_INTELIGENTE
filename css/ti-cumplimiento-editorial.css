@@ -431,9 +431,8 @@
  }
 }
 
-/* 2026-12-15 · Ocultar la barra secundaria de Unidad de Cumplimiento,
-   incluida la fila 4.4.1–4.4.5 en Inventario automotor.
-   No se borran paneles, datos ni controladores de navegación. */
+/* 2026-12-19 · Ocultar la fila principal en los demás paneles.
+   En Inventario se conserva solo la navegación de los cinco subapartados. */
 #mainContent#mainContent#mainContent
 .app-view[data-view="cumplimiento"].ti43-editorial-ready > .ti43-topnav,
 #mainContent#mainContent#mainContent
@@ -442,7 +441,7 @@
 }
 #mainContent#mainContent#mainContent
 .app-view[data-view="cumplimiento"].ti43-editorial-ready.ti43-show-inventario > .ti43-topnav {
-  display: none !important;
+  display: block !important;
 }
 #mainContent#mainContent#mainContent
 .app-view[data-view="cumplimiento"].ti43-editorial-ready #cumplimientoSubnav > .ti34-tab,

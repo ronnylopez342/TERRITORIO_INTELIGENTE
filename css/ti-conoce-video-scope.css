@@ -46,7 +46,7 @@ html.ti-data-embed #tiEmbedTabs button{
 }
 @media(max-width:700px){
   #data-encuesta #k23-main-title{
-    font-size:clamp(25px,7.5vw,48px)!important;
+    font-size:clamp(21px,6.6vw,46px)!important;
     line-height:1.08!important;
     letter-spacing:-.025em!important;
   }

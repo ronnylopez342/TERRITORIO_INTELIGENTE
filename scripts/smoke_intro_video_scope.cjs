@@ -45,7 +45,7 @@ async function checkData(page,mode,out){
     lines:[...document.querySelectorAll('#k23-main-title .k23-title-line')].map(x=>x.textContent.trim())
   }));
   assert.ok(structure.dims&&!structure.insideHero,mode+': dimensiones 2.3 no aparecen tras la portada');
-  assert.deepEqual(structure.lines,['CARACTERIZACIÓN','Y DIAGNÓSTICO','MUNICIPAL']);
+  assert.deepEqual(structure.lines,['CARACTERIZACIÓN Y','DIAGNÓSTICO','MUNICIPAL']);
   for(const width of [1920,1440,1280,1024,800,700,600,430,390,375,320]){
     await page.setViewportSize({width,height:920});
     await page.waitForTimeout(90);

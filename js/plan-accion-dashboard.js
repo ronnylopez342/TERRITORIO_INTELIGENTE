@@ -26,7 +26,7 @@
     navSvg("<path d=\"M4 4h16c1.1 0 2 .9 2 2v11c0 1.1-.9 2-2 2H9l-6 3V6c0-1.1.9-2 2-2Z\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"11.5\" r=\"1.3\" fill=\"var(--pa-icon-cutout,#f4f7fa)\" stroke=\"none\"/><circle cx=\"13\" cy=\"11.5\" r=\"1.3\" fill=\"var(--pa-icon-cutout,#f4f7fa)\" stroke=\"none\"/><circle cx=\"18\" cy=\"11.5\" r=\"1.3\" fill=\"var(--pa-icon-cutout,#f4f7fa)\" stroke=\"none\"/>")
   ];
   categoryIcons.splice(1,1); // Totalizador eliminado de la navegación 3.3.
-  const state = { year:'2026', current:101, overallSearch:'', overallStatus:'all', overallSort:'id', data:null, list:false, listCategory:'all', qNumber:'', qKeyword:'', activityExpanded:new Set(), activeTab:'summary', physicalFilters:{status:'all',activity:'all'}, activityFilters:{q:'',status:'all',owner:'all',place:'all'}, activityCompareUnit:null, activityCarouselPage:0, beneficiaryPlace:null, activityData:null, activityLoading:true, activityError:null, infoData:null, infoLoading:true, infoError:null, territoryKind:'veredas', territoryExpanded:false, territorySelected:null, territoryGalleryPage:0, territoryExtra:null, territoryExtraLoaded:false, territoryExtraLoading:false, territoryThemeActive:new Set(), supportFilters:{activity:'all',type:'all',place:'all',from:'',to:'',q:''}, supportTreeOpen:new Set(), supportRecentAll:false, supportShowAll:false, supportExtra:null, supportVerified:null, supportManifest:null, supportDriveAudit:null, supportExtraLoaded:false, supportLoading:false, supportError:null, q3Data:null, obData:null, obLoading:false, obLoaded:false, obError:null, obFilters:{type:'all',status:'all',issuer:'all',from:'',to:'',q:''}, obPage:0, obSort:'source', obSortAsc:true, loading:true, error:null };
+  const state = { year:'2026', current:101, overallSearch:'', overallStatus:'all', overallSort:'id', data:null, list:false, listCategory:'all', qNumber:'', qKeyword:'', activityExpanded:new Set(), activeTab:'summary', physicalFilters:{status:'all',activity:'all'}, activityFilters:{q:'',status:'all',owner:'all',place:'all'}, activityCompareUnit:null, activityCarouselPage:0, activityData:null, activityLoading:true, activityError:null, infoData:null, infoLoading:true, infoError:null, territoryKind:'veredas', territoryExpanded:false, territorySelected:null, territoryGalleryPage:0, territoryExtra:null, territoryExtraLoaded:false, territoryExtraLoading:false, territoryThemeActive:new Set(), supportFilters:{activity:'all',type:'all',place:'all',from:'',to:'',q:''}, supportTreeOpen:new Set(), supportRecentAll:false, supportShowAll:false, supportExtra:null, supportVerified:null, supportManifest:null, supportDriveAudit:null, supportExtraLoaded:false, supportLoading:false, supportError:null, q3Data:null, obData:null, obLoading:false, obLoaded:false, obError:null, obFilters:{type:'all',status:'all',issuer:'all',from:'',to:'',q:''}, obPage:0, obSort:'source', obSortAsc:true, loading:true, error:null };
   // Persist only public navigation state. Never persist sensitive, fetched data,
   // filters, authentication, coordinates, or open modal content here.
   const PLAN_NAV_KEY='ti:plan33:navigation:v1';
@@ -897,27 +897,6 @@
   function benPanel(title,body,klass=''){
     return `<section class="pa-ben-card ${klass}"><h3>${html(title)}</h3>${body}</section>`;
   }
-  function benMonthly(){
-    return benPanel('Evolución de beneficiarios por mes ('+state.year+')',
-      benEmpty('Serie mensual no disponible en el Excel',
-        'Los valores por mes corresponden al avance físico de actividades, no a cantidades mensuales de personas atendidas.')+
-      '<p class="pa-ben-footnote">Esta vista conserva la metodología y la ausencia documentada del dato. La evolución física verificable se consulta en Avance Físico, sin atribuirle beneficiarios inventados.</p>',
-      'pa-ben-monthly-card');
-  }
-  function benDistribution(m){
-    const entries=benData(m).categories;
-    const valued=entries.filter(c=>isNumeric(c.value)&&c.value>=0);
-    const max=Math.max(1,...valued.map(c=>c.value));
-    const rows=entries.map(c=>{
-      const amount=isNumeric(c.value)?fmtInt.format(c.value):'—';
-      const percent=isNumeric(c.value)?Math.max(0,Math.min(100,100*c.value/max)):0;
-      return `<div class="pa-ben-reports-row"><span>${html(c.name)}</span><span class="pa-ben-reports-track"><i class="pa-ben-reports-bar--${c.tone}" style="width:${percent}%"></i></span><strong>${amount}</strong></div>`;
-    }).join('');
-    return benPanel('Registros de personas por categoría',
-      '<div class="pa-ben-reports" role="group" aria-label="Comparación de cantidades registradas, no de personas únicas">'+rows+'</div>'+
-      '<p class="pa-ben-footnote">Se comparan valores absolutos reportados por actividad. No son porcentajes ni personas únicas: las categorías pueden solaparse y no existe un denominador certificado de población beneficiaria.</p>',
-      'pa-ben-dist-card');
-  }
   function benPopulation(){
     return benPanel('Beneficiarios por grupo poblacional',
       benEmpty('Sin clasificación poblacional verificable',
@@ -934,23 +913,11 @@
   }
   function benTerritoryTable(m){
     const list=benPlaces(m).places;
-    const rows=list.map((place,i)=>`<tr><td><button type="button" class="pa-ben-place-select${state.beneficiaryPlace===i?' selected':''}" data-pa-ben-place="${i}" aria-pressed="${state.beneficiaryPlace===i}">${benIcon('geo')}<span>${html(place.name)}</span></button></td><td>—</td><td>—</td></tr>`).join('');
+    const rows=list.map(place=>`<tr><td><span class="pa-ben-place-name">${benIcon('geo')}<span>${html(place.name)}</span></span></td><td>—</td><td>—</td></tr>`).join('');
     return benPanel('Beneficiarios por vereda / barrio',`<div class="pa-ben-territory-scroll" tabindex="0" aria-label="Tabla desplazable de lugares reportados"><table class="pa-ben-table"><thead><tr><th>Vereda / Barrio</th><th>Beneficiarios</th><th>% del total</th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="pa-ben-no-places">No se identificaron veredas o barrios de forma explícita para esta meta.</td></tr>'}</tbody></table></div><p class="pa-ben-footnote">Se muestran nombres consignados en las actividades. El Excel no distribuye los beneficiarios numéricamente por vereda o barrio: los guiones no representan cero.</p>`,'pa-ben-territory-card');
   }
-  function benMap(m){
-    const {places}=benPlaces(m);
-    const chosen=Number.isInteger(state.beneficiaryPlace)?places[state.beneficiaryPlace]:null;
-    const bbox='-74.225%2C4.879%2C-74.123%2C4.989';
-    return benPanel('Mapa de beneficiarios',`<div class="pa-ben-map-area"><div class="ti-ed-map" data-ti-map="beneficiaries" role="region" aria-label="Mapa vectorial de Subachoque, sin marcadores de beneficiarios"></div></div><div class="pa-ben-map-caption"><span class="pa-ben-map-dot"></span><span data-pa-map-audit="beneficiaries" role="status">Comprobando lugares y registros de beneficiarios…</span></div><p class="pa-ben-territory-selection" id="pa-ben-selected-place" aria-live="polite">${chosen?'Localidad en el Excel: '+html(chosen.name):places.length?'Selecciona un lugar de la tabla para identificarlo en el listado documental.':'No hay localidades específicas verificadas en el Excel para esta meta.'}</p><a class="pa-ben-map-link" href="#desarrollo?seccion=desarrollo-accion" data-pa-open-theme="beneficiaries">Abrir mapa completo ↗</a>`,'pa-ben-map-card');
-  }
-  function benTestimonies(){
-    return benPanel('Testimonios de la comunidad',
-      benEmpty('No hay testimonios acreditados para esta meta',
-      'El Excel no incluye testimonios con autorización de uso ni fotografías atribuibles a la meta seleccionada. Se conserva esta aclaración sin crear tres tarjetas de ejemplo ni controles inactivos.'),
-      'pa-ben-testimonials-card');
-  }
   function benDashboard(m){
-    return `<div class="pa-ben-dashboard">${benStats(m)}<div class="pa-ben-mid-grid">${benMonthly()}${benDistribution(m)}${benPopulation()}</div><div class="pa-ben-bottom-grid">${benTerritoryTable(m)}${benMap(m)}${benTestimonies()}</div><p class="pa-ben-source"><strong>Fuente:</strong> ${html(currentYear()?.source||'Plan de Acción')} · ${state.year==='2026'?'Información reportada al tercer trimestre de 2026.':'Vigencia 2025.'} Los valores numéricos son los registrados por actividad, sin deduplicación; el desglose poblacional y los testimonios no figuran en los archivos aportados. No se confunden avances físicos mensuales con personas beneficiadas.</p></div>`;
+    return `<div class="pa-ben-dashboard">${benStats(m)}<div class="pa-ben-detail-grid">${benTerritoryTable(m)}${benPopulation()}</div><p class="pa-ben-source"><strong>Fuente:</strong> ${html(currentYear()?.source||'Plan de Acción')} · ${state.year==='2026'?'Información reportada al tercer trimestre de 2026.':'Vigencia 2025.'} Los valores numéricos son los registrados por actividad, sin deduplicación; el desglose poblacional no figura en los archivos aportados.</p></div>`;
   }
   function benResults(){
     if(state.loading)return tabMarkup(null)+'<div class="pa-empty"><h2>Cargando beneficiarios…</h2></div>';
@@ -2241,7 +2208,7 @@
     if(state.activeTab==='observations'&&currentYear()&&!state.list&&!state.obLoaded&&!state.obLoading&&!state.obError)obLoad();
     if(preserveFocus&&id){const replacement=panel.querySelector('#'+id);if(replacement){replacement.focus({preventScroll:true});try{replacement.setSelectionRange(sel,selEnd)}catch{}}}
   }
-  function focusMeta(id){const found=metas().find(m=>m.id===id);if(!found)return;state.current=found.id;state.territoryThemeActive.clear();state.list=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.listCategory='all';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.beneficiaryPlace=null;state.territorySelected=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();const header=panel.querySelector('.pa-context-heading, .pa-ig-meta');header?.scrollIntoView({behavior:'smooth',block:'start'});}
+  function focusMeta(id){const found=metas().find(m=>m.id===id);if(!found)return;state.current=found.id;state.territoryThemeActive.clear();state.list=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.listCategory='all';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();const header=panel.querySelector('.pa-context-heading, .pa-ig-meta');header?.scrollIntoView({behavior:'smooth',block:'start'});}
   function searchAction(){
     if(!currentYear()){state.list=false;refresh();return;}
     const rawNum=state.qNumber.trim(),rawWord=normalizeQuery(state.qKeyword);
@@ -2280,7 +2247,7 @@
     if(!['pa-year-select','pa-ig-year-select','pa-act-year-select','pa-ph-year-select','pa-ph-table-year','pa-ben-year-select','pa-bu-year-select','pa-tr-year-select','pa-su-year-select','pa-ob-year-select','pa-ct-year-select'].includes(ev.target.id))return;
     state.year=ev.target.value;state.territoryThemeActive.clear();
     if(metas().length&&!metas().some(m=>m.id===state.current))state.current=metas()[0].id;
-    state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.beneficiaryPlace=null;state.territorySelected=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
+    state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
   });
   panel.addEventListener('click',ev=>{
     const visibleChooser=panel.querySelector('.pa-meta-chooser[open]');
@@ -2392,17 +2359,6 @@
     if(ev.target.closest('[data-pa-bu-method-close]')){panel.querySelector('#pa-bu-method-dialog')?.close();return;}
     if(ev.target.closest('[data-pa-bu-docs]')){panel.querySelector('#pa-bu-doc-dialog')?.showModal();return;}
     if(ev.target.closest('[data-pa-bu-docs-close]')){panel.querySelector('#pa-bu-doc-dialog')?.close();return;}
-    if(ev.target.closest('[data-pa-ben-testimony-all]')){panel.querySelector('#pa-ben-testimonials-dialog')?.showModal();return;}
-    if(ev.target.closest('[data-pa-ben-testimony-close]')){panel.querySelector('#pa-ben-testimonials-dialog')?.close();return;}
-    const benPlace=ev.target.closest('[data-pa-ben-place]');
-    if(benPlace){
-      state.beneficiaryPlace=Number(benPlace.dataset.paBenPlace);
-      panel.querySelectorAll('[data-pa-ben-place]').forEach(btn=>{const chosen=btn===benPlace;btn.classList.toggle('selected',chosen);btn.setAttribute('aria-pressed',String(chosen));});
-      const title=selected()&&benPlaces(selected()).places[state.beneficiaryPlace]?.name;
-      const region=panel.querySelector('#pa-ben-selected-place');
-      if(region)region.textContent=title?'Localidad en el Excel: '+title:'Localidad no especificada';
-      return;
-    }
     if(ev.target.closest('[data-pa-ph-export]')){phExport();return;}
     const chartMove=ev.target.closest('[data-pa-act-chart-step]');
     if(chartMove){const scroll=panel.querySelector('#pa-act-chart-scroll');if(scroll)scroll.scrollBy({left:Number(chartMove.dataset.paActChartStep)*Math.max(180,Math.round(scroll.clientWidth*.7)),behavior:'smooth'});return;}
@@ -2501,7 +2457,7 @@
       await loadActivityExtras();
     }catch(err){state.loading=false;state.error=err?.message||'Error de lectura';refresh();console.error('Planes de Acción:',err);}
   }
-  panel.addEventListener('click',ev=>{const dialog=ev.target;if(dialog?.classList?.contains('pa-gallery-dialog')||dialog?.classList?.contains('pa-ig-doc-dialog')||dialog?.classList?.contains('pa-act-dialog')||dialog?.classList?.contains('pa-ben-dialog')||dialog?.classList?.contains('pa-bu-dialog')||dialog?.classList?.contains('pa-tr-dialog')||dialog?.classList?.contains('pa-su-dialog')||dialog?.classList?.contains('pa-ob-dialog')||dialog?.classList?.contains('pa-ct-dialog'))dialog.close();});
+  panel.addEventListener('click',ev=>{const dialog=ev.target;if(dialog?.classList?.contains('pa-gallery-dialog')||dialog?.classList?.contains('pa-ig-doc-dialog')||dialog?.classList?.contains('pa-act-dialog')||dialog?.classList?.contains('pa-bu-dialog')||dialog?.classList?.contains('pa-tr-dialog')||dialog?.classList?.contains('pa-su-dialog')||dialog?.classList?.contains('pa-ob-dialog')||dialog?.classList?.contains('pa-ct-dialog'))dialog.close();});
   panel.addEventListener('scroll',ev=>{if(ev.target?.id==='pa-act-chart-scroll')actChartControls();},true);
   window.addEventListener('resize',()=>{if(state.activeTab==='activities')actChartControls();});
   panel.addEventListener('keydown',ev=>{
