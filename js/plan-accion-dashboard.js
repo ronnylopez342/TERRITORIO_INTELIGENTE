@@ -1170,15 +1170,63 @@
       '<span class="pa-tr-theme-swatch" aria-hidden="true"></span>'+html(kind.label)+'</label>').join('');
     const controls='<div class="pa-tr-map-controls"><button type="button" class="pa-tr-map-mode" data-pa-tr-basemap title="Mostrar capas base">'+trIcon('layers')+' Capas</button>'+
       '<button type="button" data-pa-tr-fullmap title="Ampliar mapa" aria-label="Ampliar mapa">⛶</button></div>';
-    const map='<div class="pa-tr-map-frame">'+
+    const map='<div class="pa-tr-inspection-layout">'+
+      '<div class="pa-tr-inspection-map"><div class="pa-tr-map-frame">'+
       '<div id="pa-tr-map" class="pa-tr-map-canvas" data-ti-map="territory" data-ti-map-manual="1" role="region"'+
-      ' aria-label="Mapa maestro territorial con capas documentales combinables"></div>'+
+      ' aria-label="Mapa interactivo: selecciona una vereda para leer su información en el panel lateral"></div>'+
       '<div class="pa-tr-map-fallback" id="pa-tr-map-fallback" role="status">Cargando cartografía…</div>'+
-      controls+'</div>';
+      controls+'</div></div>'+trInspectorMarkup()+'</div>';
     const layers='<div class="pa-tr-theme-toolbar"><div class="pa-tr-theme-heading"><strong>Capas de información</strong></div>'+
       '<div class="pa-tr-theme-chips" role="group" aria-label="Capas temáticas">'+choices+'</div></div>';
     const after='<div class="pa-tr-map-after"><a href="#data?seccion=data-explorando">Abrir mapa completo ↗</a></div>';
     return trCard('Mapa de Intervenciones de la Meta',map+layers+after,'pa-tr-primary-map');
+  }
+  /* Solo registros geográficos declarados; no existe una cifra de avance
+     atribuible a una vereda salvo desagregación explícita en los Excel. */
+  function trInspectorMarkup(){
+    return '<aside class="pa-tr-inspector" aria-label="Interpretación del territorio">'+
+      '<div class="pa-tr-inspector-kicker">'+trIcon('pin')+' Elemento seleccionado</div>'+
+      '<div id="pa-tr-inspector-content" class="pa-tr-inspector-content" aria-live="polite" aria-atomic="true">'+
+      '<div class="pa-tr-inspector-empty"><span>'+trIcon('pin')+'</span>'+
+      '<h4>Selecciona una zona del mapa</h4>'+
+      '<p>Haz clic en una vereda. Sus registros se mostrarán aquí, sin abrir ventanas sobre el mapa.</p>'+
+      '</div></div></aside>';
+  }
+  function trRenderInspector(){
+    const target=panel.querySelector('#pa-tr-inspector-content');
+    if(!target)return;
+    const label=state.territorySelectedLabel;
+    if(!label){target.innerHTML='<div class="pa-tr-inspector-empty"><h4>Selecciona una zona del mapa</h4><p>Haz clic sobre una vereda para consultar los registros territoriales aquí.</p></div>';return;}
+    const bundle=territorialBundle(),key=state.territorySelected;
+    const items=(window.TITerritoryEvidence?.catalogue||[]).map(config=>({
+      config,records:state.territorySelectedFeatureKind?[]:(bundle?.themes?.[config.id]?.items?.[key]||[]),
+      active:state.territoryThemeActive.has(config.id)
+    }));
+    const related=items.find(x=>x.config.id==='interventions')?.records||[];
+    const rows=items.map(({config,records,active})=>'<div class="pa-tr-inspector-row'+(active?' is-active':'')+'">'+
+      '<span class="pa-tr-inspector-swatch" style="background:'+html(config.color)+'"></span>'+
+      '<div class="pa-tr-inspector-row-copy"><strong>'+html(config.label)+'</strong><span>'+
+      (records.length?fmtInt.format(records.length)+' actividad(es) con mención territorial':'Sin registros específicos para esta zona')+
+      '</span></div><b class="pa-tr-inspector-count">'+fmtInt.format(records.length)+'</b></div>').join('');
+    const unique=[...new Map(related.map(r=>[r.id,r])).values()];
+    const details=unique.length?'<div class="pa-tr-inspector-activities"><strong>Actividades registradas</strong>'+
+      unique.slice(0,6).map(r=>'<button type="button" data-pa-tr-act-detail="'+html(r.id)+'" title="'+html(r.name)+'">'+
+      'Actividad '+html(r.id)+' <span aria-hidden="true">↗</span></button>').join('')+
+      (unique.length>6?'<small>'+fmtInt.format(unique.length-6)+' actividades adicionales en la fuente.</small>':'')+'</div>':
+      '<p class="pa-tr-inspector-empty-data">No hay actividades con mención expresa de esta zona en esta meta. Esto no significa que no existan intervenciones.</p>';
+    target.innerHTML='<div class="pa-tr-inspector-selected">'+
+      '<div class="pa-tr-inspector-name"><span>'+trIcon('pin')+'</span><h4>'+html(label)+'</h4></div>'+
+      '<p class="pa-tr-inspector-explain">Referencia cartográfica. Una mención territorial no certifica la ubicación exacta ni la ejecución de una obra.</p>'+
+      '<div class="pa-tr-inspector-meta"><span>Meta '+html(state.current)+' · '+html(state.year)+'</span><span>'+
+      state.territoryThemeActive.size+' de '+items.length+' capas activas</span></div>'+
+      '<div class="pa-tr-inspector-rows">'+rows+'</div>'+details+
+      '<p class="pa-tr-inspector-caveat">No se calcula avance porcentual ni población beneficiaria específica de la vereda sin datos desagregados verificables.</p></div>';
+  }
+  function trSelectMapFeature(label,feature,context){
+    const name=String(label||window.TISubachoqueMap?.featureName(feature)||'Zona sin nombre').trim();
+    state.territorySelectedLabel=name;state.territorySelected=trSlug(name);
+    state.territorySelectedFeatureKind=context?.kind||'';
+    trRenderInspector();
   }
   function trCoverageStats(m){
     const d=trPlaceData(m);
