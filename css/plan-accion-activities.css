@@ -211,43 +211,42 @@
 @media(max-width:700px){#desarrollo-accion.pa-mounted .pa-act-compare-toolbar .pa-act-chart-legend{justify-content:flex-start}#desarrollo-accion.pa-mounted .pa-act-chart-nav{margin:0 0 -4px}}
 
 
-/* 3.3 Actividades — cifras visibles sobre azul claro, sin texto blanco
-   heredado del tema petróleo. Solo afecta la franja superior de cinco KPI. */
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis {
-  background: #d7eff7 !important;
-  background-color: #d7eff7 !important;
-  color: #082d41 !important;
-  border: 1px solid #a8d0df !important;
-  box-shadow: 0 2px 12px rgba(0,25,45,.10) !important;
+/* 3.3 Actividades: mismos tonos de la cabecera de la tabla,
+   texto blanco de alto contraste. Afecta solo a los cinco indicadores. */
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis{
+  background:#124759!important;
+  background-color:#124759!important;
+  color:#ffffff!important;
+  border:1px solid #477d92!important;
+  box-shadow:0 2px 12px rgba(0,15,30,.15)!important;
 }
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi {
-  color: #082d41 !important;
-  background: transparent !important;
-  background-color: transparent !important;
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi{
+  color:#ffffff!important;
+  background:transparent!important;
+  background-color:transparent!important;
 }
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi + .pa-act-kpi::before {
-  background: #9cc7d7 !important;
-  background-color: #9cc7d7 !important;
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi+.pa-act-kpi::before{
+  background:#56899a!important;
+  background-color:#56899a!important;
 }
 #mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text,
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text strong {
-  color: #082d41 !important;
-  text-shadow: none !important;
-}
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text span {
-  color: #23485d !important;
-  text-shadow: none !important;
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text strong,
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-text span{
+  color:#ffffff!important;
+  text-shadow:none!important;
+  opacity:1!important;
 }
 #mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-icon,
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-icon svg {
-  color: #0a6077 !important;
-  stroke: currentColor !important;
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-icon svg{
+  color:#e1f5fc!important;
+  stroke:currentColor!important;
+  opacity:1!important;
 }
 #mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-done .pa-act-kpi-icon,
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-done .pa-act-kpi-icon svg {
-  color: #137648 !important;
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-done .pa-act-kpi-icon svg{
+  color:#b7f3ce!important;
 }
 #mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-alert .pa-act-kpi-icon,
-#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-alert .pa-act-kpi-icon svg {
-  color: #a3422d !important;
+#mainContent#mainContent#mainContent #desarrollo-accion.pa-mounted .pa-activities-mode .pa-act-summary-kpis .pa-act-kpi-alert .pa-act-kpi-icon svg{
+  color:#ffe0b0!important;
 }
