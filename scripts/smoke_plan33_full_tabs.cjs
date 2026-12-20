@@ -117,6 +117,24 @@ async function run(){
         assert.ok(tableRow&&activityCard,'La tabla de actividades debe estar visible en el Resumen');
         assert.ok(activityCard.width>=tableRow.width-2,
           'La tabla de actividades usa todo el ancho disponible');
+        await page.setViewportSize({width:1547,height:546});
+        await page.locator('#desarrollo-accion .pa-summary-analytics').scrollIntoViewIfNeeded();
+        const visibleTable=await page.evaluate(()=>{
+          const analytics=document.querySelector('#desarrollo-accion .pa-summary-analytics').getBoundingClientRect();
+          const table=document.querySelector('#desarrollo-accion .pa-row-table');
+          const tableBox=table.getBoundingClientRect();
+          const title=table.querySelector('h3').getBoundingClientRect();
+          const firstRow=table.querySelector('tbody tr').getBoundingClientRect();
+          return {chartsBottom:analytics.bottom,tableTop:tableBox.top,titleBottom:title.bottom,
+            firstRowTop:firstRow.top,firstRowBottom:firstRow.bottom,viewportHeight:innerHeight};
+        });
+        assert.ok(visibleTable.tableTop>=visibleTable.chartsBottom,
+          'La tabla permanece debajo de los gráficos: '+JSON.stringify(visibleTable));
+        assert.ok(visibleTable.titleBottom<=visibleTable.viewportHeight,
+          'El título de actividades queda visible debajo de los gráficos: '+JSON.stringify(visibleTable));
+        assert.ok(visibleTable.firstRowBottom<=visibleTable.viewportHeight,
+          'La primera actividad queda visible en el Resumen: '+JSON.stringify(visibleTable));
+        await page.setViewportSize({width:1440,height:960});
         assert.equal(await page.locator('#desarrollo-accion .pa-method-note').count(),0,
           'Resumen omite el bloque inferior de Otras metas y criterios de lectura');
         assert.equal(await page.locator('#desarrollo-accion .pa-row-mixed, #desarrollo-accion .pa-docs-card, #desarrollo-accion .pa-gallery-dialog').count(),0,
