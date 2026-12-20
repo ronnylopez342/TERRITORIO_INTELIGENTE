@@ -10,7 +10,7 @@
 
   const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const fullMonths = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  const categories = ['Información General','Avance','Actividades','Avance Físico','Beneficiarios','Ejecución Presupuestal','Territorio','Contratación de Inversión','Soportes','Observaciones'];
+  const categories = ['Información General','Avance','Actividades','Avance Físico','Beneficiarios','Territorio','Contratación de Inversión','Soportes','Observaciones'];
   const navSvg = inner => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
   const categoryIcons = [
     navSvg("<rect x=\"3\" y=\"3.5\" width=\"18\" height=\"17\" rx=\"1.5\"/><rect x=\"7\" y=\"8\" width=\"10\" height=\"8\" rx=\".5\"/><path d=\"M9 11h6\"/>"),
@@ -25,19 +25,20 @@
     navSvg("<path d=\"M6 2h8l5 5v15H6z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M14 2v5h5M9 12h7M9 16h7\" stroke=\"var(--pa-icon-cutout,#f4f7fa)\" stroke-width=\"1.6\"/>"),
     navSvg("<path d=\"M4 4h16c1.1 0 2 .9 2 2v11c0 1.1-.9 2-2 2H9l-6 3V6c0-1.1.9-2 2-2Z\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"11.5\" r=\"1.3\" fill=\"var(--pa-icon-cutout,#f4f7fa)\" stroke=\"none\"/><circle cx=\"13\" cy=\"11.5\" r=\"1.3\" fill=\"var(--pa-icon-cutout,#f4f7fa)\" stroke=\"none\"/><circle cx=\"18\" cy=\"11.5\" r=\"1.3\" fill=\"var(--pa-icon-cutout,#f4f7fa)\" stroke=\"none\"/>")
   ];
+  categoryIcons.splice(6,1); // Retirar icono de la pestaña presupuestal; la gráfica en Avance permanece.
   categoryIcons.splice(1,1); // Totalizador eliminado de la navegación 3.3.
    [categoryIcons[0],categoryIcons[1]]=[categoryIcons[1],categoryIcons[0]]; // Iconos siguen el nuevo orden: Información General, Avance.
   const state = { year:'2026', current:101, overallSearch:'', overallStatus:'all', overallSort:'id', data:null, list:false, listCategory:'all', qNumber:'', qKeyword:'', activityExpanded:new Set(), activeTab:'summary', physicalFilters:{status:'all',activity:'all'}, activityFilters:{q:'',status:'all',owner:'all',place:'all'}, activityCompareUnit:null, activityCarouselPage:0, activityData:null, activityLoading:true, activityError:null, infoData:null, infoLoading:true, infoError:null, territoryKind:'veredas', territoryExpanded:false, territorySelected:null, territoryGalleryPage:0, territoryExtra:null, territoryExtraLoaded:false, territoryExtraLoading:false, territoryThemeActive:new Set(), supportFilters:{activity:'all',type:'all',place:'all',from:'',to:'',q:''}, supportTreeOpen:new Set(), supportRecentAll:false, supportShowAll:false, supportExtra:null, supportVerified:null, supportManifest:null, supportDriveAudit:null, supportExtraLoaded:false, supportLoading:false, supportError:null, q3Data:null, obData:null, obLoading:false, obLoaded:false, obError:null, obFilters:{type:'all',status:'all',issuer:'all',from:'',to:'',q:''}, obPage:0, obSort:'source', obSortAsc:true, loading:true, error:null };
   // Persist only public navigation state. Never persist sensitive, fetched data,
   // filters, authentication, coordinates, or open modal content here.
   const PLAN_NAV_KEY='ti:plan33:navigation:v1';
-  const planNavTabs=['general','summary','activities','physical','beneficiaries','budget','territory','contracts','supports','observations'];
+  const planNavTabs=['general','summary','activities','physical','beneficiaries','territory','contracts','supports','observations'];
   function restorePlanNavigation(){
     try {
       const saved=JSON.parse(localStorage.getItem(PLAN_NAV_KEY)||'null');
       if(!saved||typeof saved!=='object')return;
       if(planNavTabs.includes(saved.tab))state.activeTab=saved.tab;
-      else if(saved.tab==='overall')state.activeTab='summary';
+      else if(saved.tab==='overall'||saved.tab==='budget')state.activeTab='summary';
       const year=String(saved.year||'');
       if(['2025','2026'].includes(year)||
          (state.activeTab==='contracts'&&['2024','2027'].includes(year)))state.year=year;
@@ -2185,7 +2186,7 @@
   }
   function refresh({preserveFocus=false}={}){
     // Las selecciones antiguas del listado de tarjetas se redirigen al unico directorio.
-    if(state.activeTab==='overall')state.activeTab='summary';
+    if(state.activeTab==='overall'||state.activeTab==='budget')state.activeTab='summary';
     rememberPlanNavigation();
     const node=preserveFocus?document.activeElement:null;const id=node?.id,sel= node?.selectionStart, selEnd=node?.selectionEnd;
     window.TISubachoqueMap?.destroyWithin(panel);
