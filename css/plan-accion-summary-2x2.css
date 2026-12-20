@@ -1,144 +1,216 @@
-/* 3.3 / Resumen: dos tarjetas unificadas. Las filas inferiores conservan sus
-   clases y dimensiones originales. No modifica las otras diez pestanas. */
-#desarrollo-accion.pa-mounted .pa-summary-analytics {
+/* 3.3 / AVANCE — lectura de la ejecución en dos paneles sucesivos.
+   Cada gráfica ocupa el ancho completo del módulo de la meta, con más espacio
+   para etiquetas y cifras. La tabla de actividades permanece debajo. */
+#desarrollo-accion.pa-mounted .pa-dashboard-cards > .pa-summary-analytics {
   display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px !important;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-rows: auto !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-items: stretch !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card {
-  min-width: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  display: grid !important;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: clamp(20px, 2vw, 36px) !important;
+  row-gap: 12px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 490px !important;
+  margin: 0 !important;
+  padding: clamp(18px, 1.55vw, 30px) !important;
+  overflow: hidden !important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > h3 {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  margin: 0 0 9px !important;
+  font-size: clamp(18px, 1.5vw, 25px) !important;
+  line-height: 1.28 !important;
+  text-align: left !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-main-body {
-  min-width: 0;
-  min-height: 184px;
-  display: flex;
-  align-items: center;
-}
-#desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-main-body > .pa-progress-card,
-#desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-main-body > .pa-budget-wrap {
-  width: 100%;
+  display: flex !important;
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  align-self: stretch !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-chart-block {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 215px;
-  margin-top: 12px;
-  flex: 1 0 auto;
-  border: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 365px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 1 1 auto !important;
+  border: 0 !important;
+  overflow: visible !important;
 }
-#desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-chart-block > .pa-summary-subtitle {
+#desarrollo-accion.pa-mounted .pa-summary-analytics .pa-summary-subtitle {
+  width: 100% !important;
   text-align: center !important;
-  width: 100%;
+  font-size: clamp(16px, 1.25vw, 22px) !important;
+  font-weight: 850 !important;
+  line-height: 1.3 !important;
+  margin: 0 0 14px !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-progress-card {
-  grid-template-columns: minmax(130px, 38%) minmax(0, 1fr) !important;
-  gap: 17px !important;
-  flex: 1;
+  display: grid !important;
+  grid-template-columns: minmax(150px, 42%) minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: clamp(12px, 1.5vw, 25px) !important;
+  min-width: 0 !important;
+  width: 100% !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-wrap {
-  grid-template-columns: minmax(130px, 35%) minmax(0, 1fr) !important;
-  gap: 15px !important;
-  flex: 1;
+  display: grid !important;
+  grid-template-columns: minmax(150px, 37%) minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: clamp(12px, 1.5vw, 24px) !important;
+  min-width: 0 !important;
+  width: 100% !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-dial,
 #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-dial {
-  width: min(100%, 180px) !important;
+  width: min(100%, 225px) !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-analytics .pa-dial-inner strong {
+  font-size: clamp(25px, 2.25vw, 41px) !important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-quick-table > div {
+  min-height: 39px !important;
+  padding: 8px 12px !important;
+  gap: 12px !important;
+  font-size: clamp(11px, .85vw, 14px) !important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-line {
+  min-height: 33px !important;
+  gap: 8px !important;
+  font-size: clamp(10px, .75vw, 12px) !important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-line b {
+  font-size: clamp(10px, .74vw, 12px) !important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-total {
+  min-height: 35px !important;
+  padding: 9px 11px !important;
+  font-size: clamp(10px, .82vw, 13px) !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-physical-plot .pa-plot-key {
-  margin: 0 0 2px !important;
+  display: flex !important;
+  gap: 22px !important;
+  font-size: 13px !important;
+  margin: 0 0 9px !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-physical-plot .pa-summary-compare-scroll {
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: thin !important;
+}
+#desarrollo-accion.pa-mounted .pa-summary-physical-plot .pa-summary-compare-scroll svg {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-budget-trace .pa-summary-budget-plot {
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  flex: 1;
-  align-items: center;
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: thin !important;
 }
 #desarrollo-accion.pa-mounted .pa-summary-budget-trace .pa-summary-budget-plot svg {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  display: block;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
 }
-@media (max-width: 1100px) {
-  #desarrollo-accion.pa-mounted .pa-summary-analytics {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-@media (max-width: 600px) {
-  #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-progress-card,
-  #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-wrap {
-    grid-template-columns: minmax(110px, 36%) minmax(0, 1fr) !important;
-    gap: 8px !important;
-  }
-  #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-dial,
-  #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-dial {
-    width: min(100%, 145px) !important;
-  }
-}
-@media (min-width: 1101px) {
+@media (max-width: 1240px) {
   #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card {
-    display: grid !important;
-    grid-template-columns: minmax(230px, .9fr) minmax(0, 1.1fr) !important;
-    grid-template-rows: auto minmax(0, 1fr) !important;
-    align-items: center !important;
-    column-gap: 12px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto !important;
+    min-height: 0 !important;
+    row-gap: 18px !important;
   }
   #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > h3 {
-    grid-column: 1 / -1 !important;
-    margin-bottom: 7px !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
   }
   #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-main-body {
     grid-column: 1 !important;
     grid-row: 2 !important;
-    min-height: 140px !important;
+    min-height: 220px !important;
   }
   #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-chart-block {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    min-height: 290px !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-summary-analytics .pa-dial {
+    width: min(100%, 210px) !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-progress-card,
+  #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-wrap {
+    grid-template-columns: minmax(150px, 30%) minmax(0, 1fr) !important;
+  }
+}
+@media (max-width: 670px) {
+  #desarrollo-accion.pa-mounted .pa-dashboard-cards > .pa-summary-analytics {
+    gap: 13px !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card {
+    padding: 14px !important;
+    row-gap: 10px !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-main-body {
     min-height: 0 !important;
-    margin-top: 0 !important;
-    flex: 0 0 auto !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-progress-card,
+  #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-wrap {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
   }
   #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-dial,
   #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-dial {
-    width: min(100%, 140px) !important;
+    width: min(100%, 188px) !important;
   }
-  #desarrollo-accion.pa-mounted .pa-summary-physical-metric .pa-quick-table > div {
-    min-height: 20px !important;
-    padding: 3px 7px !important;
-    font-size: 10px !important;
-  }
-  #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-line {
-    min-height: 18px !important;
-    gap: 4px !important;
-    font-size: 9px !important;
-  }
-  #desarrollo-accion.pa-mounted .pa-summary-budget-metric .pa-budget-total {
-    min-height: 22px !important;
-    padding: 3px 6px !important;
-    font-size: 9px !important;
+  #desarrollo-accion.pa-mounted .pa-summary-analytics > .pa-card > .pa-summary-chart-block {
+    min-height: 245px !important;
   }
   #desarrollo-accion.pa-mounted .pa-summary-physical-plot .pa-summary-compare-scroll svg {
-    height: 160px !important;
+    min-width: 640px !important;
   }
-  #desarrollo-accion.pa-mounted .pa-row-table > .pa-card > h3 {
-    margin-bottom: 7px !important;
+  #desarrollo-accion.pa-mounted .pa-summary-budget-trace .pa-summary-budget-plot svg {
+    min-width: 660px !important;
+    max-width: none !important;
   }
 }
-
 
 /* 3.3 Resumen: restituir tabla visible inmediatamente debajo de las dos
    gráficas. La tabla utiliza la misma meta/año que Actividades y permite
