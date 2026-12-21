@@ -29,7 +29,7 @@
   categoryIcons.splice(1,1); // Totalizador eliminado de la navegación 3.3.
    [categoryIcons[0],categoryIcons[1]]=[categoryIcons[1],categoryIcons[0]]; // Iconos siguen el nuevo orden: Información General, Avance.
   categoryIcons.unshift(navSvg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h7"/>')); // Resumen general del plan.
-  const state = { year:'2026', current:101, metaChosen:false, overallSearch:'', overallStatus:'all', overallSort:'id', data:null, list:false, listCategory:'all', qNumber:'', qKeyword:'', activityExpanded:new Set(), activeTab:'overview', physicalFilters:{status:'all',activity:'all'}, activityFilters:{q:'',status:'all',owner:'all',place:'all'}, activityCompareUnit:null, activityCarouselPage:0, activityData:null, activityLoading:true, activityError:null, infoData:null, infoLoading:true, infoError:null, territoryKind:'veredas', territoryExpanded:false, territorySelected:null, territoryGalleryPage:0, territoryExtra:null, territoryExtraLoaded:false, territoryExtraLoading:false, territoryThemeActive:new Set(), supportFilters:{activity:'all',type:'all',place:'all',from:'',to:'',q:''}, supportTreeOpen:new Set(), supportRecentAll:false, supportShowAll:false, supportExtra:null, supportVerified:null, supportManifest:null, supportDriveAudit:null, supportExtraLoaded:false, supportLoading:false, supportError:null, q3Data:null, obData:null, obLoading:false, obLoaded:false, obError:null, obFilters:{type:'all',status:'all',issuer:'all',from:'',to:'',q:''}, obPage:0, obSort:'source', obSortAsc:true, loading:true, error:null };
+  const state = { year:'2026', current:101, metaChosen:false, overviewFilters:{line:'',sector:'',program:'',agency:''}, overallSearch:'', overallStatus:'all', overallSort:'id', data:null, list:false, listCategory:'all', qNumber:'', qKeyword:'', activityExpanded:new Set(), activeTab:'overview', physicalFilters:{status:'all',activity:'all'}, activityFilters:{q:'',status:'all',owner:'all',place:'all'}, activityCompareUnit:null, activityCarouselPage:0, activityData:null, activityLoading:true, activityError:null, infoData:null, infoLoading:true, infoError:null, territoryKind:'veredas', territoryExpanded:false, territorySelected:null, territoryGalleryPage:0, territoryExtra:null, territoryExtraLoaded:false, territoryExtraLoading:false, territoryThemeActive:new Set(), supportFilters:{activity:'all',type:'all',place:'all',from:'',to:'',q:''}, supportTreeOpen:new Set(), supportRecentAll:false, supportShowAll:false, supportExtra:null, supportVerified:null, supportManifest:null, supportDriveAudit:null, supportExtraLoaded:false, supportLoading:false, supportError:null, q3Data:null, obData:null, obLoading:false, obLoaded:false, obError:null, obFilters:{type:'all',status:'all',issuer:'all',from:'',to:'',q:''}, obPage:0, obSort:'source', obSortAsc:true, loading:true, error:null };
   // Persist only public navigation state. Never persist sensitive, fetched data,
   // filters, authentication, coordinates, or open modal content here.
   const PLAN_NAV_KEY='ti:plan33:navigation:v1';
@@ -115,16 +115,31 @@
   const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.3 15.3 5.3 5.3"/></svg>';
   const clockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM8 2v6M16 2v6M4 10h16"/></svg>';
   const kpiMarkup = (kind,value,label,sub) => `<button class="pa-kpi pa-kpi--${kind}" type="button" data-pa-kpi="${kind}" title="${html(sub)}"><span class="pa-kpi-value">${html(value)}</span><span class="pa-kpi-label">${html(label)}</span></button>`;
+  // Franja compacta de filtros del Resumen, sin hero, fotografía ni KPIs duplicados.
+  const overviewFilterOptions=(key)=>[...new Set(metas().map(m=>String(m[key]||'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+  const overviewFilterSelect=(key,label,placeholder)=>{
+    const options=overviewFilterOptions(key),current=state.overviewFilters[key]||'';
+    return '<label class="pa-filter-field" for="pa-overview-filter-'+key+'"><span>'+label+'</span>'+
+      '<select id="pa-overview-filter-'+key+'" aria-label="'+label+'">'+
+      '<option value="">'+placeholder+'</option>'+
+      options.map(value=>'<option value="'+html(value)+'"'+(current===value?' selected':'')+'>'+html(value)+'</option>').join('')+
+      '</select></label>';
+  };
   const topMarkup = () => {
-    const stats=summarize(),available=!!currentYear(), fixed = available ? metas().length : null;
-    return `<div class="pa-top">
-      <div class="pa-hero-row"><div><p class="pa-overline">PLAN DE DESARROLLO MUNICIPAL · SUBACHOQUE</p><h1>Subachoque el mejor plan 2024-2027</h1><p>Seguimiento al Plan de Acción${state.year==='2026'?' · Corte tercer trimestre (enero–septiembre 2026)':''}</p></div><div class="pa-hero-motto"><strong>Transparencia</strong><span>Gestión</span><span>Resultados</span><strong>para la gente</strong></div></div>
-      <button type="button" class="pa-source-open" data-pa-source-open>Consultar y descargar los Excel originales · 2025, 2026 3T y cuatrienio</button>
-      <div class="pa-control-row">
-        <form class="pa-query" id="pa-query-form" autocomplete="off" role="search"><div class="pa-search-field"><label for="pa-query-num">Consultar por número de meta</label><div class="pa-field-inline"><input id="pa-query-num" inputmode="numeric" placeholder="Ej. 1, 25, 109..." value="${html(state.qNumber)}"/><button type="submit" aria-label="Buscar por número de meta">${searchIcon}</button></div></div><div class="pa-search-field"><label for="pa-query-key">o busca por palabra clave</label><div class="pa-field-inline"><input id="pa-query-key" placeholder="Ej. educación, vías, adulto mayor..." value="${html(state.qKeyword)}"/><button type="submit" aria-label="Buscar por palabra clave">${searchIcon}</button></div></div><div class="pa-select-wrap"><label for="pa-year-select">Filtrar por año</label><div class="pa-select-shell">${clockIcon}<select id="pa-year-select" aria-label="Filtrar los registros por año">${[2024,2025,2026,2027].map(y=>`<option value="${y}"${String(y)===state.year?' selected':''}>${y}</option>`).join('')}</select><span aria-hidden="true">⌄</span></div></div></form>
-        <div class="pa-kpis">${kpiMarkup('all',available?fmtInt.format(fixed):'—','Metas del Plan','Metas numeradas registradas en los archivos del Plan de Acción')}${kpiMarkup('running',available?fmtInt.format(stats.running):'—','En ejecución','Avance del 40% al 99%: criterio visual')}${kpiMarkup('risk',available?fmtInt.format(stats.risk):'—','En riesgo*','Avance del 1% al 39%: alerta calculada')}${kpiMarkup('delay',available?fmtInt.format(stats.delay):'—','Con retraso*','Avance del 0%: alerta calculada; no es retraso acreditado')}</div>
-      </div>
-    </div>`;
+    const years=['2025','2026']; // Únicas vigencias con 109 metas verificadas.
+    return '<div class="pa-filter-strip" role="search" aria-label="Filtros del Plan de Acción">'+
+      '<div class="pa-filter-strip-fields">'+
+      '<label class="pa-filter-field" for="pa-year-select"><span>Vigencia</span><select id="pa-year-select" aria-label="Vigencia del Plan de Acción">'+
+      years.map(y=>'<option value="'+y+'"'+(state.year===y?' selected':'')+'>'+y+'</option>').join('')+'</select></label>'+
+      overviewFilterSelect('line','Línea estratégica','Todas las líneas')+
+      overviewFilterSelect('sector','Sector MGA','Todos los sectores')+
+      overviewFilterSelect('program','Programa','Todos los programas')+
+      overviewFilterSelect('agency','Dependencia','Todas las dependencias')+
+      '<label class="pa-filter-field pa-filter-search" for="pa-overview-keyword"><span>Buscar en metas</span>'+
+      '<input type="search" id="pa-overview-keyword" placeholder="Número o palabra clave" autocomplete="off" value="'+html(state.qKeyword)+'"></label>'+
+      '<button class="pa-filter-clear" type="button" data-pa-overview-clear>Limpiar filtros</button>'+
+      '</div></div>';
   };
   const tabKeys=planNavTabs;
   function tabMarkup(m){return `<div class="pa-tabs" role="tablist" aria-label="Secciones del seguimiento">${categories.map((name,i)=>{const key=tabKeys[i],active=key===state.activeTab,locked=key!=='overview'&&!state.metaChosen;return `<button type="button" role="tab" class="pa-tab ${active?'pa-tab--selected':''} ${locked?'pa-tab--locked':''}" aria-selected="${active}" data-pa-tab="${key}" ${locked?'disabled aria-disabled="true" title="Selecciona primero una meta en Resumen"':''}><span class="pa-tab-icon" aria-hidden="true">${categoryIcons[i]}</span><span>${name}${key==='activities' && state.metaChosen && m ? ` (${m.activities.length})` : ''}</span></button>`}).join('')}</div>`;}
@@ -251,8 +266,13 @@
     return `<div class="pa-dashboard-cards">${q3AuditNote(m)}<div class="pa-card-row pa-summary-analytics">${card('Avance de la ejecución física de la meta '+state.year,`<div class="pa-summary-main-body"><div class="pa-progress-card">${dial(m.pct,'Avance físico','#006b3c')}${detailRows(m)}</div></div><div class="pa-summary-chart-block pa-summary-physical-plot"><h3 class="pa-summary-subtitle">Ejecución física por actividad · ${state.year}</h3>${chartMarkup(m)}</div>`,'pa-summary-physical-metric')}${card('Avance de la ejecución presupuestal de la meta '+state.year,`<div class="pa-summary-main-body">${budgetMarkup(m)}</div><div class="pa-summary-chart-block pa-summary-budget-trace"><h3 class="pa-summary-subtitle">Trazabilidad presupuestal · ${state.year}</h3>${budgetTraceMarkup(m)}</div>`,'pa-summary-budget-metric')}</div><div class="pa-card-row pa-row-table" data-pa-summary-activities="true">${card('Actividades del Plan de Acción '+state.year,`<div class="pa-summary-activities-intro"><div><strong>Actividades de la meta ${html(m.id)}</strong><span>Programación, avance registrado y estado de cada actividad.</span></div><span class="pa-summary-activities-count" aria-label="${m.activities.length} actividades registradas en esta meta">${fmtInt.format(m.activities.length)} ${m.activities.length===1?'actividad':'actividades'}</span></div>${activitiesMarkup(m)}<p class="pa-summary-activities-note">Los datos corresponden a la meta y vigencia seleccionadas. Puedes desplazarte horizontalmente para consultar todas las columnas.</p>`,'pa-activity-card')}</div></div>`;
   }
   function listMarkup(){
-    const q=normalizeQuery(state.qKeyword), num=(state.qNumber||'').trim();
-    const matches=metas().filter(m=>(!num || String(m.id).includes(num))&&(!q || [m.name,m.line,m.sector,m.program,m.agency,...m.activities.map(a=>a.name)].some(x=>normalizeQuery(x).includes(q)))&&(state.listCategory==='all'||classification(m).key===state.listCategory));
+    const q=normalizeQuery(state.qKeyword),num=(state.qNumber||'').trim(),filters=state.overviewFilters;
+    const matches=metas().filter(m=>
+      (!num||String(m.id).includes(num))&&
+      (!q||[String(m.id),m.name,m.line,m.sector,m.program,m.agency,...(m.activities||[]).map(a=>a.name)].some(x=>normalizeQuery(x).includes(q)))&&
+      Object.keys(filters).every(key=>!filters[key]||String(m[key]||'').trim()===filters[key])&&
+      (state.listCategory==='all'||classification(m).key===state.listCategory)
+    );
     const items=matches.map(m=>{
       const s=classification(m);
       // El dato presupuestal NO es el avance físico; ambos proceden de
@@ -2316,8 +2336,10 @@
     refresh();panel.querySelector('.pa-meta-catalog')?.scrollIntoView({behavior:'smooth',block:'start'});
   }
   panel.addEventListener('submit',ev=>{if(ev.target.id==='pa-query-form'){ev.preventDefault();searchAction();}});
-  panel.addEventListener('input',ev=>{if(ev.target.id==='pa-meta-chooser-search'){const q=normalizeQuery(ev.target.value.trim());panel.querySelectorAll('.pa-meta-chooser-results [data-pa-meta]').forEach(option=>{option.hidden=!!q&&!normalizeQuery(option.textContent).includes(q);});return;}if(ev.target.id==='pa-query-num')state.qNumber=ev.target.value.replace(/[^\d]/g,'').slice(0,3);if(ev.target.id==='pa-query-key')state.qKeyword=ev.target.value.slice(0,140);if(ev.target.id==='pa-act-search'){state.activityFilters.q=ev.target.value.slice(0,140);refresh({preserveFocus:true});}if(ev.target.id==='pa-su-search'){state.supportFilters.q=ev.target.value.slice(0,160);state.supportShowAll=false;refresh({preserveFocus:true});}if(ev.target.id==='pa-ob-search'){state.obFilters.q=ev.target.value.slice(0,180);state.obPage=0;obRefreshPart(true);}if(ev.target.id==='pa-ct-search'){state.ctFilters.q=ev.target.value.slice(0,180);state.ctPage=0;ctRefreshPart(true);}if(ev.target.id==='pa-overall-search'){state.overallSearch=ev.target.value.slice(0,180);overallRefreshTable();}});
+  panel.addEventListener('input',ev=>{if(ev.target.id==='pa-meta-chooser-search'){const q=normalizeQuery(ev.target.value.trim());panel.querySelectorAll('.pa-meta-chooser-results [data-pa-meta]').forEach(option=>{option.hidden=!!q&&!normalizeQuery(option.textContent).includes(q);});return;}if(ev.target.id==='pa-overview-keyword'){state.qKeyword=ev.target.value.slice(0,140);state.qNumber='';state.activeTab='overview';state.metaChosen=false;refresh({preserveFocus:true});return;}if(ev.target.id==='pa-query-num')state.qNumber=ev.target.value.replace(/[^\d]/g,'').slice(0,3);if(ev.target.id==='pa-query-key')state.qKeyword=ev.target.value.slice(0,140);if(ev.target.id==='pa-act-search'){state.activityFilters.q=ev.target.value.slice(0,140);refresh({preserveFocus:true});}if(ev.target.id==='pa-su-search'){state.supportFilters.q=ev.target.value.slice(0,160);state.supportShowAll=false;refresh({preserveFocus:true});}if(ev.target.id==='pa-ob-search'){state.obFilters.q=ev.target.value.slice(0,180);state.obPage=0;obRefreshPart(true);}if(ev.target.id==='pa-ct-search'){state.ctFilters.q=ev.target.value.slice(0,180);state.ctPage=0;ctRefreshPart(true);}if(ev.target.id==='pa-overall-search'){state.overallSearch=ev.target.value.slice(0,180);overallRefreshTable();}});
   panel.addEventListener('change',ev=>{
+    const overviewKey=ev.target.id?.match(/^pa-overview-filter-(line|sector|program|agency)$/)?.[1];
+    if(overviewKey){state.overviewFilters[overviewKey]=ev.target.value;state.qNumber='';state.activeTab='overview';state.metaChosen=false;refresh();return;}
     if(ev.target.id==='pa-overall-status'){state.overallStatus=ev.target.value;overallRefreshTable();return;}
     if(ev.target.id==='pa-overall-sort'){state.overallSort=ev.target.value;overallRefreshTable();return;}
     const themeInput=ev.target.closest('[data-pa-tr-theme]');
@@ -2345,9 +2367,10 @@
     if(!['pa-year-select','pa-ig-year-select','pa-act-year-select','pa-ph-year-select','pa-ph-table-year','pa-ben-year-select','pa-bu-year-select','pa-tr-year-select','pa-su-year-select','pa-ob-year-select','pa-ct-year-select'].includes(ev.target.id))return;
     state.year=ev.target.value;state.territoryThemeActive.clear();
     if(metas().length&&!metas().some(m=>m.id===state.current))state.current=metas()[0].id;
-    state.metaChosen=false;state.activeTab='overview';state.overallStatus='all';state.overallSearch='';state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
+    state.metaChosen=false;state.activeTab='overview';state.overviewFilters={line:'',sector:'',program:'',agency:''};state.overallStatus='all';state.overallSearch='';state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
   });
   panel.addEventListener('click',ev=>{
+    if(ev.target.closest('[data-pa-overview-clear]')){state.overviewFilters={line:'',sector:'',program:'',agency:''};state.qKeyword='';state.qNumber='';state.listCategory='all';state.activeTab='overview';state.metaChosen=false;refresh();return;}
     const visibleChooser=panel.querySelector('.pa-meta-chooser[open]');
     if(visibleChooser&&!visibleChooser.contains(ev.target)&&!ev.target.closest('[data-pa-list]'))visibleChooser.open=false;
     /* Totalizador eliminado: sin acceso a pagina global desde Plan de Acción. */
