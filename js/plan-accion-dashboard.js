@@ -249,11 +249,11 @@
   function card(title,content,klass=''){return `<section class="pa-card ${klass}"><h3>${title}</h3>${content}</section>`;}
   function q3AuditNote(m){
     if(state.year!=='2026'||!state.q3Data)return '';
-    const mismatches=(state.q3Data.quality?.issues||[]).filter(issue=>issue.meta===m.id&&issue.type==='physical_month_sum_mismatch');
-    const errors=(state.q3Data.quality?.issues||[]).filter(issue=>issue.meta===m.id&&issue.type!=='physical_month_sum_mismatch');
+    const mismatches=(state.planAudit?.issues||[]).filter(issue=>issue.year===2026&&issue.id===m.id&&issue.type==='physical_month_sum_mismatch');
+    const errors=(state.planAudit?.issues||[]).filter(issue=>issue.year===2026&&issue.id===m.id&&issue.type!=='physical_month_sum_mismatch');
     const notes=mismatches.length?'<strong>'+mismatches.length+' actividad(es) con diferencia entre total del Excel y suma enero–septiembre.</strong> Se muestra el total original; no se altera ni se totaliza automáticamente.':'Los valores mensuales y los totales del Excel se mantienen independientes.';
     return '<aside class="pa-3t-audit" data-pa-3t-audit role="note"><strong>Plan de Acción 2026 · Corte tercer trimestre</strong>'+
-      '<p>Datos enero–septiembre, 109 metas y 379 actividades. Octubre–diciembre: sin reporte. La ejecución presupuestal del archivo es <strong>RP/saldo definitivo</strong>, distinta de pagos/saldo.</p>'+
+      '<p>Cifras de la fuente de 2026 3T actualizada (109 metas y 379 actividades). Los períodos no registrados permanecen vacíos. La ejecución presupuestal indicada por el Excel es <strong>RP/saldo definitivo</strong>, distinta de los pagos efectuados.</p>'+
       '<p>'+notes+' '+(errors.length?'<strong>'+errors.length+' observación(es) adicionales de calidad de fuente.</strong>':'')+'</p>'+
       (mismatches.length?'<details><summary>Ver discrepancias de esta meta</summary><ul>'+
         mismatches.map(issue=>'<li>Fila '+html(issue.row)+': total AP '+html(numberOrDash(issue.totalExcel))+
@@ -300,7 +300,8 @@
         </span>
       </button>`;
     }).join('');
-    return `<div class="pa-meta-catalog"><div class="pa-list-head"><h2>Metas del Plan de Acción · ${state.year}</h2><p>Selecciona una meta para abrir su resumen y los reportes del año.</p><span>${matches.length} de ${metas().length} metas</span></div><div class="pa-list-content">${items || '<p>No se encontraron metas para los criterios seleccionados.</p>'}</div></div>`;
+    const provenance=state.year==='2024'?'Ejecución presupuestal 2024: porcentaje consignado en la hoja independiente «4. Ejecución Presupuestal» (columna J); no equivale necesariamente al porcentaje de compromisos RP.':state.year==='2026'?'Datos del tercer trimestre 2026. Avance físico AU; ejecución presupuestal BC; compromisos en AY.':'Datos de 2025. Avance físico AW; ejecución presupuestal BE; compromisos en BA.';
+    return `<div class="pa-meta-catalog"><div class="pa-list-head"><h2>Metas del Plan de Acción · ${state.year}</h2><p>Selecciona una meta para abrir su resumen y los reportes del año.</p><span>${matches.length} de ${metas().length} metas</span></div><div class="pa-list-content">${items || '<p>No se encontraron metas para los criterios seleccionados.</p>'}</div><p class="pa-list-provenance">${html(provenance)} Las casillas sin registro se muestran como «Sin dato».</p></div>`;
   }
   /* Segunda pestaña: Información General. Campos obtenidos del mismo año y meta que Resumen.
      El diseño es una plantilla; los valores se leen del Excel, jamás del ejemplo gráfico. */
@@ -2543,90 +2544,60 @@
     return JSON.parse(decoded);
   }
   async function load(){
-    state.loading=true;state.error=null;refresh();
+    state.loading=true;state.infoLoading=true;state.error=null;refresh();
     try{
-      const res=await fetch('/data/plan-accion-2025-2026.b64.txt',{cache:'no-cache'});
-      if(!res.ok)throw Error('El archivo de datos no respondió ('+res.status+').');
-      const b64=(await res.text()).trim();
-      if(typeof DecompressionStream==='undefined')throw Error('Este navegador requiere soporte para descompresión gzip (Chrome actualizado).');
-      const binary=atob(b64), bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-      const decompressed=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-      const decoded=await new Response(decompressed).text();
-      const parsed=JSON.parse(decoded);
-      if(!parsed?.periods?.['2025']?.metas || !parsed?.periods?.['2026']?.metas)throw Error('No están completos los años 2025 y 2026.');
-      if(parsed.periods['2025'].metas.length!==109 || parsed.periods['2026'].metas.length!==109)throw Error('El número de metas no coincide con los Excel.');
-      const q3=await readPlanCompressed('/data/plan-accion-2026-3t.gz.b64.txt');
-      if(q3.schema!=='ti-plan-accion-2026-trimestre-v1'||q3.year!==2026||q3.quarter!==3||
-         q3.cutoff!=='2026-09-30'||q3.period?.metas?.length!==109||
-         q3.period.metas.reduce((a,m)=>a+(m.activities||[]).length,0)!==379)
-        throw Error('Paquete de Plan de Acción 2026 3T incompleto o con corte incorrecto.');
-      state.q3Data=q3; // Se conservan soportes, responsables y observaciones complementarias.
+      // Fuente principal: extracción auditada de los tres Excel cargados,
+      // enlazada por número de meta y actividad (no por desplazamientos).
       const verified=await readPlanCompressed('/data/plan-accion-actualizado-2024-2026.gz.b64.txt');
-      const verifiedHash={'2024':'6cfa9a90e487c7e8ab0e0fc62cef9832c9b27aaff447b67640412e4bf2d1b7e8','2025':'47c1369dc8c06ca8ae3476501d714824ea12b3f1b230efd7ff17e5505ab8c25b','2026':'50ff71eb0d034e0e233576dceda75593b6bc75c856fc2fdf15d191094207a893'};
-      const expectedActivities={'2024':472,'2025':388,'2026':379};
-      if(verified.schema!=='ti-plan-accion-actualizado-2024-2026-v2')throw Error('Versión inesperada del paquete de auditoría');
+      const hashes={
+        '2024':'6cfa9a90e487c7e8ab0e0fc62cef9832c9b27aaff447b67640412e4bf2d1b7e8',
+        '2025':'47c1369dc8c06ca8ae3476501d714824ea12b3f1b230efd7ff17e5505ab8c25b',
+        '2026':'50ff71eb0d034e0e233576dceda75593b6bc75c856fc2fdf15d191094207a893'
+      };
+      const counts={'2024':472,'2025':388,'2026':379};
+      if(verified?.schema!=='ti-plan-accion-actualizado-2024-2026-v2')throw Error('Versión de la fuente Excel inesperada');
       for(const year of ['2024','2025','2026']){
-        const p=verified.periods?.[year];
-        if(verified.sources?.[year]?.sha256!==verifiedHash[year] || !p?.metas || p.metas.length!==109 ||
-          p.metas.some((m,i)=>m.id!==i+1||!m.name) ||
-          p.metas.reduce((total,m)=>total+(m.activities||[]).length,0)!==expectedActivities[year])
-          throw Error('Datos del Excel '+year+' no validados. Se cancela la actualización para evitar valores incorrectos.');
-        // No se heredan porcentajes de otra vigencia ni se recalculan valores ausentes.
-        parsed.periods[year]=p;
+        const period=verified.periods?.[year];
+        if(verified.sources?.[year]?.sha256!==hashes[year]||!period||period.metas?.length!==109||
+          period.metas.some((m,i)=>m.id!==i+1||!m.name||!Array.isArray(m.activities)||!Array.isArray(m.budget))||
+          period.metas.reduce((sum,m)=>sum+m.activities.length,0)!==counts[year])
+          throw Error('Auditoría incompleta o incongruente en el Excel '+year+'. No se reemplazan cifras por aproximaciones.');
       }
+      state.data={periods:verified.periods};
       state.planAudit=verified;
-      state.data=parsed;
+      const infoPeriods={};
+      for(const year of ['2024','2025','2026']){
+        const p=verified.periods[year];
+        const entries=Object.fromEntries(p.metas.map(m=>[String(m.id),{
+          id:m.id,excelRow:m.sourceRow,sourceWorkbook:p.source,
+          sourceSheet:verified.sources[year].sheet,
+          line:m.line,sector:m.sector,programDNP:m.programDNP,programPlan:m.program,bpin:m.bpin,
+          project:m.project,description:m.description,responsible:m.agency,
+          productCode:m.productCode,product:m.product,
+          indicatorCode:(m.indicatorCodes||[]).length>1?m.indicatorCodes:m.indicatorCodeMain,
+          indicatorProduct:m.indicatorProduct,unit:m.unit,metaName:m.name,metaType:m.type,
+          baseline:m.base,expected:m.expected
+        }]));
+        infoPeriods[year]={source:p.source,reportingPeriod:p.timeframe,metas:entries};
+      }
+      state.infoData={periods:infoPeriods};state.infoLoading=false;state.infoError=null;
+      // Los complementos históricos son independientes de las nuevas cifras:
+      // su lectura no sustituye los datos del Excel aportado hoy.
+      try{
+        const extras=await readPlanCompressed('/data/plan-accion-2026-3t.gz.b64.txt');
+        if(extras.schema==='ti-plan-accion-2026-trimestre-v1')state.q3Data=extras;
+        else throw Error('Esquema de complementos incompatible');
+      }catch(e){state.q3Data=null;console.warn('Complementos 2026 no disponibles, las cifras principales siguen verificadas:',e);}
       trLoadFullTexts().catch(e=>console.warn('Textos territoriales:',e));
       if(metas().length&&!metas().some(m=>m.id===state.current))state.current=metas()[0].id;
       state.activeTab='overview';state.metaChosen=false;
       state.loading=false;refresh();
-      // Load metadata separately: failure must never break the existing Resumen.
-      try{
-        const infoResponse=await fetch('/data/plan-accion-info-general-2025-2026.b64.txt',{cache:'no-cache'});
-        if(!infoResponse.ok)throw Error('Ficha técnica '+infoResponse.status);
-        const infoB64=(await infoResponse.text()).trim();
-        const infoBin=atob(infoB64),infoBytes=new Uint8Array(infoBin.length);
-        for(let i=0;i<infoBin.length;i++)infoBytes[i]=infoBin.charCodeAt(i);
-        const infoText=await new Response(new Blob([infoBytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-        const infoParsed=JSON.parse(infoText);
-        if(Object.keys(infoParsed?.periods?.['2025']?.metas||{}).length!==109 || Object.keys(infoParsed?.periods?.['2026']?.metas||{}).length!==109)throw Error('Faltan fichas por meta.');
-        // Reconstruir la ficha estratégica y técnica con los Excel recién verificados;
-        // no mantener celdas antiguas de un libro diferente.
-        for(const year of ['2024','2025','2026']){
-          const p=state.planAudit.periods[year];
-          const entries=Object.fromEntries(p.metas.map(m=>[String(m.id),{
-            id:m.id,excelRow:m.sourceRow,sourceWorkbook:p.source,sourceSheet:state.planAudit.sources[year].sheet,
-            line:m.line,sector:m.sector,programDNP:m.programDNP,programPlan:m.program,
-            bpin:m.bpin,project:m.project,description:m.description,responsible:m.agency,
-            productCode:m.productCode,product:m.product,
-            indicatorCode:m.indicatorCodes?.length>1?m.indicatorCodes:m.indicatorCodeMain,
-            indicatorProduct:m.indicatorProduct,unit:m.unit,metaName:m.name,metaType:m.type,
-            baseline:m.base,expected:m.expected
-          }]));
-          infoParsed.periods[year]={source:p.source,reportingPeriod:p.timeframe,metas:entries};
-        }
-        state.infoData=infoParsed;state.infoError=null;
-      }catch(e){
-        // Incluso si falla el archivo histórico de fichas, los tres nuevos Excel
-        // poseen metadatos por meta; no ocultar sus cifras verificadas.
-        const periods={};
-        for(const year of ['2024','2025','2026']){
-          const p=state.planAudit?.periods?.[year];
-          if(!p)continue;
-          periods[year]={source:p.source,reportingPeriod:p.timeframe,metas:Object.fromEntries(p.metas.map(m=>[String(m.id),{
-            id:m.id,excelRow:m.sourceRow,sourceWorkbook:p.source,sourceSheet:state.planAudit.sources[year].sheet,
-            line:m.line,sector:m.sector,programDNP:m.programDNP,programPlan:m.program,bpin:m.bpin,
-            project:m.project,description:m.description,responsible:m.agency,productCode:m.productCode,
-            product:m.product,indicatorCode:m.indicatorCodes,indicatorProduct:m.indicatorProduct,
-            unit:m.unit,metaName:m.name,metaType:m.type,baseline:m.base,expected:m.expected
-          }]))};
-        }
-        state.infoData={periods};
-        state.infoError=null;console.warn('Fichas históricas reemplazadas por los tres Excel auditados:',e);
-      }
-      finally{state.infoLoading=false;refresh();}
       await loadActivityExtras();
-    }catch(err){state.loading=false;state.error=err?.message||'Error de lectura';refresh();console.error('Planes de Acción:',err);}
+    }catch(err){
+      state.loading=false;state.infoLoading=false;
+      state.error=err?.message||'No se pudieron validar los tres archivos del Plan de Acción';
+      refresh();console.error('Planes de Acción - conciliación de fuentes:',err);
+    }
   }
   panel.addEventListener('click',ev=>{const dialog=ev.target;if(dialog?.classList?.contains('pa-gallery-dialog')||dialog?.classList?.contains('pa-ig-doc-dialog')||dialog?.classList?.contains('pa-act-dialog')||dialog?.classList?.contains('pa-bu-dialog')||dialog?.classList?.contains('pa-tr-dialog')||dialog?.classList?.contains('pa-su-dialog')||dialog?.classList?.contains('pa-ob-dialog')||dialog?.classList?.contains('pa-ct-dialog'))dialog.close();});
   panel.addEventListener('scroll',ev=>{if(ev.target?.id==='pa-act-chart-scroll')actChartControls();},true);
