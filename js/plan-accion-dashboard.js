@@ -264,8 +264,8 @@
         <span class="pa-result-text"><strong>${html(m.name)}</strong><small>${html(m.line||m.sector||'Sin línea estratégica registrada')}</small></span>
         <span class="pa-state-chip pa-state-${s.key}">${html(s.label)}</span>
         <span class="pa-result-progress-group">
-          <span class="pa-result-progress pa-result-budget"><small>Ejecución presupuestal</small><b>${html(budget)}</b></span>
-          <span class="pa-result-progress pa-result-physical"><small>Ejecución física</small><b>${html(physical)}</b></span>
+          <span class="pa-result-progress pa-result-budget"><small><span class="pa-progress-inline-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 6.5c-1.3-1.2-3-1.8-5-1.8-2.9 0-5 1.4-5 3.7 0 5.4 10 1.8 10 7.2 0 2.3-2.1 3.7-5 3.7-2 0-4-.7-5.5-2"/></svg></span>Ejecución presupuestal</small><b>${html(budget)}</b></span>
+          <span class="pa-result-progress pa-result-physical"><small><span class="pa-progress-inline-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="14" width="4" height="7" rx=".6"/><rect x="10" y="9" width="4" height="12" rx=".6"/><rect x="17" y="3" width="4" height="18" rx=".6"/></svg></span>Ejecución física</small><b>${html(physical)}</b></span>
         </span>
       </button>`;
     }).join('');
