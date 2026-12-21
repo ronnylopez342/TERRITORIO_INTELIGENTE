@@ -2219,7 +2219,7 @@
   function sectionHeadingMarkup(tab=state.activeTab) {
     const sections={
       summary:['Avance de la Meta','Consulta la ejecución física y presupuestal de la meta, sus actividades y sus indicadores.'],
-      overview:['Resumen del Plan de Acción','Consulta todas las metas de la vigencia, filtra los resultados y selecciona una meta para habilitar su seguimiento.'],
+      overview:['Resumen del Plan de Acción','Selecciona una meta para abrir su resumen y los reportes de la vigencia.'],
       overall:['Totalizador del Plan','Consulta el consolidado de todas las metas, sus avances físicos y su ejecución presupuestal.'],
       search:['Resultados de la búsqueda','Selecciona una meta para continuar en la pestaña actual.'],
       general:['Información General','Conoce el detalle de la meta, su propósito, alcance y la información estratégica asociada.'],
@@ -2249,7 +2249,7 @@
     };
     // Resumen es el catálogo global. Los apartados por meta se habilitan
     // únicamente tras seleccionar explícitamente una meta de la vigencia.
-    if(state.activeTab==='overview'||!state.metaChosen)return detailPage('pa-general-mode pa-overview-mode','Resumen de todas las metas para '+state.year,tabMarkup(null)+(state.loading?'<div class="pa-empty" role="status">Cargando metas del plan…</div>':state.error?'<div class="pa-empty" role="alert">'+html(state.error)+'</div>':currentYear()?overallMarkup(true):unavailableMarkup()),'overview');
+    if(state.activeTab==='overview'||!state.metaChosen)return detailPage('pa-general-mode pa-overview-mode','Resumen de todas las metas para '+state.year,tabMarkup(null)+(state.loading?'<div class="pa-empty" role="status">Cargando metas del plan…</div>':state.error?'<div class="pa-empty" role="alert">'+html(state.error)+'</div>':currentYear()?listMarkup():unavailableMarkup()),'overview');
     // Unificar los resultados en las diez vistas, incluida Contratación,
     // cuya pantalla originalmente no manejaba state.list.
     if(state.activeTab==='contracts')return detailPage('pa-general-mode pa-activities-mode pa-contract-mode','Contratación de Inversión para '+state.year,ctResults());
@@ -2296,10 +2296,9 @@
     if(!currentYear()){state.list=false;refresh();return;}
     const rawNum=state.qNumber.trim(),rawWord=normalizeQuery(state.qKeyword);
     if(/^\d+$/.test(rawNum)&&!rawWord){const exact=metas().find(x=>x.id===Number(rawNum));if(exact){focusMeta(exact.id);return;}}
-    // Las búsquedas no exactas vuelven al directorio completo y sus filtros.
-    state.activeTab='overview';state.metaChosen=false;state.overallStatus='all';
-    state.overallSearch=rawWord||rawNum;state.list=false;
-    refresh();panel.querySelector('.pa-total-directory')?.scrollIntoView({behavior:'smooth',block:'start'});
+    // Las búsquedas no exactas muestran las filas originales, a dos columnas.
+    state.activeTab='overview';state.metaChosen=false;state.list=false;state.listCategory='all';
+    refresh();panel.querySelector('.pa-meta-catalog')?.scrollIntoView({behavior:'smooth',block:'start'});
   }
   panel.addEventListener('submit',ev=>{if(ev.target.id==='pa-query-form'){ev.preventDefault();searchAction();}});
   panel.addEventListener('input',ev=>{if(ev.target.id==='pa-meta-chooser-search'){const q=normalizeQuery(ev.target.value.trim());panel.querySelectorAll('.pa-meta-chooser-results [data-pa-meta]').forEach(option=>{option.hidden=!!q&&!normalizeQuery(option.textContent).includes(q);});return;}if(ev.target.id==='pa-query-num')state.qNumber=ev.target.value.replace(/[^\d]/g,'').slice(0,3);if(ev.target.id==='pa-query-key')state.qKeyword=ev.target.value.slice(0,140);if(ev.target.id==='pa-act-search'){state.activityFilters.q=ev.target.value.slice(0,140);refresh({preserveFocus:true});}if(ev.target.id==='pa-su-search'){state.supportFilters.q=ev.target.value.slice(0,160);state.supportShowAll=false;refresh({preserveFocus:true});}if(ev.target.id==='pa-ob-search'){state.obFilters.q=ev.target.value.slice(0,180);state.obPage=0;obRefreshPart(true);}if(ev.target.id==='pa-ct-search'){state.ctFilters.q=ev.target.value.slice(0,180);state.ctPage=0;ctRefreshPart(true);}if(ev.target.id==='pa-overall-search'){state.overallSearch=ev.target.value.slice(0,180);overallRefreshTable();}});
@@ -2459,7 +2458,7 @@
     if(ev.target.closest('[data-pa-ig-doc-close]')){panel.querySelector('#pa-ig-doc-dialog')?.close();return;}
     const meta=ev.target.closest('[data-pa-meta]');if(meta){focusMeta(Number(meta.dataset.paMeta));return;}
     if(ev.target.closest('[data-pa-list]')){const chooser=panel.querySelector('.pa-meta-chooser');if(chooser){chooser.open=!chooser.open;if(chooser.open)chooser.querySelector('#pa-meta-chooser-search')?.focus({preventScroll:true});}return;}
-    const kpi=ev.target.closest('[data-pa-kpi]');if(kpi){if(!currentYear())return;state.activeTab='overview';state.metaChosen=false;state.list=false;state.overallStatus=['all','running','risk','delay'].includes(kpi.dataset.paKpi)?kpi.dataset.paKpi:'all';refresh();panel.querySelector('.pa-total-directory')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    const kpi=ev.target.closest('[data-pa-kpi]');if(kpi){if(!currentYear())return;state.activeTab='overview';state.metaChosen=false;state.list=false;state.listCategory=['all','running','risk','delay'].includes(kpi.dataset.paKpi)?kpi.dataset.paKpi:'all';refresh();panel.querySelector('.pa-meta-catalog')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
     if(ev.target.closest('[data-pa-gallery]')){
       const dialog=panel.querySelector('#pa-gallery-dialog');if(dialog && typeof dialog.showModal==='function')dialog.showModal();return;
     }
