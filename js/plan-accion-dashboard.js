@@ -10,7 +10,7 @@
 
   const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const fullMonths = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  const categories = ['Información General','Avance','Actividades','Avance Físico','Beneficiarios','Territorio','Contratación de Inversión','Soportes','Observaciones'];
+  const categories = ['Resumen','Información General','Avance','Actividades','Avance Físico','Beneficiarios','Territorio','Contratación de Inversión','Soportes','Observaciones'];
   const navSvg = inner => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
   const categoryIcons = [
     navSvg("<rect x=\"3\" y=\"3.5\" width=\"18\" height=\"17\" rx=\"1.5\"/><rect x=\"7\" y=\"8\" width=\"10\" height=\"8\" rx=\".5\"/><path d=\"M9 11h6\"/>"),
@@ -28,11 +28,12 @@
   categoryIcons.splice(6,1); // Retirar icono de la pestaña presupuestal; la gráfica en Avance permanece.
   categoryIcons.splice(1,1); // Totalizador eliminado de la navegación 3.3.
    [categoryIcons[0],categoryIcons[1]]=[categoryIcons[1],categoryIcons[0]]; // Iconos siguen el nuevo orden: Información General, Avance.
-  const state = { year:'2026', current:101, overallSearch:'', overallStatus:'all', overallSort:'id', data:null, list:false, listCategory:'all', qNumber:'', qKeyword:'', activityExpanded:new Set(), activeTab:'summary', physicalFilters:{status:'all',activity:'all'}, activityFilters:{q:'',status:'all',owner:'all',place:'all'}, activityCompareUnit:null, activityCarouselPage:0, activityData:null, activityLoading:true, activityError:null, infoData:null, infoLoading:true, infoError:null, territoryKind:'veredas', territoryExpanded:false, territorySelected:null, territoryGalleryPage:0, territoryExtra:null, territoryExtraLoaded:false, territoryExtraLoading:false, territoryThemeActive:new Set(), supportFilters:{activity:'all',type:'all',place:'all',from:'',to:'',q:''}, supportTreeOpen:new Set(), supportRecentAll:false, supportShowAll:false, supportExtra:null, supportVerified:null, supportManifest:null, supportDriveAudit:null, supportExtraLoaded:false, supportLoading:false, supportError:null, q3Data:null, obData:null, obLoading:false, obLoaded:false, obError:null, obFilters:{type:'all',status:'all',issuer:'all',from:'',to:'',q:''}, obPage:0, obSort:'source', obSortAsc:true, loading:true, error:null };
+  categoryIcons.unshift(navSvg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h7"/>')); // Resumen general del plan.
+  const state = { year:'2026', current:101, metaChosen:false, overallSearch:'', overallStatus:'all', overallSort:'id', data:null, list:false, listCategory:'all', qNumber:'', qKeyword:'', activityExpanded:new Set(), activeTab:'overview', physicalFilters:{status:'all',activity:'all'}, activityFilters:{q:'',status:'all',owner:'all',place:'all'}, activityCompareUnit:null, activityCarouselPage:0, activityData:null, activityLoading:true, activityError:null, infoData:null, infoLoading:true, infoError:null, territoryKind:'veredas', territoryExpanded:false, territorySelected:null, territoryGalleryPage:0, territoryExtra:null, territoryExtraLoaded:false, territoryExtraLoading:false, territoryThemeActive:new Set(), supportFilters:{activity:'all',type:'all',place:'all',from:'',to:'',q:''}, supportTreeOpen:new Set(), supportRecentAll:false, supportShowAll:false, supportExtra:null, supportVerified:null, supportManifest:null, supportDriveAudit:null, supportExtraLoaded:false, supportLoading:false, supportError:null, q3Data:null, obData:null, obLoading:false, obLoaded:false, obError:null, obFilters:{type:'all',status:'all',issuer:'all',from:'',to:'',q:''}, obPage:0, obSort:'source', obSortAsc:true, loading:true, error:null };
   // Persist only public navigation state. Never persist sensitive, fetched data,
   // filters, authentication, coordinates, or open modal content here.
   const PLAN_NAV_KEY='ti:plan33:navigation:v1';
-  const planNavTabs=['general','summary','activities','physical','beneficiaries','territory','contracts','supports','observations'];
+  const planNavTabs=['overview','general','summary','activities','physical','beneficiaries','territory','contracts','supports','observations'];
   function restorePlanNavigation(){
     try {
       const saved=JSON.parse(localStorage.getItem(PLAN_NAV_KEY)||'null');
@@ -54,6 +55,11 @@
     } catch { /* The site must function even when browser storage is disabled. */ }
   }
   restorePlanNavigation();
+  // Cada nueva visita comienza en el resumen de todas las metas. La meta
+  // persistida no se considera una selección activa hasta que el usuario elija.
+  state.activeTab='overview';
+  state.metaChosen=false;
+  if(!['2025','2026'].includes(state.year))state.year='2026';
 
   const fmtNum = new Intl.NumberFormat('es-CO',{maximumFractionDigits:1});
   const fmtInt = new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
@@ -121,7 +127,7 @@
     </div>`;
   };
   const tabKeys=planNavTabs;
-  function tabMarkup(m){return `<div class="pa-tabs" role="tablist" aria-label="Secciones del seguimiento">${categories.map((name,i)=>{const active=tabKeys[i]===state.activeTab;return `<button type="button" role="tab" class="pa-tab ${active?'pa-tab--selected':''}" aria-selected="${active}" data-pa-tab="${tabKeys[i]}"><span class="pa-tab-icon" aria-hidden="true">${categoryIcons[i]}</span><span>${name}${tabKeys[i]==='activities' && m ? ` (${m.activities.length})` : ''}</span></button>`}).join('')}</div>`;}
+  function tabMarkup(m){return `<div class="pa-tabs" role="tablist" aria-label="Secciones del seguimiento">${categories.map((name,i)=>{const key=tabKeys[i],active=key===state.activeTab,locked=key!=='overview'&&!state.metaChosen;return `<button type="button" role="tab" class="pa-tab ${active?'pa-tab--selected':''} ${locked?'pa-tab--locked':''}" aria-selected="${active}" data-pa-tab="${key}" ${locked?'disabled aria-disabled="true" title="Selecciona primero una meta en Resumen"':''}><span class="pa-tab-icon" aria-hidden="true">${categoryIcons[i]}</span><span>${name}${key==='activities' && state.metaChosen && m ? ` (${m.activities.length})` : ''}</span></button>`}).join('')}</div>`;}
   function unavailableMarkup(){return `<div class="pa-empty" role="status"><span class="pa-empty-symbol" aria-hidden="true">▤</span><h2>Información no disponible para ${state.year}</h2><p>El encabezado, los buscadores, el selector anual y las secciones se mantienen visibles. No se ha incorporado un archivo de Plan de Acción de ${state.year}.</p><p>Selecciona <strong>2025</strong> o <strong>2026</strong> para consultar los datos aportados.</p></div>`;}
   function dial(value,caption,color){const percent=pct(value),center=isNumeric(value)?pctLabel(value):'—';return `<div class="pa-dial" style="--pa-dial-color:${color};--pa-dial-fill:${percent??0}%"><div class="pa-dial-inner"><strong>${center}</strong><small>${caption}</small></div></div>`;}
   function detailRows(m){
@@ -2213,6 +2219,7 @@
   function sectionHeadingMarkup(tab=state.activeTab) {
     const sections={
       summary:['Avance de la Meta','Consulta la ejecución física y presupuestal de la meta, sus actividades y sus indicadores.'],
+      overview:['Resumen del Plan de Acción','Consulta todas las metas de la vigencia, filtra los resultados y selecciona una meta para habilitar su seguimiento.'],
       overall:['Totalizador del Plan','Consulta el consolidado de todas las metas, sus avances físicos y su ejecución presupuestal.'],
       search:['Resultados de la búsqueda','Selecciona una meta para continuar en la pestaña actual.'],
       general:['Información General','Conoce el detalle de la meta, su propósito, alcance y la información estratégica asociada.'],
@@ -2229,7 +2236,7 @@
     return '<header class="pa-context-heading" aria-label="'+html(info[0])+'">'+
       '<div class="pa-context-heading-main"><span class="pa-context-kicker">PLAN DE ACCIÓN · '+html(state.year)+'</span>'+
       '<h2>'+html(info[0])+'</h2><p>'+html(info[1])+'</p></div>'+
-      (tab==='search'?'':'<span class="pa-context-meta">Meta '+html(state.current)+'</span>')+'</header>';
+      ((tab==='search'||tab==='overview')?'':'<span class="pa-context-meta">Meta '+html(state.current)+'</span>')+'</header>';
   }
   function pageMarkup(){
     // La búsqueda y el año pertenecen a topMarkup(), compartido por cada ruta.
@@ -2240,6 +2247,9 @@
       '<section class="pa-body pa-ig-body" aria-label="'+html(ariaLabel)+'">'+
       '<div class="pa-content" id="pa-content">'+sectionHeadingMarkup(context)+content+'</div></section></div>';
     };
+    // Resumen es el catálogo global. Los apartados por meta se habilitan
+    // únicamente tras seleccionar explícitamente una meta de la vigencia.
+    if(state.activeTab==='overview'||!state.metaChosen)return detailPage('pa-general-mode pa-overview-mode','Resumen de todas las metas para '+state.year,tabMarkup(null)+(state.loading?'<div class="pa-empty" role="status">Cargando metas del plan…</div>':state.error?'<div class="pa-empty" role="alert">'+html(state.error)+'</div>':currentYear()?overallMarkup(true):unavailableMarkup()),'overview');
     // Unificar los resultados en las diez vistas, incluida Contratación,
     // cuya pantalla originalmente no manejaba state.list.
     if(state.activeTab==='contracts')return detailPage('pa-general-mode pa-activities-mode pa-contract-mode','Contratación de Inversión para '+state.year,ctResults());
@@ -2257,7 +2267,8 @@
   }
   function refresh({preserveFocus=false}={}){
     // Las selecciones antiguas del listado de tarjetas se redirigen al unico directorio.
-    if(state.activeTab==='overall'||state.activeTab==='budget')state.activeTab='summary';
+    if(state.activeTab==='overall'||state.activeTab==='budget')state.activeTab='overview';
+    if(!state.metaChosen&&state.activeTab!=='overview')state.activeTab='overview';
     rememberPlanNavigation();
     const node=preserveFocus?document.activeElement:null;const id=node?.id,sel= node?.selectionStart, selEnd=node?.selectionEnd;
     window.TISubachoqueMap?.destroyWithin(panel);
@@ -2280,14 +2291,15 @@
     if(state.activeTab==='observations'&&currentYear()&&!state.list&&!state.obLoaded&&!state.obLoading&&!state.obError)obLoad();
     if(preserveFocus&&id){const replacement=panel.querySelector('#'+id);if(replacement){replacement.focus({preventScroll:true});try{replacement.setSelectionRange(sel,selEnd)}catch{}}}
   }
-  function focusMeta(id){const found=metas().find(m=>m.id===id);if(!found)return;state.current=found.id;state.territoryThemeActive.clear();state.list=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.listCategory='all';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();const header=panel.querySelector('.pa-context-heading, .pa-ig-meta');header?.scrollIntoView({behavior:'smooth',block:'start'});}
+  function focusMeta(id){const found=metas().find(m=>m.id===id);if(!found)return;state.current=found.id;state.metaChosen=true;state.activeTab='general';state.territoryThemeActive.clear();state.list=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.listCategory='all';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();const header=panel.querySelector('.pa-context-heading, .pa-ig-meta');header?.scrollIntoView({behavior:'smooth',block:'start'});}
   function searchAction(){
     if(!currentYear()){state.list=false;refresh();return;}
     const rawNum=state.qNumber.trim(),rawWord=normalizeQuery(state.qKeyword);
     if(/^\d+$/.test(rawNum)&&!rawWord){const exact=metas().find(x=>x.id===Number(rawNum));if(exact){focusMeta(exact.id);return;}}
-    // Una sola vista para consultar metas: el directorio del Totalizador.
-    state.activeTab='summary';state.list=true;state.listCategory='all';
-    refresh();panel.querySelector('.pa-meta-catalog')?.scrollIntoView({behavior:'smooth',block:'start'});
+    // Las búsquedas no exactas vuelven al directorio completo y sus filtros.
+    state.activeTab='overview';state.metaChosen=false;state.overallStatus='all';
+    state.overallSearch=rawWord||rawNum;state.list=false;
+    refresh();panel.querySelector('.pa-total-directory')?.scrollIntoView({behavior:'smooth',block:'start'});
   }
   panel.addEventListener('submit',ev=>{if(ev.target.id==='pa-query-form'){ev.preventDefault();searchAction();}});
   panel.addEventListener('input',ev=>{if(ev.target.id==='pa-meta-chooser-search'){const q=normalizeQuery(ev.target.value.trim());panel.querySelectorAll('.pa-meta-chooser-results [data-pa-meta]').forEach(option=>{option.hidden=!!q&&!normalizeQuery(option.textContent).includes(q);});return;}if(ev.target.id==='pa-query-num')state.qNumber=ev.target.value.replace(/[^\d]/g,'').slice(0,3);if(ev.target.id==='pa-query-key')state.qKeyword=ev.target.value.slice(0,140);if(ev.target.id==='pa-act-search'){state.activityFilters.q=ev.target.value.slice(0,140);refresh({preserveFocus:true});}if(ev.target.id==='pa-su-search'){state.supportFilters.q=ev.target.value.slice(0,160);state.supportShowAll=false;refresh({preserveFocus:true});}if(ev.target.id==='pa-ob-search'){state.obFilters.q=ev.target.value.slice(0,180);state.obPage=0;obRefreshPart(true);}if(ev.target.id==='pa-ct-search'){state.ctFilters.q=ev.target.value.slice(0,180);state.ctPage=0;ctRefreshPart(true);}if(ev.target.id==='pa-overall-search'){state.overallSearch=ev.target.value.slice(0,180);overallRefreshTable();}});
@@ -2319,14 +2331,14 @@
     if(!['pa-year-select','pa-ig-year-select','pa-act-year-select','pa-ph-year-select','pa-ph-table-year','pa-ben-year-select','pa-bu-year-select','pa-tr-year-select','pa-su-year-select','pa-ob-year-select','pa-ct-year-select'].includes(ev.target.id))return;
     state.year=ev.target.value;state.territoryThemeActive.clear();
     if(metas().length&&!metas().some(m=>m.id===state.current))state.current=metas()[0].id;
-    state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
+    state.metaChosen=false;state.activeTab='overview';state.overallStatus='all';state.overallSearch='';state.list=false;state.listCategory='all';state.territoryExpanded=false;state.activityExpanded.clear();state.qNumber='';state.qKeyword='';state.activityFilters={q:'',status:'all',owner:'all',place:'all'};state.physicalFilters={status:'all',activity:'all'};state.activityCompareUnit=null;state.activityCarouselPage=0;state.territorySelected=null;state.territorySelectedLabel=null;state.territorySelectedFeatureKind=null;state.territoryGalleryPage=0;suResetFilters();obReset();ctReset();refresh();
   });
   panel.addEventListener('click',ev=>{
     const visibleChooser=panel.querySelector('.pa-meta-chooser[open]');
     if(visibleChooser&&!visibleChooser.contains(ev.target)&&!ev.target.closest('[data-pa-list]'))visibleChooser.open=false;
     /* Totalizador eliminado: sin acceso a pagina global desde Plan de Acción. */
     const overallMeta=ev.target.closest('[data-pa-overall-meta]');
-    if(overallMeta){state.activeTab='summary';focusMeta(Number(overallMeta.dataset.paOverallMeta));return;}
+    if(overallMeta){focusMeta(Number(overallMeta.dataset.paOverallMeta));return;}
     if(ev.target.closest('[data-pa-overall-export]')){overallExport();return;}
     const requestedMapTheme=ev.target.closest('[data-pa-open-theme]');
     if(requestedMapTheme){
@@ -2341,7 +2353,7 @@
       return;
     }
     const tab=ev.target.closest('[data-pa-tab]');
-    if(tab){const next=tab.dataset.paTab;if(!planNavTabs.includes(next))return;state.activeTab=next;state.list=false;state.territoryExpanded=false;refresh();panel.scrollIntoView({behavior:'instant',block:'start'});return;}
+    if(tab){const next=tab.dataset.paTab;if(!planNavTabs.includes(next))return;if(next!=='overview'&&!state.metaChosen)return;state.activeTab=next;state.list=false;state.territoryExpanded=false;refresh();panel.scrollIntoView({behavior:'instant',block:'start'});return;}
     if(ev.target.closest('[data-pa-ct-open]')){state.ctPanelOpen=true;ctRefreshPart();return;}
     if(ev.target.closest('[data-pa-ct-close]')){state.ctPanelOpen=false;ctRefreshPart();return;}
     if(ev.target.closest('[data-pa-contract-supports]')){state.activeTab='supports';refresh();return;}
@@ -2447,7 +2459,7 @@
     if(ev.target.closest('[data-pa-ig-doc-close]')){panel.querySelector('#pa-ig-doc-dialog')?.close();return;}
     const meta=ev.target.closest('[data-pa-meta]');if(meta){focusMeta(Number(meta.dataset.paMeta));return;}
     if(ev.target.closest('[data-pa-list]')){const chooser=panel.querySelector('.pa-meta-chooser');if(chooser){chooser.open=!chooser.open;if(chooser.open)chooser.querySelector('#pa-meta-chooser-search')?.focus({preventScroll:true});}return;}
-    const kpi=ev.target.closest('[data-pa-kpi]');if(kpi){if(!currentYear())return;state.activeTab='summary';state.list=true;state.listCategory=kpi.dataset.paKpi==='all'?'all':kpi.dataset.paKpi;refresh();panel.querySelector('.pa-meta-catalog')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    const kpi=ev.target.closest('[data-pa-kpi]');if(kpi){if(!currentYear())return;state.activeTab='overview';state.metaChosen=false;state.list=false;state.overallStatus=['all','running','risk','delay'].includes(kpi.dataset.paKpi)?kpi.dataset.paKpi:'all';refresh();panel.querySelector('.pa-total-directory')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
     if(ev.target.closest('[data-pa-gallery]')){
       const dialog=panel.querySelector('#pa-gallery-dialog');if(dialog && typeof dialog.showModal==='function')dialog.showModal();return;
     }
@@ -2505,6 +2517,7 @@
       state.data=parsed;
       trLoadFullTexts().catch(e=>console.warn('Textos territoriales:',e));
       if(metas().length&&!metas().some(m=>m.id===state.current))state.current=metas()[0].id;
+      state.activeTab='overview';state.metaChosen=false;
       state.loading=false;refresh();
       // Load metadata separately: failure must never break the existing Resumen.
       try{
