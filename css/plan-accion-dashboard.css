@@ -632,3 +632,151 @@
     grid-column:1 / -1 !important;
   }
 }
+
+
+/* Resumen 3.3 — dos columnas de ejecucion, cada una con
+   porcentaje arriba y valor absoluto debajo, sin recuadros interiores.
+   Ref: maqueta vertical de presupuesto / fisica aprobada. */
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result.pa-result--stacked-metrics {
+  grid-template-columns:clamp(36px,2.8vw,48px) minmax(0,0.95fr) minmax(0,1.25fr) !important;
+  grid-template-rows:minmax(0,1fr) auto !important;
+  gap:5px 12px !important;
+  min-height:238px !important;
+  align-items:center !important;
+  padding:15px !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-id {
+  grid-column:1 !important;grid-row:1 / 3 !important;align-self:start !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-text {
+  grid-column:2 !important;grid-row:1 !important;align-self:end !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-state-chip {
+  grid-column:2 !important;grid-row:2 !important;align-self:start !important;margin-top:9px !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-progress-group {
+  grid-column:3 !important;grid-row:1 / 3 !important;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:0 !important;
+  align-self:stretch !important;
+  min-width:0 !important;
+  padding-left:6px !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-progress {
+  min-width:0 !important;
+  width:100% !important;
+  height:100% !important;
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  align-items:stretch !important;
+  gap:0 !important;
+  padding:6px clamp(8px,0.8vw,16px) !important;
+  border:0 !important;
+  border-left:1px solid #6b9dab !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  text-align:center !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-heading {
+  min-height:49px !important;
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:clamp(4px,.55vw,10px) !important;
+  padding:0 0 8px !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-heading strong {
+  font-size:clamp(11px,.95vw,16px) !important;
+  color:#fff !important;
+  font-weight:850 !important;
+  line-height:1.2 !important;
+  text-align:left !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-progress-inline-icon{
+  flex:0 0 clamp(20px,1.6vw,27px) !important;
+  height:clamp(20px,1.6vw,27px) !important;
+  width:clamp(20px,1.6vw,27px) !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-values {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  justify-content:center !important;
+  flex:1 1 auto !important;
+  min-width:0 !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-values > span {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:57px !important;
+  padding:7px 2px !important;
+  gap:5px !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-values > span + span {
+  border-top:1px solid #75a3b2 !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-values small {
+  display:block !important;
+  width:100% !important;
+  margin:0 !important;
+  font-size:clamp(10px,.8vw,13px) !important;
+  color:#c8e1e9 !important;
+  line-height:1.25 !important;
+  font-weight:500 !important;
+  text-align:center !important;
+  overflow-wrap:anywhere !important;
+}
+#desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-values b {
+  display:block !important;
+  width:100% !important;
+  padding:0 !important;
+  color:#fff !important;
+  font-weight:900 !important;
+  font-size:clamp(12px,1.05vw,18px) !important;
+  line-height:1.15 !important;
+  text-align:center !important;
+  overflow-wrap:anywhere !important;
+  white-space:normal !important;
+}
+@media(max-width:1460px) and (min-width:1081px) {
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result.pa-result--stacked-metrics {
+    grid-template-columns:40px minmax(0,1fr) !important;
+    grid-template-rows:auto auto auto !important;
+    min-height:0 !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-id {
+    grid-column:1 !important;grid-row:1 / 3 !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-text {
+    grid-column:2 !important;grid-row:1 !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-state-chip {
+    grid-column:2 !important;grid-row:2 !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-progress-group {
+    grid-column:1 / -1 !important;grid-row:3 !important;
+    padding-top:12px !important;border-top:1px solid #4b829470 !important;
+  }
+}
+@media(max-width:680px) {
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result.pa-result--stacked-metrics {
+    grid-template-columns:40px minmax(0,1fr) !important;
+    grid-template-rows:auto auto auto !important;
+    min-height:0 !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-progress-group {
+    grid-column:1 / -1 !important;grid-row:3 !important;
+    padding-top:12px !important;border-top:1px solid #4b829470 !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-heading strong{
+    font-size:12px !important;
+  }
+  #desarrollo-accion.pa-mounted .pa-overview-mode .pa-result--stacked-metrics .pa-result-metric-values b{
+    font-size:15px !important;
+  }
+}
