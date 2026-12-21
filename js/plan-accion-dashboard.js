@@ -253,7 +253,22 @@
   function listMarkup(){
     const q=normalizeQuery(state.qKeyword), num=(state.qNumber||'').trim();
     const matches=metas().filter(m=>(!num || String(m.id).includes(num))&&(!q || [m.name,m.line,m.sector,m.program,m.agency,...m.activities.map(a=>a.name)].some(x=>normalizeQuery(x).includes(q)))&&(state.listCategory==='all'||classification(m).key===state.listCategory));
-    const items=matches.slice(0,109).map(m=>{const s=classification(m);return `<button class="pa-result" type="button" data-pa-meta="${m.id}"><span class="pa-result-id">${m.id}</span><span class="pa-result-text"><strong>${html(m.name)}</strong><small>${html(m.line||'Sin línea estratégica')}</small></span><span class="pa-state-chip pa-state-${s.key}">${html(s.label)}</span><b>${pctLabel(m.pct)}</b></button>`}).join('');
+    const items=matches.map(m=>{
+      const s=classification(m);
+      // El dato presupuestal NO es el avance físico; ambos proceden de
+      // campos independientes del Excel correspondiente a esta vigencia.
+      const physical=isNumeric(m.pct)?pctLabel(m.pct):'Sin dato';
+      const budget=isNumeric(m.budgetPct)?pctLabel(m.budgetPct):'Sin dato';
+      return `<button class="pa-result pa-result--dual-progress" type="button" data-pa-meta="${m.id}" aria-label="Meta ${m.id}. ${html(m.name)}. Estado ${html(s.label)}. Ejecución presupuestal ${html(budget)}. Ejecución física ${html(physical)}">
+        <span class="pa-result-id">${html(m.id)}</span>
+        <span class="pa-result-text"><strong>${html(m.name)}</strong><small>${html(m.line||m.sector||'Sin línea estratégica registrada')}</small></span>
+        <span class="pa-state-chip pa-state-${s.key}">${html(s.label)}</span>
+        <span class="pa-result-progress-group">
+          <span class="pa-result-progress pa-result-budget"><small>Ejecución presupuestal</small><b>${html(budget)}</b></span>
+          <span class="pa-result-progress pa-result-physical"><small>Ejecución física</small><b>${html(physical)}</b></span>
+        </span>
+      </button>`;
+    }).join('');
     return `<div class="pa-meta-catalog"><div class="pa-list-head"><h2>Metas del Plan de Acción · ${state.year}</h2><p>Selecciona una meta para abrir su resumen y los reportes del año.</p><span>${matches.length} de ${metas().length} metas</span></div><div class="pa-list-content">${items || '<p>No se encontraron metas para los criterios seleccionados.</p>'}</div></div>`;
   }
   /* Segunda pestaña: Información General. Campos obtenidos del mismo año y meta que Resumen.
