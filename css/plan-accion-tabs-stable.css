@@ -141,3 +141,44 @@
     font-size: 12px !important;
   }
 }
+
+
+/* Plan de Acción 3.3 · Restauración de Resumen como primera de 10 pestañas. */
+#desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs {
+  grid-template-columns:
+    minmax(0,.86fr)
+    minmax(0,1.55fr)
+    minmax(0,.75fr)
+    minmax(0,1.26fr)
+    minmax(0,1.16fr)
+    minmax(0,1.18fr)
+    minmax(0,.96fr)
+    minmax(0,2.04fr)
+    minmax(0,.82fr)
+    minmax(0,1.36fr) !important;
+}
+#desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab.pa-tab--locked,
+#desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab:disabled{
+  opacity:.57 !important;
+  color:#b4cbd5 !important;
+  cursor:not-allowed !important;
+  filter:none !important;
+  background:#0c3547 !important;
+}
+#desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab[data-pa-tab="overview"]{
+  font-weight:850 !important;
+}
+#desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs .pa-tab[data-pa-tab="overview"]:not(.pa-tab--selected){
+  opacity:1 !important;
+  cursor:pointer !important;
+}
+@media(max-width:1240px){
+  #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs{
+    grid-template-columns: minmax(0,1fr) minmax(0,1.6fr) minmax(0,.82fr) repeat(2,minmax(0,1.3fr)) !important;
+  }
+}
+@media(max-width:690px){
+  #desarrollo-accion.pa-mounted .pa-shell.pa-global-shell .pa-tabs{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
