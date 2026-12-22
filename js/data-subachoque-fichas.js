@@ -126,9 +126,9 @@
  }
  function availableTopic(a){return a?.topics.find(t=>t.available)||null;}
  function resolve(did,aid,tid,rid){
-  const d=dimensions().find(v=>v.id===did&&v.available)||dimensions().find(v=>v.available)||dimensions()[0];
-  const a=d.areas.find(v=>v.available&&(v.id===aid||v.code===aid))||d.areas.find(v=>v.available)||d.areas[0];
-  const t=a.topics.find(v=>v.available&&(v.id===tid||v.documentCode===tid))||availableTopic(a)||a.topics[0];
+  const d=dimensions().find(v=>v.id===did)||dimensions().find(v=>v.available)||dimensions()[0];
+  const a=d.areas.find(v=>v.id===aid||v.code===aid)||d.areas.find(v=>v.available)||d.areas[0];
+  const t=a.topics.find(v=>v.id===tid||v.documentCode===tid)||availableTopic(a)||a.topics[0];
   // La ficha se abre solo con selección explícita o enlace que incluya ?ficha=.
   const sameArea=state.dim===d.id&&state.area===a.id;
   const r=indicators(t).find(v=>v.id===rid&&v.available)||null;
@@ -167,7 +167,7 @@
  }
  function renderDimensions(){
   by('ds4-dimension-breadcrumb').textContent=dim().titulo;
-  by('ds4-dims').innerHTML=dimensions().filter(d=>d.available).map(d=>
+  by('ds4-dims').innerHTML=dimensions().map(d=>
    '<button type="button" class="k23-dim'+selectedClass(d.id===state.dim)+'" data-ds5-dim="'+esc(d.id)+'" aria-pressed="'+(d.id===state.dim)+'">'+
    '<span class="k23-dim-index">0'+(dimensions().indexOf(d)+1)+'</span><span class="k23-dim-copy"><strong>'+
    esc(d.titulo)+'</strong><small>'+esc(d.subtitulo||'')+'</small></span>'+
@@ -175,11 +175,11 @@
   ).join('');
  }
  function renderFilters(){
-  by('ds4-areas').innerHTML=dim().areas.filter(a=>a.available).map(a=>
+  by('ds4-areas').innerHTML=dim().areas.map(a=>
    '<button type="button" class="k23-area'+selectedClass(a.id===state.area)+
    '" data-ds5-area="'+esc(a.id)+'" aria-pressed="'+(a.id===state.area)+'">'+
    esc(a.title)+'</button>').join('');
-  by('ds4-topics').innerHTML=area().topics.filter(t=>t.available).map(t=>
+  by('ds4-topics').innerHTML=area().topics.map(t=>
    '<button type="button" class="k23-topic'+selectedClass(t.id===state.topic)+
    '" data-ds5-topic="'+esc(t.id)+'" aria-pressed="'+(t.id===state.topic)+'">'+
    '<span>'+esc((t.documentCode?t.documentCode+' ':'')+t.title)+'</span></button>'
