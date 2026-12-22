@@ -432,8 +432,7 @@
   const yAxisSize=axisYName.length>75?10:axisYName.length>50?11:12;
   const axisLabels='<text class="ds5-graph-axis-y" transform="translate(17 '+(H/2).toFixed(1)+') rotate(-90)"'+
    ' text-anchor="middle" font-size="'+yAxisSize+'" font-weight="750" fill="#224c60">'+esc(axisYName)+'</text>'+
-   '<text class="ds5-graph-axis-x" x="'+(W/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle"'+
-   ' font-size="14" font-weight="750" fill="#224c60">Vigencia</text>';
+   '';
   return '<svg class="ds5-chart-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img"'+
    ' aria-label="'+esc('Evolución de '+(series?.name||r.name)+'. '+pointDescription)+'">'+
    '<g class="ds5-graph-grid">'+grid+'</g><g class="ds5-graph-data">'+dataMarks+
@@ -483,10 +482,9 @@
    switches+
    '<div class="ds5-chart-frame">'+zoomControls+
     '<div class="ds5-chart-viewport" id="ds5-chart-viewport" tabindex="0" aria-label="Gráfica ampliable; desplázate dentro de esta área para explorarla">'+
-    '<div class="ds5-chart-zoom-content">'+graph+'</div></div></div>'+
-   (!useCategories&&all.length?'<div class="ds5-chart-axis-name">'+
-     esc((chartSeries(r)||mainMeasure(r)).name)+' · '+esc(unitInfo(r,chartSeries(r)||mainMeasure(r)).unit)+'</div>':'')+
-   '</section>';
+    '<div class="ds5-chart-zoom-content">'+graph+'</div></div>'+
+    (!useCategories&&all.length?'<div class="ds5-chart-x-label">Vigencia</div>':'')+
+    '</div></section>';
  }
  function metadata(r){
   const m=r.meta||{},entries=[
