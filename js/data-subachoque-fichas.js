@@ -334,7 +334,14 @@
   const valueFont=narrow?11:small?12:13;
   const isPercent=inf.unit==='%';
   const values=p.map(q=>q.value);
-  const {min:ymin,max:ymax,ticks}=TIData.zeroBasedAxis(values,inf.score||isPercent?100:0);
+  const initialAxis=TIData.zeroBasedAxis(values,inf.score||isPercent?100:0);
+  // Las gráficas monetarias en miles de millones muestran subdivisiones
+  // de 5.000.000.000 COP; las demás conservan su escala automática.
+  const currencyAxis=!isPercent && /(?:pesos|cop)/i.test(inf.unit||'') &&
+    Math.max(...values)>=10000000000 && values.every(v=>v>=0);
+  const axisMax=currencyAxis?Math.ceil(Math.max(...values)/5000000000)*5000000000:initialAxis.max;
+  const ticks=currencyAxis?Array.from({length:Math.round(axisMax/5000000000)+1},(_,i)=>i*5000000000):initialAxis.ticks;
+  const ymin=currencyAxis?0:initialAxis.min,ymax=axisMax;
   const tickStep=ticks[1]-ticks[0];
   const axisDecimals=tickStep<1?Math.min(8,Math.ceil(-Math.log10(tickStep))+1):2;
   const fullNumber=v=>new Intl.NumberFormat('es-CO',{useGrouping:true,maximumFractionDigits:10}).format(v);
