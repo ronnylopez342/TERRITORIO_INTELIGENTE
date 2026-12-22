@@ -1482,3 +1482,45 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
    min-height:425px!important;
  }
 }
+
+
+/* Hacienda: gráfica temporal más alta, ejes nombrados y sin scroll vertical.
+   No altera el catálogo, las fichas técnicas ni las demás pantallas. */
+@media screen {
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-card {
+    min-height:760px!important;
+  }
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-frame {
+    height:690px!important;
+    min-height:690px!important;
+    flex:0 0 690px!important;
+  }
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-viewport {
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    overscroll-behavior-x:contain;
+    min-height:0!important;
+    flex:1 1 0!important;
+  }
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-zoom-content {
+    max-width:none!important;
+    max-height:100%!important;
+  }
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-svg .ds5-graph-axis-y,
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-svg .ds5-graph-axis-x {
+    stroke:none!important;
+    paint-order:normal!important;
+  }
+}
+@media screen and (max-width:990px) {
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-card {min-height:650px!important}
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-frame {
+    height:575px!important;min-height:575px!important;flex-basis:575px!important;
+  }
+}
+@media screen and (max-width:620px) {
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-card {min-height:560px!important}
+  #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-frame {
+    height:485px!important;min-height:485px!important;flex-basis:485px!important;
+  }
+}
