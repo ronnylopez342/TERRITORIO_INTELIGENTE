@@ -1605,3 +1605,17 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
     min-height:42px!important;
   }
 }
+
+
+/* Nombre del eje X centrado y siempre visible bajo las vigencias.
+   Sustituye la antigua leyenda "Serie histórica anual · COP". */
+#data-subachoque #ds5-ficha-card .ds5-chart-x-label {
+  flex:0 0 auto!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:6px 0 2px!important;
+  margin:0!important;
+  text-align:center!important;
+  font:750 14px/1.35 Arial,Helvetica,sans-serif!important;
+  color:#224c60!important;
+}
