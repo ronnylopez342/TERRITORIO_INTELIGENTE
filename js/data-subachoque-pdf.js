@@ -149,7 +149,6 @@ window.TIDataPdf=(()=>{
   for(const [label,value] of [
    ['Nombre del indicador',r.name],
    ['Código de gráfica',r.graphCode],
-   ['Código en Excel',(!meta.code?'No consignado':/LO ASIGNAMOS|PENDIENTE|POR DEFINIR/i.test(meta.code)?'Pendiente según el Excel':/^\d+$/.test(clean(meta.code))?clean(meta.code)+' (sin validar)':meta.code)],
    ['Definición',meta.definition],['Objetivo',meta.objective],['Unidad de medida',meta.unit],
    ['Fórmula',meta.formula],['Periodicidad',meta.periodicity],
    ['Fuente',meta.source],['Entidad responsable',meta.sourceEntity],
