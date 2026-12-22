@@ -642,7 +642,9 @@
  };
  function relatedContext(){
   const a=area();
-  const rows=a.topics.flatMap(t=>indicators(t)).filter(x=>x.available);
+  // Los indicadores visibles pertenecen a la categoría seleccionada,
+  // no a la suma de las categorías de Hacienda.
+  const rows=indicators(topic()).filter(x=>x.available);
   const seen=new Set();
   const unique=rows.filter(r=>{if(seen.has(r.id))return false;seen.add(r.id);return true;});
   const context={dimension:state.dim,code:a.code,topics:a.topics,rows:unique};
@@ -754,7 +756,7 @@
   if(inside(selected.anchorNode)||inside(selected.focusNode))selected.removeAllRanges();
  }
  function relatedList(current,context){
-  if(!context.rows.length)return '<p class="ds5-related-empty">No hay indicadores disponibles en esta área.</p>';
+  if(!context.rows.length)return '<p class="ds5-related-empty">Esta categoría todavía no tiene indicadores publicados.</p>';
   const pages=Math.max(1,Math.ceil(context.rows.length/3));
   const page=Math.min(Math.max(0,state.relatedPage),pages-1);
   state.relatedPage=page;
@@ -782,7 +784,7 @@
     '<path d="M4 5h12l-2 13H2L4 5Z"/></svg>'+
     (expanded?'Volver al carrusel':'Ver todos los '+total+' indicadores')+'</button>':'';
   return '<section class="ds5-related '+(expanded?'is-expanded':'is-carousel')+'" aria-label="Seleccionar indicador">'+
-   '<div class="ds5-related-heading"><small>'+total+' indicadores del área disponibles</small>'+
+   '<div class="ds5-related-heading"><small>'+total+' '+(total===1?'indicador disponible en esta categoría':'indicadores disponibles en esta categoría')+'</small>'+
    '<div class="ds5-related-toolbar">'+controls+toggle+'</div></div>'+
    '<div class="ds5-related-results" id="ds5-related-results">'+relatedList(current,context)+'</div></section>';
  }
