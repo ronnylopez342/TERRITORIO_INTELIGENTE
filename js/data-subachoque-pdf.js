@@ -238,9 +238,6 @@ window.TIDataPdf=(()=>{
    ['Observaciones',meta.observations]
   ].filter(([,v])=>clean(v));
   fields.forEach(([label,value],i)=>field(label,value,i));
-  page.y-=18;
-  page.ensure(90);
-  page.paragraph('Nota: los valores se presentan según la ficha original. Los registros ausentes no se reemplazan por estimaciones.',M,W-2*M,8.5,13,gray);
   // Footer is added after all pages are known.
   for(let i=0;i<pages.length;i++){
    const p=pages[i];p.strokeLine(M,26,W-M,26,color(218,229,237),.7);
