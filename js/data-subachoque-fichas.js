@@ -972,7 +972,7 @@
  bind();
  Promise.all([
   fetch('data/data-subachoque-dimensiones.json').then(r=>{if(!r.ok)throw Error('Catálogo 2.2 inaccesible');return r.json();}),
-  fetch('data/fichas-hacienda-2026.json?v=20261222-hacienda-codigos-001-015-v1').then(r=>{if(!r.ok)throw Error('Fichas Excel inaccesibles');return r.json();})
+  fetch('data/fichas-hacienda-2026.json?v=20261222-grafica-ficha-vertical-v2').then(r=>{if(!r.ok)throw Error('Fichas Excel inaccesibles');return r.json();})
  ]).then(([tax,sources])=>{
   if(sources.version!==5||sources.records?.length!==15||
      tax.dimensiones?.length!==4||sources.audit?.validation?.available!==15||
