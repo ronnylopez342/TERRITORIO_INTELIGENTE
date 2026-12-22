@@ -18,7 +18,7 @@
  const trace=r=>r.sourceFile+' · Hoja '+r.sourceSheet;
  const dimLabels={social:'Dimensión Social',economica:'Dimensión Económica',ambiental:'Dimensión Ambiental y Territorial',institucional:'Dimensión Institucional'};
  const icons={social:'♧',economica:'▰',ambiental:'♧',institucional:'▤'};
- const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',chartZoom:1,search:'',relatedPage:0,relatedExpanded:false};
+ const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',chartZoom:1,search:'',relatedPage:0,relatedExpanded:false,topicPage:0};
  let catalog=null, dataset=null,lookup=new Map(),catalogIndex=[];
  const dimensions=()=>catalog?.dimensiones||[];
  const dim=()=>dimensions().find(d=>d.id===state.dim)||dimensions()[0];
@@ -134,6 +134,12 @@
   const r=indicators(t).find(v=>v.id===rid&&v.available)||null;
   if(state.indicator!==r?.id)state.chartZoom=1;
   state.dim=d.id;state.area=a.id;state.topic=t.id;state.indicator=r?.id||null;
+  // Agrupar categorías en páginas de tres y mantener visible la selección.
+  const topicIndex=a.topics.findIndex(item=>item.id===t.id);
+  const topicPages=Math.max(1,Math.ceil(a.topics.length/3));
+  if(!sameArea || state.topicPage>=topicPages || topicIndex<state.topicPage*3 || topicIndex>=state.topicPage*3+3){
+   state.topicPage=Math.floor(Math.max(0,topicIndex)/3);
+  }
   state.series=0;state.chartMode='temporal';
   // Conservar la página si se consulta otra ficha del mismo carrusel.
   if(!sameArea||!r){state.relatedPage=0;state.relatedExpanded=false;}
@@ -179,11 +185,21 @@
    '<button type="button" class="k23-area'+selectedClass(a.id===state.area)+
    '" data-ds5-area="'+esc(a.id)+'" aria-pressed="'+(a.id===state.area)+'">'+
    esc(a.title)+'</button>').join('');
-  by('ds4-topics').innerHTML=area().topics.map(t=>
-   '<button type="button" class="k23-topic'+selectedClass(t.id===state.topic)+
-   '" data-ds5-topic="'+esc(t.id)+'" aria-pressed="'+(t.id===state.topic)+'">'+
-   '<span>'+esc((t.documentCode?t.documentCode+' ':'')+t.title)+'</span></button>'
-  ).join('');
+  const topics=area().topics;
+  const pages=Math.max(1,Math.ceil(topics.length/3));
+  state.topicPage=Math.max(0,Math.min(state.topicPage,pages-1));
+  const start=state.topicPage*3;
+  const displayed=topics.slice(start,start+3);
+  by('ds4-topics').innerHTML=
+   '<button type="button" class="ds5-topic-arrow" data-ds5-topic-page="-1" aria-label="Ver tres categorías anteriores" title="Categorías anteriores"'+(state.topicPage===0?' disabled':'')+'>'+
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>'+
+   '<div class="ds5-topic-window" aria-label="Categorías '+(start+1)+' a '+(start+displayed.length)+' de '+topics.length+'">'+displayed.map(t=>
+    '<button type="button" class="k23-topic'+selectedClass(t.id===state.topic)+
+    '" data-ds5-topic="'+esc(t.id)+'" aria-pressed="'+(t.id===state.topic)+'">'+
+    '<span>'+esc((t.documentCode?t.documentCode+' ':'')+t.title)+'</span></button>'
+   ).join('')+'</div>'+
+   '<button type="button" class="ds5-topic-arrow" data-ds5-topic-page="1" aria-label="Ver tres categorías siguientes" title="Categorías siguientes"'+(state.topicPage===pages-1?' disabled':'')+'>'+
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>';
   by('ds4-topic-breadcrumb').textContent=dim().titulo+' › '+area().title+' › '+topic().title;
  }
  function renderSearch(){
@@ -925,6 +941,12 @@
    if(b.dataset.ds5Dim)change(b.dataset.ds5Dim,null,null,null);
    else if(b.dataset.ds5Area)change(state.dim,b.dataset.ds5Area,null,null);
    else if(b.dataset.ds5Topic)change(state.dim,state.area,b.dataset.ds5Topic,null);
+   else if(b.dataset.ds5TopicPage){
+    const pages=Math.max(1,Math.ceil(area().topics.length/3));
+    state.topicPage=Math.max(0,Math.min(pages-1,state.topicPage+Number(b.dataset.ds5TopicPage)));
+    renderFilters();
+    by('ds4-topics').querySelector('[data-ds5-topic-page="'+b.dataset.ds5TopicPage+'"]:not(:disabled)')?.focus({preventScroll:true});
+   }
    else if(b.dataset.ds5Indicator){
     const r=lookup.get(b.dataset.ds5Indicator);
     if(r?.nav&&r.available){
