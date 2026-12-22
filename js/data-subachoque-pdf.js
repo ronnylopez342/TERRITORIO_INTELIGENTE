@@ -208,8 +208,9 @@ window.TIDataPdf=(()=>{
     page.ensure(h+95);
     yearTable(r,m);
   }
-  // Inicio de página intencional para no comprimir interpretaciones y tabla.
-  nextPage();
+  // Continuar después de la tabla si cabe; evitar una página casi vacía
+  // dedicada exclusivamente a los años y otra a las interpretaciones.
+  page.ensure(130);
   section('Interpretación analítica');
   page.paragraph(analysis||'La información permite describir los valores registrados, sin atribuir causas.',M,W-2*M,10,16,navy);
   page.y-=14;
