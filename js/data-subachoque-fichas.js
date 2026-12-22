@@ -18,7 +18,7 @@
  const trace=r=>r.sourceFile+' · Hoja '+r.sourceSheet;
  const dimLabels={social:'Dimensión Social',economica:'Dimensión Económica',ambiental:'Dimensión Ambiental y Territorial',institucional:'Dimensión Institucional'};
  const icons={social:'♧',economica:'▰',ambiental:'♧',institucional:'▤'};
- const state={dim:'economica',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',chartZoom:1,search:'',relatedPage:0,relatedExpanded:false};
+ const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',chartZoom:1,search:'',relatedPage:0,relatedExpanded:false};
  let catalog=null, dataset=null,lookup=new Map(),catalogIndex=[];
  const dimensions=()=>catalog?.dimensiones||[];
  const dim=()=>dimensions().find(d=>d.id===state.dim)||dimensions()[0];
@@ -61,9 +61,9 @@
  }
  function merge(source,original){
   const data=structuredClone(original);
-  // Mostrar exclusivamente las fichas de Hacienda 2.6.
-  data.dimensiones=data.dimensiones.filter(d=>d.id==='economica');
-  for(const d of data.dimensiones)d.areas=d.areas.filter(a=>a.code==='2.6');
+  // Se conserva íntegro el catálogo de cuatro dimensiones, áreas y categorías.
+  // Solo las fichas publicadas pertenecen a Hacienda; las demás categorías
+  // permanecen visibles sin datos, sin alterar su navegación ni su diseño.
   const unique=new Set();
   lookup=new Map();
   for(const raw of source.records){
@@ -150,7 +150,7 @@
   if(route!=='data')return;
   const p=new URLSearchParams(query);
   if(p.get('seccion')!=='data-subachoque')return;
-  resolve(p.get('dimension')||'economica',p.get('area'),p.get('tema'),p.get('ficha'));
+  resolve(p.get('dimension')||'institucional',p.get('area'),p.get('tema'),p.get('ficha'));
   render();
  }
  function updateHash(){
