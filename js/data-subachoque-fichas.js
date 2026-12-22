@@ -328,23 +328,21 @@
   if(!p.length)return '<p class="ds5-missing">No hay puntos publicables para la serie.</p>';
   const W=Math.max(120,Math.round(width)),H=Math.max(160,Math.round(height));
   const narrow=W<530,small=W<720;
-  const ft=narrow?12:small?14:16;
-  const yearFont=narrow?13:small?15:18;
-  const valueFont=narrow?17:small?19:22;
+  const ft=narrow?10:small?11:12;
+  const yearFont=narrow?12:small?13:14;
+  // Etiquetas monetarias completas: tamaño adaptado a la longitud real.
+  const valueFont=narrow?11:small?12:13;
   const isPercent=inf.unit==='%';
   const values=p.map(q=>q.value);
   const {min:ymin,max:ymax,ticks}=TIData.zeroBasedAxis(values,inf.score||isPercent?100:0);
   const tickStep=ticks[1]-ticks[0];
   const axisDecimals=tickStep<1?Math.min(8,Math.ceil(-Math.log10(tickStep))+1):2;
-  const axisText=v=>{
-   const full=number(v,axisDecimals)+(isPercent?' %':'');
-   return full.length>(narrow?9:14)?
-    new Intl.NumberFormat('es-CO',{notation:'compact',maximumFractionDigits:1}).format(v)+(isPercent?' %':''):full;
-  };
+  const fullNumber=v=>new Intl.NumberFormat('es-CO',{useGrouping:true,maximumFractionDigits:10}).format(v);
+  const axisText=v=>fullNumber(v)+(isPercent?' %':'');
   const minX=Math.min(...p.map(q=>q.year)),maxX=Math.max(...p.map(q=>q.year));
   const yStrings=ticks.map(axisText);
   const estimated=Math.max(...yStrings.map(x=>x.length))*ft*.59;
-  const left=Math.min(W*.35,Math.max(narrow?64:86,estimated+20));
+  const left=Math.max(105,estimated+22);
   const right=narrow?19:29,top=narrow?46:58,bottom=narrow?55:67;
   const usableW=W-left-right,usableH=H-top-bottom;
   const sx=x=>minX===maxX?left+usableW/2:left+(x-minX)/(maxX-minX)*usableW;
@@ -376,13 +374,8 @@
   // Label the observed values visibly, not with the tiny original 13px.
   const items=p.map((q,i)=>({q,i,priority:i===p.length-1?3:i===0?2:1})).sort((a,b)=>b.priority-a.priority||a.i-b.i);
   for(const {q,i} of items){
-   const fullValue=number(q.value,2)+(isPercent?' %':'');
-   // On narrow charts, abbreviate only the painted text, never the value:
-   // every original number stays in the point tooltip and SVG aria-label.
-   const maxLabelWidth=Math.max(76,Math.min(usableW*.40,165));
-   const text=fullValue.length*valueFont*.59+10>maxLabelWidth?
-     new Intl.NumberFormat('es-CO',{notation:'compact',maximumFractionDigits:2}).format(q.value)+(isPercent?' %':''):
-     fullValue;
+   // Ningún valor se abrevia: ni 'M' ni 'mil M'.
+   const text=fullNumber(q.value)+(isPercent?' %':'');
    const estimatedWidth=text.length*valueFont*.59+10;
    const px=sx(q.year),py=sy(q.value);
    const cx=Math.max(left+estimatedWidth/2+5,Math.min(W-right-estimatedWidth/2-5,px));
@@ -397,7 +390,7 @@
     const x1=opt.x-estimatedWidth/2,x2=opt.x+estimatedWidth/2;
     const y1=opt.y-valueFont,y2=opt.y+5;
     if(y1<top-7||y2>H-bottom-7||x1<left||x2>W-right)continue;
-    if(boxes.some(b=>x1<b.x2+6&&x2>b.x1-6&&y1<b.y2+3&&y2>b.y1-3))continue;
+    if(boxes.some(b=>x1<b.x2+4&&x2>b.x1-4&&y1<b.y2+3&&y2>b.y1-3))continue;
     chosen=opt;rect={x1,x2,y1,y2};break;
    }
    if(chosen){
@@ -797,7 +790,17 @@
   const signature=r.id+':'+state.series+':'+width+'x'+height;
   if(frame.dataset.plotSize===signature)return;
   frame.dataset.plotSize=signature;
-  content.innerHTML=lineChart(r,width,height);
+  // Si los números completos no caben, ensanchar únicamente la gráfica
+  // dentro de su visor desplazable; nunca truncar cifras.
+  const series=chartSeries(r)||mainMeasure(r);
+  const points=normalizedPoints(r,series);
+  const formatter=new Intl.NumberFormat('es-CO',{useGrouping:true,maximumFractionDigits:10});
+  const longest=Math.max(10,...points.map(p=>formatter.format(p.value).length));
+  const minSlot=Math.max(98,Math.ceil(longest*13*.59)+25);
+  const fullWidth=Math.max(width,Math.ceil(points.length*minSlot+180));
+  content.dataset.plotBaseWidth=String(fullWidth);
+  content.dataset.plotBaseHeight=String(height);
+  content.innerHTML=lineChart(r,fullWidth,height);
   updateChartZoom();
  }
  function updateChartFit(){
@@ -819,8 +822,11 @@
   const level=root.querySelector('[data-ds5-chart-zoom-level]');
   if(!content||!level)return;
   const scale=state.chartZoom;
-  content.style.width=(scale*100)+'%';
-  content.style.height=(scale*100)+'%';
+  const viewport=content.closest('.ds5-chart-viewport');
+  const baseWidth=Number(content.dataset.plotBaseWidth)||viewport?.clientWidth||0;
+  const baseHeight=Number(content.dataset.plotBaseHeight)||viewport?.clientHeight||0;
+  content.style.width=baseWidth>0?Math.ceil(baseWidth*scale)+'px':(scale*100)+'%';
+  content.style.height=baseHeight>0?Math.ceil(baseHeight*scale)+'px':(scale*100)+'%';
   const bars=content.querySelector('.ds5-bar-list');
   if(bars){
    bars.style.width=(100/scale)+'%';
