@@ -514,16 +514,12 @@
  // y procedencia del indicador seleccionado. Regresión solo con >=4 años distintos.
  function technicalParagraphs(r){
   const m=metrics(r),p=m.p,sections=[];
-  const provenance='Fuente: '+trace(r)+'.'+
-   (r.sourceCaveat?' Aclaración del origen: '+nice(r.sourceCaveat)+'.':'')+
-   ' Estas cifras son descriptivas: no identifican causas, no verifican metas ni prueban efectos de una intervención.';
   if(state.chartMode==='categorias'&&(r.categories||[]).some(c=>c.values?.length)){
    const {rows}=categoryData(r),groups=(r.categories||[]).length;
    sections.push({title:'Cobertura de la vista',text:'Se visualizan '+rows.length+
     ' valores numéricos procedentes de '+groups+' agrupación(es) de categorías registradas en la ficha.'});
    sections.push({title:'Comparabilidad de los grupos',text:'Cada barra corresponde a su categoría original. No se suman los valores ni se calcula un promedio entre grupos que pueden tener universos distintos.'});
    sections.push({title:'Alcance estadístico',text:'Esta representación no es una serie temporal: la altura relativa de las barras no justifica una tasa anual de cambio, una regresión ni una explicación causal.'});
-   sections.push({title:'Fuente y límites de interpretación',text:provenance});
    return sections;
   }
   if(p.length>=2){
@@ -566,7 +562,6 @@
    }else{
     sections.push({title:'Alcance del análisis',text:'La serie no tiene al menos cuatro años distintos; se reportan cambios observados, pero no se presenta una regresión lineal para evitar una lectura demasiado concluyente.'});
    }
-   sections.push({title:'Fuente y límites de interpretación',text:provenance});
    return sections;
   }
   if(p.length===1){
@@ -580,7 +575,6 @@
     'No hay datos numéricos comparables para calcular variaciones.'});
    sections.push({title:'Comparabilidad y alcance',text:'Estas desagregaciones no constituyen una serie anual homogénea. No se calculan tasas de crecimiento, promedios entre poblaciones diferentes ni regresiones temporales.'});
   }
-  sections.push({title:'Fuente y límites de interpretación',text:provenance});
   return sections;
  }
  function findings(r){
