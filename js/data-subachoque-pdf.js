@@ -61,54 +61,103 @@ window.TIDataPdf=(()=>{
   page.fill(M,H-27,20,4,teal);page.fill(M+23,H-27,20,4,green);
   page.y=H-48;
  }
- function field(label,value){
+
+ const pale=color(233,246,249),pale2=color(247,251,252),lightline=color(205,225,231);
+ function section(title){
+  page.ensure(100);
+  page.y-=18;
+  page.fill(M,page.y-5,4,20,teal);
+  page.text(M+14,page.y,title.toLocaleUpperCase('es-CO'),12,true,navy);
+  page.y-=27;
+ }
+ function field(label,value,index=0){
   const v=clean(value)||'No consignado en la ficha';
-  const w=W-2*M;
-  const lines=page.wrap(v,w-156,8.6);
-  const h=Math.max(18,lines.length*12+6);
-  page.ensure(h+50);
-  page.fill(M,page.y-h+9,147,h,color(231,242,246));
-  page.fill(M+148,page.y-h+9,w-148,h,color(247,251,252));
-  page.text(M+6,page.y-5,label,8.5,true,navy);
-  let y=page.y-5;
-  for(const l of lines){page.text(M+155,y,l,8.5,false,navy);y-=12;}
-  page.y-=h;
+  const width=W-2*M,labelW=167,bodyW=width-labelW;
+  const labels=page.wrap(label,labelW-18,8.8,true);
+  const lines=page.wrap(v,bodyW-22,9.1,false);
+  const step=13.3;
+  const h=Math.max(34,Math.max(labels.length,lines.length)*step+19);
+  page.ensure(h+52);
+  const bottom=page.y-h;
+  page.fill(M,bottom,width,h,index%2?pale2:pale);
+  page.fill(M,bottom,labelW,h,color(219,239,244));
+  page.strokeLine(M,bottom,W-M,bottom,lightline,.6);
+  labels.forEach((t,i)=>page.text(M+10,page.y-17-i*step,t,8.8,true,navy));
+  lines.forEach((t,i)=>page.text(M+labelW+11,page.y-17-i*step,t,9.1,false,navy));
+  page.y=bottom;
  }
  function info(r,series){
   const unit=clean(r.meta?.unit||'');
   const vals=(series?.points||[]).map(x=>+x[1]).filter(Number.isFinite);
-  const isM=/millon/i.test(unit)&&vals.some(x=>Math.abs(x)>=1e8);
-  const isPct=/%|porcentaje/i.test(unit)&&vals.length>0&&vals.every(x=>Math.abs(x)<=1.02);
-  return {unit:isM?'millones de pesos':isPct?'%':unit,mult:isM?1e-6:isPct?100:1,
-   warning:isM?'Conversión de pesos a millones (1.000.000 pesos por millón).':isPct?'Fracciones del Excel expresadas como porcentaje (multiplicación por 100).':''};
+  const isPct=/%|porcentaje/i.test(unit)&&vals.length>0&&vals.every(x=>Math.abs(x)<=2);
+  const isMoney=/pesos|cop|monetari/i.test(unit);
+  return {unit:isPct?'%':unit||'Unidades',mult:isPct?100:1,isPct,isMoney};
+ }
+ function annualValues(r,series){
+  const u=info(r,series);
+  const p=(series?.points||[]).map(([yr,raw])=>({year:+yr,value:+raw}))
+    .filter(x=>Number.isFinite(x.year)&&Number.isFinite(x.value))
+    .sort((a,b)=>a.year-b.year);
+  p.forEach(x=>{x.value*=u.mult});
+  return {p,u};
+ }
+ function formValue(value,u){
+  return (u.isMoney?'$ ':'')+new Intl.NumberFormat('es-CO',{maximumFractionDigits:10}).format(value)+(u.isPct?' %':'');
  }
  function drawChart(r,series){
-  if(!series){page.text(M,page.y,'Sin serie anual disponible. Revise la desagregación en la plataforma.',10);page.y-=35;return;}
-  const p=(series.points||[]).map(([yr,raw])=>({year:+yr,value:+raw})).filter(x=>Number.isFinite(x.year)&&Number.isFinite(x.value)).sort((a,b)=>a.year-b.year);
-  if(!p.length){page.text(M,page.y,'Sin valores numéricos publicables.',10);page.y-=25;return;}
-  const u=info(r,series);
-  for(const x of p)x.value*=u.mult;
-  page.ensure(255);
-  const plot={x:M+45,y:page.y-210,w:W-2*M-65,h:157};
+  if(!series){page.paragraph('Sin serie anual disponible.',M,W-2*M,9,14,gray);return}
+  const {p,u}=annualValues(r,series);
+  if(!p.length){page.paragraph('Sin valores numéricos publicables.',M,W-2*M,9,14,gray);return}
+  // Siempre un bloque completo por página: gráfica y ejes juntos.
+  page.ensure(278);
+  const plot={x:M+117,y:page.y-222,w:W-2*M-133,h:177};
   const score=/escala (?:de )?0 a 100\b/i.test(r.meta?.definition||'');
-  const {min:ymin,max:ymax,ticks}=TIData.zeroBasedAxis(p.map(q=>q.value),score||/^(?:porcentaje\s*\(?%?\)?|%)$/i.test(u.unit)?100:0);
-  const left=Math.min(...p.map(x=>x.year)),right=Math.max(...p.map(x=>x.year));
-  const sx=yr=>left===right?plot.x+plot.w/2:plot.x+(yr-left)/(right-left)*plot.w;
-  const sy=v=>plot.y+(v-ymin)/(ymax-ymin)*plot.h;
-  for(const tick of ticks){
-   const y=sy(tick);
-   page.strokeLine(plot.x,y,plot.x+plot.w,y,color(221,230,237),tick===0?1.2:.6);
-   page.text(M+2,y-2,format(tick),7.3,false,gray);
-  }
+  const values=p.map(q=>q.value),vMax=Math.max(...values);
+  const currencyTicks=u.isMoney&&vMax>=1e10&&values.every(v=>v>=0);
+  const max=currencyTicks?Math.ceil(vMax/5e9)*5e9:TIData.zeroBasedAxis(values,score||u.isPct?100:0).max;
+  const min=currencyTicks?0:TIData.zeroBasedAxis(values,score||u.isPct?100:0).min;
+  const ticks=currencyTicks?Array.from({length:Math.round(max/5e9)+1},(_,i)=>i*5e9):TIData.zeroBasedAxis(values,score||u.isPct?100:0).ticks;
+  const first=p[0].year,last=p[p.length-1].year;
+  const sx=yr=>first===last?plot.x+plot.w/2:plot.x+(yr-first)/(last-first)*plot.w;
+  const sy=v=>plot.y+(v-min)/(max-min||1)*plot.h;
+  ticks.forEach(t=>{
+    const y=sy(t);
+    page.strokeLine(plot.x,y,plot.x+plot.w,y,lightline,t===0?1:.55);
+    // Eje monetario con separador de miles, sin sufijos ambiguos.
+    const lab=formValue(t,u);
+    page.text(M+2,y-2,lab,7.25,false,gray);
+  });
   for(let i=0;i<p.length;i++){
-   const x=sx(p[i].year),y=sy(p[i].value);
-   if(i)page.strokeLine(sx(p[i-1].year),sy(p[i-1].value),x,y,teal,2);
-   page.fill(x-3,y-3,6,6,green);
-   if(p.length<=10)page.text(x-11,plot.y-17,String(p[i].year),7.3,false,gray);
+    const x=sx(p[i].year),y=sy(p[i].value);
+    if(i)page.strokeLine(sx(p[i-1].year),sy(p[i-1].value),x,y,teal,2.4);
+    page.fill(x-3.3,y-3.3,6.6,6.6,green);
+    if(p.length<=13)page.text(x-10.5,plot.y-17,String(p[i].year),7.25,false,navy);
   }
-  page.text(M,plot.y-39,series.name+' ('+(score?'puntos':u.unit)+')',9,true,teal);
-  page.y=plot.y-52;
-  if(u.warning){page.paragraph(u.warning,M,W-2*M,8,11,gray);page.y-=6;}
+  page.text(plot.x+plot.w/2-25,plot.y-38,'Vigencia',9,true,navy);
+  page.y=plot.y-56;
+ }
+ function yearTable(r,series){
+  const {p,u}=annualValues(r,series);
+  if(!p.length)return;
+  section('Serie de valores registrados');
+  const gap=12,colW=(W-2*M-gap)/2,rowH=24;
+  const perColumn=Math.ceil(p.length/2);
+  const h=(perColumn+1)*rowH+10;
+  page.ensure(h+65);
+  for(let side=0;side<2;side++){
+    const x=M+side*(colW+gap),records=p.slice(side*perColumn,(side+1)*perColumn);
+    const top=page.y;
+    page.fill(x,top-rowH,colW,rowH,navy);
+    page.text(x+10,top-16,'Vigencia',9,true,white);
+    page.text(x+72,top-16,'Valor registrado',9,true,white);
+    records.forEach((q,i)=>{
+      const y=top-(i+2)*rowH;
+      page.fill(x,y,colW,rowH,i%2?pale2:pale);
+      page.text(x+10,y+8,String(q.year),9.2,true,navy);
+      page.text(x+72,y+8,formValue(q.value,u),9.2,false,navy);
+    });
+  }
+  page.y-=h+10;
  }
  function download(r,series,analysis,findings,facts,description){
   if(!r?.available)throw Error('No hay datos publicables para generar el PDF.');
