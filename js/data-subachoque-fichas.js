@@ -467,7 +467,6 @@
  function metadata(r){
   const m=r.meta||{},entries=[
    ['Nombre del indicador',r.name],['Código de gráfica',r.graphCode],
-   ['Código consignado en Excel',liveCode(m.code)],
    ['Definición',m.definition],['Unidad de medida',m.unit],
    ['Fórmula',m.formula],['Periodicidad',m.periodicity],
    ['Fuente de información',[m.source,m.sourceEntity].filter(Boolean).join(' · ')],
@@ -979,7 +978,7 @@
  bind();
  Promise.all([
   fetch('data/data-subachoque-dimensiones.json').then(r=>{if(!r.ok)throw Error('Catálogo 2.2 inaccesible');return r.json();}),
-  fetch('data/fichas-hacienda-2026.json?v=20261222-hacienda-ok-15').then(r=>{if(!r.ok)throw Error('Fichas Excel inaccesibles');return r.json();})
+  fetch('data/fichas-hacienda-2026.json?v=20261222-hacienda-codigos-001-015-v1').then(r=>{if(!r.ok)throw Error('Fichas Excel inaccesibles');return r.json();})
  ]).then(([tax,sources])=>{
   if(sources.version!==5||sources.records?.length!==15||
      tax.dimensiones?.length!==4||sources.audit?.validation?.available!==15||
@@ -988,7 +987,7 @@
      new Set(sources.records.map(r=>r.id)).size!==15||
      new Set(sources.records.map(r=>r.topicCode)).size!==14||
      new Set(sources.records.map(r=>r.graphCode)).size!==15||
-     sources.records.some(r=>!/^GRA-EC-\d{3}$/.test(r.graphCode)||r.graphCodeStatus!=='vigente'))
+     sources.records.some(r=>r.graphCode!==('GRA-EC-'+String(Number(r.sourceSheet)).padStart(3,'0'))||r.graphCodeStatus!=='vigente'))
     throw Error('Los 15 indicadores de Hacienda no superaron la validación de integridad.');
   dataset=sources;
   catalog=merge(sources,tax);
