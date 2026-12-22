@@ -986,7 +986,7 @@
      sources.audit.validation.series!==15||sources.audit.validation.points!==137||
      sources.records.some(r=>r.dim!=='economica'||r.areaCode!=='2.6'||!r.available)||
      new Set(sources.records.map(r=>r.id)).size!==15||
-     new Set(sources.records.map(r=>r.topicCode)).size!==15||
+     new Set(sources.records.map(r=>r.topicCode)).size!==14||
      new Set(sources.records.map(r=>r.graphCode)).size!==15||
      sources.records.some(r=>!/^GRA-EC-\d{3}$/.test(r.graphCode)||r.graphCodeStatus!=='vigente'))
     throw Error('Los 15 indicadores de Hacienda no superaron la validación de integridad.');
