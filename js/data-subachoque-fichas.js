@@ -825,8 +825,11 @@
   const viewport=content.closest('.ds5-chart-viewport');
   const baseWidth=Number(content.dataset.plotBaseWidth)||viewport?.clientWidth||0;
   const baseHeight=Number(content.dataset.plotBaseHeight)||viewport?.clientHeight||0;
-  content.style.width=baseWidth>0?Math.ceil(baseWidth*scale)+'px':(scale*100)+'%';
-  content.style.height=baseHeight>0?Math.ceil(baseHeight*scale)+'px':(scale*100)+'%';
+  // Los estilos de la plataforma usan width:100%!important; el ancho
+  // calculado debe tener prioridad para evitar superponer cifras completas.
+  content.style.setProperty('width',baseWidth>0?Math.ceil(baseWidth*scale)+'px':(scale*100)+'%','important');
+  content.style.setProperty('min-width',baseWidth>0?Math.ceil(baseWidth*scale)+'px':(scale*100)+'%','important');
+  content.style.setProperty('height',baseHeight>0?Math.ceil(baseHeight*scale)+'px':(scale*100)+'%','important');
   const bars=content.querySelector('.ds5-bar-list');
   if(bars){
    bars.style.width=(100/scale)+'%';
