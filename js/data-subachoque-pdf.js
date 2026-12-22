@@ -235,8 +235,7 @@ window.TIDataPdf=(()=>{
    ['Periodicidad',meta.periodicity],['Fuente de información',meta.source],
    ['Entidad responsable',meta.sourceEntity],['Responsable del dato',meta.responsible],
    ['Metodología',meta.methodology],['Año de actualización',meta.updated],
-   ['Observaciones',meta.observations],
-   ['Aclaración metodológica',meta.technicalAnalysis]
+   ['Observaciones',meta.observations]
   ].filter(([,v])=>clean(v));
   fields.forEach(([label,value],i)=>field(label,value,i));
   page.y-=18;
