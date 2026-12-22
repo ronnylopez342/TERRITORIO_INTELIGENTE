@@ -18,7 +18,7 @@
  const trace=r=>r.sourceFile+' · Hoja '+r.sourceSheet;
  const dimLabels={social:'Dimensión Social',economica:'Dimensión Económica',ambiental:'Dimensión Ambiental y Territorial',institucional:'Dimensión Institucional'};
  const icons={social:'♧',economica:'▰',ambiental:'♧',institucional:'▤'};
- const state={dim:'institucional',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',chartZoom:1,search:'',relatedPage:0,relatedExpanded:false};
+ const state={dim:'economica',area:null,topic:null,indicator:null,series:0,chartMode:'temporal',chartZoom:1,search:'',relatedPage:0,relatedExpanded:false};
  let catalog=null, dataset=null,lookup=new Map(),catalogIndex=[];
  const dimensions=()=>catalog?.dimensiones||[];
  const dim=()=>dimensions().find(d=>d.id===state.dim)||dimensions()[0];
@@ -61,6 +61,9 @@
  }
  function merge(source,original){
   const data=structuredClone(original);
+  // Mostrar exclusivamente las fichas de Hacienda 2.6.
+  data.dimensiones=data.dimensiones.filter(d=>d.id==='economica');
+  for(const d of data.dimensiones)d.areas=d.areas.filter(a=>a.code==='2.6');
   const unique=new Set();
   lookup=new Map();
   for(const raw of source.records){
@@ -147,7 +150,7 @@
   if(route!=='data')return;
   const p=new URLSearchParams(query);
   if(p.get('seccion')!=='data-subachoque')return;
-  resolve(p.get('dimension')||'institucional',p.get('area'),p.get('tema'),p.get('ficha'));
+  resolve(p.get('dimension')||'economica',p.get('area'),p.get('tema'),p.get('ficha'));
   render();
  }
  function updateHash(){
@@ -212,14 +215,14 @@
     .sort((a,b)=>a.year-b.year);
   const unit=norm(r?.meta?.unit);
   const million=unit.includes('millon')&&raw.some(p=>Math.abs(p.raw)>=1e8);
-  const percent=(unit.includes('porcentaje')||unit.includes('%'))&&raw.length>0&&raw.every(p=>Math.abs(p.raw)<=1.02);
+  const percent=(unit.includes('porcentaje')||unit.includes('%'))&&raw.length>0&&raw.every(p=>Math.abs(p.raw)<=2);
   return raw.map(p=>({...p,value:p.raw*(million?1e-6:percent?100:1)}));
  }
  function unitInfo(r,s){
   const raw=(s?.points||[]).map(p=>+p[1]).filter(Number.isFinite);
   const meta=norm(r?.meta?.unit);
   const million=meta.includes('millon')&&raw.some(n=>Math.abs(n)>=1e8);
-  const percent=(meta.includes('porcentaje')||meta.includes('%'))&&raw.length&&raw.every(n=>Math.abs(n)<=1.02);
+  const percent=(meta.includes('porcentaje')||meta.includes('%'))&&raw.length&&raw.every(n=>Math.abs(n)<=2);
   const score=r?.graphCode==='GRA-IN-002'||/^POL\d{2}$/.test(r?.shortCode||'')||/escala (?:de )?0 a 100\b/.test(norm(r?.meta?.definition));
   const percentUnit=/^(?:porcentaje\s*\(?%?\)?|%)$/.test(meta);
   return {million,percent,score,unit:million?'millones de pesos':score?'puntos':percentUnit?'%':r?.meta?.unit||'valor reportado',
@@ -974,24 +977,17 @@
  bind();
  Promise.all([
   fetch('data/data-subachoque-dimensiones.json').then(r=>{if(!r.ok)throw Error('Catálogo 2.2 inaccesible');return r.json();}),
-  fetch('data/fichas-2026-validadas.json').then(r=>{if(!r.ok)throw Error('Fichas Excel inaccesibles');return r.json();})
+  fetch('data/fichas-hacienda-2026.json?v=20261222-hacienda-ok-15').then(r=>{if(!r.ok)throw Error('Fichas Excel inaccesibles');return r.json();})
  ]).then(([tax,sources])=>{
-  if(sources.records?.length!==341||tax.dimensiones?.length!==4)throw Error('Fuentes inesperadas; no se publicarán datos incompletos.');
-  const codes=sources.records.map(r=>r.catalogCode);
-  if(codes.some(c=>!/^TI-DS-0[1-4]\.\d{2}\.\d{2}-\d{3}$/.test(c))||new Set(codes).size!==sources.records.length)
-   throw Error('Catálogo sin 341 códigos internos válidos y exclusivos.');
-  const aliases=sources.records.map(r=>r.shortCode);
-  if(aliases.some(c=>!c||!/^[A-Z0-9]{2,12}(?:-[A-Z0-9]{1,8}){0,2}$/.test(c))||new Set(aliases).size!==sources.records.length)
-   throw Error('Catálogo sin 341 códigos cortos únicos y legibles.');
-  const graCodes=sources.records.map(r=>r.graphCode);
-  if(graCodes.some(c=>!/^GRA-(SO|EC|AM|IN)-\d{3}$/.test(c))||
-     new Set(graCodes).size!==sources.records.length||
-     sources.records.some(r=>r.graphCodeStatus!=='vigente'||r.graphCode.split('-')[1]!==({social:'SO',economica:'EC',ambiental:'AM',institucional:'IN'})[r.dim]))
-   throw Error('Catálogo sin los 341 códigos GRA exclusivos y válidos.');
-  if(sources.audit?.validation?.available!==319||sources.audit?.validation?.series!==517||sources.audit?.validation?.points!==1430||
-     sources.audit?.validation?.categoryValues!==152||sources.records.some(r=>r.available&&!r.classification)||
-     new Set(sources.records.map(r=>r.id)).size!==341)
-    throw Error('La integridad de las fichas Excel o su clasificación no coincide.');
+  if(sources.version!==5||sources.records?.length!==15||
+     tax.dimensiones?.length!==4||sources.audit?.validation?.available!==15||
+     sources.audit.validation.series!==15||sources.audit.validation.points!==137||
+     sources.records.some(r=>r.dim!=='economica'||r.areaCode!=='2.6'||!r.available)||
+     new Set(sources.records.map(r=>r.id)).size!==15||
+     new Set(sources.records.map(r=>r.topicCode)).size!==15||
+     new Set(sources.records.map(r=>r.graphCode)).size!==15||
+     sources.records.some(r=>!/^GRA-EC-\d{3}$/.test(r.graphCode)||r.graphCodeStatus!=='vigente'))
+    throw Error('Los 15 indicadores de Hacienda no superaron la validación de integridad.');
   dataset=sources;
   catalog=merge(sources,tax);
   const extraAreas=catalog.dimensiones.flatMap(d=>d.areas).filter(a=>a.new).length;
@@ -1002,10 +998,10 @@
   root.dataset.extraTopics=String(extraTopics);
   readHash();
   if(root.dataset.ready!=='true'){
-   const d=catalog.dimensiones.find(d=>d.id==='institucional');
-   const a=d.areas.find(a=>a.code==='4.1');
-   const t=a?.topics.find(t=>t.documentCode==='4.1.1');
-   resolve('institucional',a?.id,t?.id);
+   const d=catalog.dimensiones.find(d=>d.id==='economica');
+   const a=d.areas.find(a=>a.code==='2.6');
+   const t=a?.topics.find(t=>t.documentCode==='2.6.1');
+   resolve('economica',a?.id,t?.id);
    render();
   }
  }).catch(error=>{
