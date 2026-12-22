@@ -333,6 +333,7 @@
   // Etiquetas monetarias completas: tamaño adaptado a la longitud real.
   const valueFont=narrow?11:small?12:13;
   const isPercent=inf.unit==='%';
+  const isCurrency=!isPercent && /(?:pesos|cop)/i.test(inf.unit||'');
   const values=p.map(q=>q.value);
   const initialAxis=TIData.zeroBasedAxis(values,inf.score||isPercent?100:0);
   // Las gráficas monetarias en miles de millones muestran subdivisiones
@@ -345,11 +346,12 @@
   const tickStep=ticks[1]-ticks[0];
   const axisDecimals=tickStep<1?Math.min(8,Math.ceil(-Math.log10(tickStep))+1):2;
   const fullNumber=v=>new Intl.NumberFormat('es-CO',{useGrouping:true,maximumFractionDigits:10}).format(v);
-  const axisText=v=>fullNumber(v)+(isPercent?' %':'');
+  const graphNumber=v=>(isCurrency?'$ ':'')+fullNumber(v)+(isPercent?' %':'');
+  const axisText=v=>graphNumber(v);
   const minX=Math.min(...p.map(q=>q.year)),maxX=Math.max(...p.map(q=>q.year));
   const yStrings=ticks.map(axisText);
   const estimated=Math.max(...yStrings.map(x=>x.length))*ft*.59;
-  const left=Math.max(105,estimated+22);
+  const left=Math.max(140,estimated+54);
   const right=narrow?19:29,top=narrow?46:58,bottom=narrow?55:67;
   const usableW=W-left-right,usableH=H-top-bottom;
   const sx=x=>minX===maxX?left+usableW/2:left+(x-minX)/(maxX-minX)*usableW;
@@ -382,7 +384,7 @@
   const items=p.map((q,i)=>({q,i,priority:i===p.length-1?3:i===0?2:1})).sort((a,b)=>b.priority-a.priority||a.i-b.i);
   for(const {q,i} of items){
    // Ningún valor se abrevia: ni 'M' ni 'mil M'.
-   const text=fullNumber(q.value)+(isPercent?' %':'');
+   const text=graphNumber(q.value);
    const estimatedWidth=text.length*valueFont*.59+10;
    const px=sx(q.year),py=sy(q.value);
    const cx=Math.max(left+estimatedWidth/2+5,Math.min(W-right-estimatedWidth/2-5,px));
@@ -408,11 +410,18 @@
    }
   }
   labels.sort((a,b)=>a.i-b.i);
-  const pointDescription=p.map(q=>q.year+': '+valueText(q.value,inf)).join('; ');
+  const pointDescription=p.map(q=>q.year+': '+graphNumber(q.value)).join('; ');
+  // No convertir a millones: el eje y los valores se presentan en COP completos.
+  const axisYName=r.name+(isCurrency?' (pesos colombianos, COP)':isPercent?' (%)':' ('+(inf.unit||'unidades')+')');
+  const yAxisSize=axisYName.length>75?10:axisYName.length>50?11:12;
+  const axisLabels='<text class="ds5-graph-axis-y" transform="translate(17 '+(H/2).toFixed(1)+') rotate(-90)"'+
+   ' text-anchor="middle" font-size="'+yAxisSize+'" font-weight="750" fill="#224c60">'+esc(axisYName)+'</text>'+
+   '<text class="ds5-graph-axis-x" x="'+(W/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle"'+
+   ' font-size="14" font-weight="750" fill="#224c60">Vigencia</text>';
   return '<svg class="ds5-chart-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img"'+
    ' aria-label="'+esc('Evolución de '+(series?.name||r.name)+'. '+pointDescription)+'">'+
    '<g class="ds5-graph-grid">'+grid+'</g><g class="ds5-graph-data">'+dataMarks+
-    years+labels.map(x=>x.html).join('')+'</g></svg>';
+    years+labels.map(x=>x.html).join('')+'</g>'+axisLabels+'</svg>';
  }
  function categoryData(r){
   const rows=(r.categories||[]).flatMap(c=>c.values.map(v=>({name:c.name+(c.values.length>1?' · '+v[0]:''),value:Number(v[1])})))
@@ -803,7 +812,7 @@
   const points=normalizedPoints(r,series);
   const formatter=new Intl.NumberFormat('es-CO',{useGrouping:true,maximumFractionDigits:10});
   const longest=Math.max(10,...points.map(p=>formatter.format(p.value).length));
-  const minSlot=Math.max(98,Math.ceil(longest*13*.59)+25);
+  const minSlot=Math.max(106,Math.ceil((longest+2)*13*.59)+29);
   const fullWidth=Math.max(width,Math.ceil(points.length*minSlot+180));
   content.dataset.plotBaseWidth=String(fullWidth);
   content.dataset.plotBaseHeight=String(height);
