@@ -1425,3 +1425,60 @@ body:has(#data-subachoque.active:not([hidden])) #assistantLaunch{display:none!im
   min-height:300px!important;flex-basis:300px!important;
  }
 }
+
+
+/* Fichas Hacienda — secuencia vertical solicitada: gráfica a ancho completo,
+   debajo ficha técnica; después continúan las interpretaciones originales.
+   Afecta solo la ficha, no el catálogo ni navegación. */
+@media screen {
+ #data-subachoque #ds5-ficha-card #ds5-dual.ds5-dual {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   grid-template-rows:auto auto!important;
+   align-items:start!important;
+   gap:14px!important;
+   width:100%!important;
+   min-width:0!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-dual.ds5-dual > .ds5-chart-card,
+ #data-subachoque #ds5-ficha-card #ds5-dual.ds5-dual > .ds5-meta-card {
+   grid-column:1 / -1!important;
+   width:100%!important;
+   min-width:0!important;
+   max-width:none!important;
+   height:auto!important;
+   box-sizing:border-box!important;
+   align-self:start!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-dual.ds5-dual > .ds5-chart-card {
+   grid-row:1!important;
+   min-height:540px!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-dual.ds5-dual > .ds5-meta-card {
+   grid-row:2!important;
+   display:block!important;
+   min-height:0!important;
+   height:auto!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-frame,
+ #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-viewport,
+ #data-subachoque #ds5-ficha-card #ds5-dual .ds5-chart-zoom-content {
+   width:100%!important;
+   max-width:100%!important;
+   min-width:0!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-dual .ds5-meta-card dl {
+   display:block!important;
+   flex:none!important;
+   height:auto!important;
+ }
+ #data-subachoque #ds5-ficha-card #ds5-dual .ds5-meta-card .ds5-meta-row {
+   flex:none!important;
+   min-height:0!important;
+ }
+}
+@media screen and (max-width:700px) {
+ #data-subachoque #ds5-ficha-card #ds5-dual.ds5-dual > .ds5-chart-card {
+   min-height:425px!important;
+ }
+}
