@@ -461,8 +461,7 @@
     '<div class="ds5-chart-zoom-content">'+graph+'</div></div></div>'+
    (!useCategories&&all.length?'<div class="ds5-chart-axis-name">'+
      esc((chartSeries(r)||mainMeasure(r)).name)+' · '+esc(unitInfo(r,chartSeries(r)||mainMeasure(r)).unit)+'</div>':'')+
-   '<p class="ds5-chart-foot">'+esc(m.info.note||'Visualización exclusiva de los valores y desagregaciones de la ficha Excel original.')+
-   '</p></section>';
+   '</section>';
  }
  function metadata(r){
   const m=r.meta||{},entries=[
@@ -471,15 +470,15 @@
    ['Fórmula',m.formula],['Periodicidad',m.periodicity],
    ['Fuente de información',[m.source,m.sourceEntity].filter(Boolean).join(' · ')],
    ['Responsable del dato',m.responsible],['Metodología',m.methodology],
-   ['Año de actualización',m.updated],['Enlace de soporte',m.support],
+   ['Año de actualización',m.updated],
    ['Observaciones',m.observations],['Aclaración metodológica de la fuente',r.sourceCaveat]
   ];
   const rows=entries.map(([label,value])=>'<div class="ds5-meta-row"><dt>'+esc(label)+'</dt>'+
    '<dd>'+ (value?
-     label==='Enlace de soporte'?(validLink(value)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(validLink(value))+'">Abrir enlace registrado ↗</a>':'Soporte mencionado en el Excel; acceso por verificar') :esc(nice(value)) :
+     esc(nice(value)) :
      '<span class="ds5-not-supplied">No consignado en la ficha</span>')+'</dd></div>').join('');
   return '<section class="ds5-meta-card"><h3>Ficha del indicador</h3><dl>'+rows+'</dl>'+
-    '<p class="ds5-meta-source">Procedencia: '+esc(trace(r))+'</p></section>';
+    '</section>';
  }
  // Narrativa sencilla para una lectura rápida, sin suponer causas o metas.
  function changeMagnitude(delta,info){
