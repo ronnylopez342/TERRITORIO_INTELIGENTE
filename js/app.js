@@ -1,6 +1,6 @@
 'use strict';
 
-const HERO_SUBACHOQUE_VIDEO = 'https://nlhbedssakkafrvvbqyt.supabase.co/storage/v1/object/public/practica-pais-videos/Subachoque_V6_web_1080p.mp4';
+const HERO_SUBACHOQUE_VIDEO = 'assets/video/asi-cumplimos-v1.mp4';
 
 const ROUTES = {
   equipo: { title: 'Nuestro equipo — Territorio Inteligente' },
