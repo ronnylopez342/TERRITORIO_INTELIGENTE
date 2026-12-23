@@ -1427,3 +1427,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .app-view[data-view="home"] .hero .hero-media::before {
   background: transparent !important;
 }
+
+.app-view[data-view="home"] .hero .hero-local-video {
+  background: #10171e url("../assets/img/editorial/subachoque-tomas-aereas.webp") center center / cover no-repeat !important;
+}
