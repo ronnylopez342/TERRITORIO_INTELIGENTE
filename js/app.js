@@ -576,57 +576,54 @@ function activateHeroMode(mode) {
 // Un video remoto grande puede tardar mas de 12 segundos en ofrecer el primer frame.
 function configureHeroMedia() {
   const video = document.getElementById('heroLocalVideo');
-  const media = document.getElementById('heroMedia');
   if (!video) return;
-  const backup = 'assets/video/subachoque-tomas-aereas.mp4';
-  let fallbackStarted = false;
-  let firstFrameReceived = false;
+
+  // Unica fuente autorizada para la portada: video institucional original.
+  // Nunca sustituirlo por tomas aereas ni por otro archivo distinto.
   video.muted = true;
   video.playsInline = true;
+  video.autoplay = true;
+  video.loop = true;
   activateHeroMode('video');
 
-  const begin = () => {
+  const playOriginal = () => {
     if (video.readyState < 2) return;
-    firstFrameReceived = true;
-    media?.classList.add('video-ready');
     if (reducedMotion) {
       video.pause();
       return;
     }
-    const promise = video.play();
-    if (promise && typeof promise.catch === 'function') {
-      promise.catch(error => console.warn('Autoplay del hero rechazado.', error));
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(error => console.warn('Autoplay de video institucional original rechazado.', error));
     }
   };
 
-  const useBackup = reason => {
-    if (fallbackStarted) return;
-    fallbackStarted = true;
-    console.warn('Video institucional remoto no disponible; usando video local de Subachoque.', reason);
-    video.src = backup;
+  const retryOriginal = () => {
+    if (document.hidden) return;
+    if (video.readyState >= 2) {
+      playOriginal();
+      return;
+    }
+    // Reintentar la misma fuente, sin cambiar el contenido por otro video.
+    video.src = HERO_SUBACHOQUE_VIDEO;
     video.load();
-    activateHeroMode('video');
   };
 
-  video.addEventListener('loadeddata', begin);
-  video.addEventListener('canplay', begin);
-  video.addEventListener('playing', () => media?.classList.add('video-ready'));
+  video.addEventListener('loadeddata', playOriginal);
+  video.addEventListener('canplay', playOriginal);
   video.addEventListener('error', () => {
-    if (!fallbackStarted) useBackup(video.error);
-    else console.warn('Tampoco se pudo cargar el video de respaldo.', video.error);
+    console.warn('No se pudo cargar el video institucional original.', video.error);
   });
-
-  // El archivo remoto es prioritario; si no entrega ni un fotograma
-  // se cambia a la copia local, evitando una portada negra permanente.
-  window.setTimeout(() => {
-    if (!firstFrameReceived && !fallbackStarted) useBackup('Sin primer fotograma tras 8 segundos');
-  }, 8000);
+  window.addEventListener('online', retryOriginal);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) playOriginal();
+  });
 
   if (video.getAttribute('src') !== HERO_SUBACHOQUE_VIDEO) {
     video.src = HERO_SUBACHOQUE_VIDEO;
     video.load();
   }
-  if (video.readyState >= 2) begin();
+  if (video.readyState >= 2) playOriginal();
 }
 
 function initTerritoryVideo() {
