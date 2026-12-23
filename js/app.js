@@ -572,67 +572,38 @@ function activateHeroMode(mode) {
   media?.classList.toggle('video-active', mode === 'video');
 }
 
-function waitForVideoSource(video, source, timeoutMs = 12000) {
-  return new Promise(resolve => {
-    let done = false;
-    const finish = ok => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      video.removeEventListener('canplay', onReady);
-      video.removeEventListener('loadeddata', onReady);
-      video.removeEventListener('error', onError);
-      resolve(ok);
-    };
-    const onReady = () => finish(true);
-    const onError = () => finish(false);
-    const timer = setTimeout(() => finish(false), timeoutMs);
-    video.addEventListener('canplay', onReady, { once: true });
-    video.addEventListener('loadeddata', onReady, { once: true });
-    video.addEventListener('error', onError, { once: true });
-    // HTML inicia la descarga inmediatamente: no reiniciar ese mismo video.
-    if (video.getAttribute('src') !== source) {
-      video.src = source;
-      video.load();
-    } else if (video.readyState >= 2) {
-      finish(true);
-    } else if (video.error) {
-      finish(false);
-    }
-  });
-}
-
-async function tryHeroVideo(source, label) {
+// Mantener el hero visible mientras el archivo institucional carga.
+// Un video remoto grande puede tardar mas de 12 segundos en ofrecer el primer frame.
+function configureHeroMedia() {
   const video = document.getElementById('heroLocalVideo');
-  if (!video) return false;
-  const ready = await waitForVideoSource(video, source);
-  if (!ready) {
-    console.warn(`Hero ${label} no disponible: ${source}`);
-    video.removeAttribute('src');
-    video.load();
-    return false;
+  if (!video) return;
+  if (video.getAttribute('src') !== HERO_SUBACHOQUE_VIDEO) {
+    video.src = HERO_SUBACHOQUE_VIDEO;
   }
   activateHeroMode('video');
-  if (reducedMotion) {
-    video.pause();
-    try { video.currentTime = 0; } catch {}
-    return true;
-  }
-  try {
-    await video.play();
-  } catch (error) {
-    console.warn(`El navegador bloqueo autoplay del hero ${label}.`, error);
-  }
-  return true;
-}
 
-async function configureHeroMedia() {
-  activateHeroMode('none');
-  // Video institucional compartido con Subachoque Platform (Recursos).
-  // Si falla, mantener el fondo neutro y nunca reproducir material anterior.
-  if (await tryHeroVideo(HERO_SUBACHOQUE_VIDEO, 'Subachoque Platform')) return;
-  activateHeroMode('none');
-  console.warn('No se pudo cargar el video institucional de Subachoque Platform; se mantiene el fondo neutro.');
+  const startPlayback = () => {
+    if (reducedMotion) {
+      video.pause();
+      return;
+    }
+    video.muted = true;
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(error => {
+        console.warn('Reproduccion automatica del video institucional no disponible.', error);
+      });
+    }
+  };
+
+  // No cancelar ni borrar el video por un timeout: una red lenta
+  // puede entregar los primeros datos despues de la espera inicial.
+  video.addEventListener('loadeddata', startPlayback);
+  video.addEventListener('canplay', startPlayback);
+  video.addEventListener('error', () => {
+    console.warn('No se pudo cargar el video institucional; se muestra su poster de respaldo.', video.error);
+  });
+  if (video.readyState >= 2) startPlayback();
 }
 
 function initTerritoryVideo() {
