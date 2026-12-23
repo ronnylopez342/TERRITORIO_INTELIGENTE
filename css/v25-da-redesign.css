@@ -1408,3 +1408,22 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #glossaryList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;margin-top:24px}
 #glossaryList article{padding:20px;border:1px solid #d4d8db}
 @media(max-width:700px){.dataset-summary{grid-template-columns:1fr!important}.dataset-controls{align-items:stretch}.chart-panel select{width:100%}.ti-table-pagination{flex-wrap:wrap}}
+
+/* HOME: el video nunca debe depender de JS para salir de opacity:0.
+   Fotografia institucional como respaldo mientras cargan los fotogramas. */
+.app-view[data-view="home"] .hero .hero-media {
+  background: #10171e url("../assets/img/editorial/subachoque-tomas-aereas.webp") center center / cover no-repeat !important;
+}
+.app-view[data-view="home"] .hero .hero-local-video {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+.app-view[data-view="home"] .hero .hero-local-video video {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+.app-view[data-view="home"] .hero .hero-media::before {
+  background: transparent !important;
+}
