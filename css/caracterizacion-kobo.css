@@ -475,3 +475,49 @@
  #data-encuesta .k23-ficha-card .k23-metadata-row{grid-template-columns:minmax(88px,37%) minmax(0,63%)}
  #data-encuesta .k23-ficha-card .k23-metadata-row :is(dt,dd){font-size:10.5px!important;padding:7px!important}
 }
+
+
+/* 2.3 | visualización estadística unificada con Data Subachoque */
+#data-encuesta .k23-chart.k23-modern-card,
+#data-encuesta .k23-chart.kobo-chart {
+  width:100%!important;max-width:none!important;min-width:0!important;
+  background:#fff!important;border:1px solid #dce9e8!important;
+  border-radius:18px!important;padding:clamp(18px,2.8vw,34px)!important;
+  box-shadow:0 8px 28px rgba(14,55,64,.045)!important;
+}
+#data-encuesta .k23-modern-chart-heading {margin:0 0 18px!important;}
+#data-encuesta .k23-modern-chart-heading h3 {
+  color:#123d49!important;font-size:clamp(21px,2.3vw,30px)!important;
+  font-weight:800!important;line-height:1.22!important;margin:0 0 8px!important;
+}
+#data-encuesta .k23-modern-chart-heading p {
+  color:#315f60!important;font-size:clamp(14px,1.3vw,18px)!important;
+  font-weight:650!important;line-height:1.4!important;margin:0!important;
+}
+#data-encuesta .k23-modern-chart {width:100%!important;min-width:0!important;}
+#data-encuesta .k23-modern-chart-scroll {
+  width:100%!important;max-width:100%!important;overflow-x:auto!important;
+  overflow-y:hidden!important;overscroll-behavior-x:contain;
+  scrollbar-color:#bacfcf transparent;scrollbar-width:thin;
+}
+#data-encuesta .k23-modern-chart svg {
+  display:block!important;width:100%!important;max-width:none!important;
+  height:auto!important;min-height:350px!important;overflow:visible!important;
+}
+#data-encuesta .k23-keyfacts {
+  gap:clamp(12px,2vw,22px)!important;align-items:stretch!important;
+}
+#data-encuesta .k23-keyfact {
+  background:#f4f9f8!important;border:1px solid #dce9e8!important;
+  border-radius:15px!important;min-width:0!important;
+}
+#data-encuesta .k23-keyfact-copy strong {font-size:clamp(23px,2.4vw,34px)!important;color:#135c55!important}
+#data-encuesta .k23-technical:empty,
+#data-encuesta #k23-technical:empty {display:none!important}
+#data-encuesta .k23-bar-caption,
+#data-encuesta .atlas-original-figure {display:none!important}
+@media(max-width:700px){
+ #data-encuesta .k23-chart.k23-modern-card,
+ #data-encuesta .k23-chart.kobo-chart{padding:15px!important;border-radius:13px!important}
+ #data-encuesta .k23-modern-chart-scroll svg {width:auto!important;max-width:none!important;min-height:300px!important}
+}
