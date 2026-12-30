@@ -722,3 +722,75 @@
 @media print {
  html.k23-print-ficha .k23-chart-modes{display:none!important}
 }
+
+/* Igual que Data Subachoque: navegación paginada, sin scrollbar y sin títulos cortados. */
+#data-encuesta #k23-topics.k23-topics-list{
+  display:grid!important;
+  grid-template-columns:38px minmax(0,1fr) 38px!important;
+  align-items:center!important;
+  gap:9px!important;width:100%!important;min-width:0!important;
+  flex:1 1 auto!important;margin-top:0!important;
+  overflow:visible!important;scrollbar-width:none!important;
+}
+#data-encuesta #k23-topics::-webkit-scrollbar{display:none!important}
+#data-encuesta #k23-topics .k23-topic-window{
+  display:grid!important;
+  grid-template-columns:repeat(var(--k23-visible,2),minmax(0,1fr))!important;
+  gap:10px!important;min-width:0!important;width:100%!important;
+  overflow:visible!important;align-items:stretch!important;
+}
+#data-encuesta #k23-topics .k23-topic-window .k23-topic{
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;min-height:54px!important;padding:12px 16px!important;
+  border-radius:22px!important;white-space:normal!important;
+  overflow:visible!important;overflow-wrap:anywhere!important;
+  word-break:normal!important;text-overflow:clip!important;
+  text-align:center!important;line-height:1.35!important;
+  font-size:clamp(12px,.95vw,15px)!important;font-weight:750!important;
+  box-sizing:border-box!important;hyphens:auto!important;
+}
+#data-encuesta #k23-topics .k23-topic-window .k23-topic span{
+  display:block!important;min-width:0!important;max-width:100%!important;
+  width:100%!important;font:inherit!important;
+  white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:anywhere!important;
+  word-break:normal!important;line-height:inherit!important;
+}
+#data-encuesta #k23-topics .k23-topic-arrow{
+  display:grid!important;place-items:center!important;
+  flex:none!important;width:38px!important;height:42px!important;
+  min-width:38px!important;min-height:42px!important;
+  padding:7px!important;border:1px solid #468a9c!important;
+  border-radius:10px!important;background:#103f51!important;
+  color:#effbff!important;cursor:pointer!important;box-sizing:border-box!important;
+}
+#data-encuesta #k23-topics .k23-topic-arrow svg{
+  display:block!important;width:20px!important;height:20px!important;pointer-events:none!important;
+}
+#data-encuesta #k23-topics .k23-topic-arrow:not(:disabled):hover{
+  background:#1a6577!important;border-color:#78c7d0!important;
+}
+#data-encuesta #k23-topics .k23-topic-arrow:disabled{
+  opacity:.35!important;cursor:default!important;
+}
+@media(max-width:740px){
+ #data-encuesta #k23-topics.k23-topics-list{
+   grid-template-columns:30px minmax(0,1fr) 30px!important;
+   gap:5px!important;
+ }
+ #data-encuesta #k23-topics .k23-topic-arrow{
+   width:30px!important;min-width:30px!important;height:38px!important;min-height:38px!important;
+   padding:5px!important;
+ }
+ #data-encuesta #k23-topics .k23-topic-window{gap:6px!important}
+ #data-encuesta #k23-topics .k23-topic-window .k23-topic{
+   padding:10px 7px!important;min-height:62px!important;
+   font-size:clamp(10px,2.6vw,13px)!important;line-height:1.28!important;
+ }
+}
+@media(max-width:420px){
+ #data-encuesta #k23-topics .k23-topic-window .k23-topic{
+   padding:9px 5px!important;font-size:11px!important;
+ }
+}
