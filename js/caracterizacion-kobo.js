@@ -250,127 +250,111 @@
     return '<span class="atlas-source-heading-title">'+esc(q[0])+' | '+esc(q[1])+'</span>'+
       '<span class="atlas-source-heading-base">'+esc(scope.caption)+' · '+esc(scope.detail)+'</span>';
   }
+
+  // Shared chart engine for the Atlas and KoBo. SVG preserves every published
+  // count and percentage while replacing the old horizontal graphics.
+  function verticalDistribution(rows,unit,mode){
+    const valid=rows.filter(row=>Number.isFinite(Number(row.count))&&Number(row.count)>=0);
+    if(!valid.length)return '<div class="k23-no-published">No hay valores disponibles para este indicador.</div>';
+    const count=valid.length;
+    const useDots=mode==='dots'||(mode==='auto'&&count>=7&&count<=15);
+    const W=Math.max(760,count*100+120),H=480;
+    const left=78,right=32,top=63,bottom=126;
+    const plotW=W-left-right,plotH=H-top-bottom;
+    const max=Math.max(1,...valid.map(v=>Number(v.count)));
+    const ceiling=Math.max(1,Math.ceil(max/4)*4);
+    const step=plotW/count;
+    const barWidth=Math.min(76,step*.57);
+    const grid=Array.from({length:5},(_,i)=>{
+      const val=ceiling*i/4,y=top+plotH-(plotH*i/4);
+      return '<line x1="'+left+'" x2="'+(W-right)+'" y1="'+y+'" y2="'+y+'" stroke="#dbe8e8" stroke-width="1"/>'+
+        '<text x="'+(left-13)+'" y="'+(y+5)+'" text-anchor="end" font-size="15" fill="#647d84">'+
+        esc(num(val))+'</text>';
+    }).join('');
+    const marks=valid.map((row,i)=>{
+      const value=Number(row.count),x=left+step*(i+.5);
+      const y=top+plotH-(value/ceiling)*plotH;
+      const color=i===0?'#16715d':(i%2?'#337e8b':'#579f90');
+      const amount=num(value),percent=row.pct==null?'':pct(row.pct)+' %';
+      const name=String(row.label||'').replaceAll('_',' ').trim();
+      const words=name.split(/\s+/);
+      const lines=[];let current='';
+      words.forEach(word=>{if((current+' '+word).trim().length>16&&current){lines.push(current);current=word;}else current=(current+' '+word).trim();});
+      if(current)lines.push(current);
+      const labelLines=lines.slice(0,3).map((line,n)=>
+        '<tspan x="'+x+'" dy="'+(n===0?0:18)+'">'+esc(line)+'</tspan>').join('');
+      const shape=useDots?
+        '<line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(top+plotH)+'" stroke="'+color+'" stroke-opacity=".25" stroke-width="4"/>'+
+        '<circle cx="'+x+'" cy="'+y+'" r="12" fill="'+color+'" stroke="#fff" stroke-width="4"/>':
+        '<rect x="'+(x-barWidth/2)+'" y="'+y+'" width="'+barWidth+'" height="'+Math.max(0,top+plotH-y)+'" rx="8" fill="'+color+'"/>';
+      const textY=Math.max(21,y-25);
+      return '<g><title>'+esc(name+': '+amount+' '+unit+(percent?' ('+percent+')':''))+'</title>'+
+        shape+
+        '<text x="'+x+'" y="'+textY+'" text-anchor="middle" font-size="21" font-weight="800" fill="#143e43">'+esc(amount)+'</text>'+
+        (percent?'<text x="'+x+'" y="'+(textY+20)+'" text-anchor="middle" font-size="13" fill="#466c70">'+esc(percent)+'</text>':'')+
+        '<text x="'+x+'" y="'+(top+plotH+30)+'" text-anchor="middle" font-size="14" font-weight="650" fill="#254d51">'+labelLines+'</text></g>';
+    }).join('');
+    const axisY='<text x="18" y="'+(top+plotH/2)+'" transform="rotate(-90 18 '+(top+plotH/2)+')" text-anchor="middle" font-size="15" font-weight="750" fill="#426a70">'+esc(unit)+'</text>';
+    const axisX='<text x="'+(left+plotW/2)+'" y="'+(H-12)+'" text-anchor="middle" font-size="16" font-weight="750" fill="#426a70">Respuesta</text>';
+    return '<div class="k23-modern-chart '+(useDots?'k23-modern-dots':'k23-modern-columns')+'">'+
+      '<div class="k23-modern-chart-scroll"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+
+      esc('Distribución por respuesta en '+unit)+
+      '" xmlns="http://www.w3.org/2000/svg" style="min-width:'+Math.max(620,Math.min(W,1600))+'px">'+
+      grid+axisY+axisX+marks+'</svg></div></div>';
+  }
   function renderAtlas(t){
-    const q=t.atlas,id=q[0],sourceMeta=atlasManifest?.questions?.[id];
-    const series=q[10]||[];
+    const q=t.atlas,id=q[0],series=q[10]||[];
     state.atlasSeries=Math.max(0,Math.min(state.atlasSeries,series.length-1));
-    const [seriesName,items]=series[state.atlasSeries]||['Sin serie',[]];
-    const valid=items.filter(r=>Number.isFinite(Number(r[1]))&&Number(r[1])>=0);
-    const sorted=valid.slice().sort((a,b)=>Number(b[1])-Number(a[1]));
-    const major=sorted[0],second=sorted[1];
-    const rawOriginal=Number(q[6])||0,estimated=Number(q[7])||0;
-    const eligible=Number(q[5])||0,universe=Number(q[4])||0;
-    const scope=atlasScope(q);
-    const status=String(q[8]||'Sin estado de validación');
-    const method=String(q[9]||'El Atlas no consigna observaciones metodológicas adicionales.');
-    const label=s=>String(s||'Sin especificar').replaceAll('_',' ');
-    state.atlasView=selectAtlasImage(q,valid);
-    $('k23-chart').className='k23-chart atlas-chart';
+    const [seriesName,items]=series[state.atlasSeries]||['Respuestas',[]];
+    const valid=items.filter(row=>Number.isFinite(Number(row[1]))&&Number(row[1])>=0)
+      .map(row=>({label:String(row[0]||'Sin especificar'),count:Number(row[1]),pct:row[2]==null?null:Number(row[2])}));
+    const sorted=valid.slice().sort((x,y)=>y.count-x.count);
+    const major=sorted[0],second=sorted[1],scope=atlasScope(q),eligible=Number(q[5])||0;
+    const estimated=Number(q[7])||0,rawOriginal=Number(q[6])||0;
+    const seriesLabel=String(seriesName||'Respuestas').replaceAll('_',' ');
+    $('k23-chart').className='k23-chart atlas-chart k23-modern-card';
     $('k23-topic-breadcrumb').textContent=dim().nombre+' › '+area().nombre+' › '+id;
-    showSummary(id,q[1],
-      'Distribución de '+label(seriesName).toLowerCase()+
-      ' en '+scope.caption.toLowerCase()+'. La ficha diferencia registros originales y estimaciones.',
-      'Atlas estadístico integral · Corte 17–18 de noviembre de 2026');
+    showSummary(id,q[1],seriesLabel,scope.caption+' · '+scope.detail);
     const selector=$('k23-metric-selector');
     selector.hidden=series.length<=1;
     selector.innerHTML=series.length>1?
-      '<div class="atlas-secondary-selector"><label for="atlas-series">Serie del indicador:</label>'+
+      '<div class="atlas-secondary-selector"><label for="atlas-series">Serie del indicador</label>'+
       '<select id="atlas-series" aria-label="Seleccionar la serie representada">'+
       series.map((entry,n)=>'<option value="'+n+'"'+(state.atlasSeries===n?' selected':'')+'>'+
-      esc(label(entry[0]))+'</option>').join('')+'</select></div>':'';
-    const image=sourceMeta?.views?.[state.atlasView];
-    const allowed=typeof image==='string'&&
-      new RegExp('^assets/atlas-original/'+id+'/'+id+'_[0-9]{2}_[a-z0-9_]+[.]jpg$').test(image);
-    const visualization=state.atlasView===4?'gráfica circular':'gráfica de barras horizontales';
-    if(allowed){
-      $('k23-chart').innerHTML='<figure class="atlas-original-figure">'+
-        '<button type="button" class="atlas-image-open" data-atlas-open="1" '+
-        'aria-label="Ampliar '+esc(visualization)+' de '+esc(id)+'; '+esc(scope.caption)+'">'+
-        '<span class="atlas-annotated-image">'+
-        '<img id="k23-atlas-image" class="atlas-original-image" src="'+esc(image)+'" '+
-        'alt="'+esc(visualization)+' de '+esc(q[1])+'; universo: '+esc(scope.caption)+
-        '" loading="eager" decoding="async" />'+
-        '<span class="atlas-source-heading" aria-hidden="true">'+atlasHeadingMarkup(q,scope)+'</span>'+
-        '</span></button><figcaption>Fuente gráfica original del Atlas; universo: '+esc(scope.caption)+
-        '. Clic para ampliar.</figcaption></figure>';
-    }else{
-      $('k23-chart').innerHTML='<div class="atlas-image-error" role="status">'+
-        'La imagen original no está disponible. Se conserva la información numérica de la ficha.</div>';
-    }
-    $('k23-source-foot').textContent='Fuente: Atlas estadístico integral de Subachoque · '+
-      id+' · '+scope.caption+' · '+num(rawOriginal)+' registros originales · '+num(estimated)+
-      ' estimaciones de cobertura · Corte 17–18/11/2026.';
+      esc(String(entry[0]).replaceAll('_',' '))+'</option>').join('')+'</select></div>':'';
+    $('k23-chart').innerHTML='<div class="k23-modern-chart-heading"><h3>Distribución del indicador</h3>'+
+      '<p>'+esc(id+' | '+q[1])+'</p></div>'+
+      verticalDistribution(valid,scope.shortUnit,'auto');
+    $('k23-source-foot').textContent='Fuente: Atlas estadístico integral de Subachoque · '+id;
     displayFacts([
-      {icon:'bars',label:'Respuesta más frecuente',value:major?
-        num(major[1])+' registros':'Sin datos',
-        note:major?label(major[0])+(major[2]!=null?' · '+pct(major[2])+' % indicado en la fuente':''):'No hay categoría con conteo.'},
-      {icon:'users',label:'Base elegible',value:num(eligible)+' '+scope.shortUnit,
-        note:scope.detail+'. La base no siempre coincide con el universo.'},
-      {icon:'file',label:estimated?'Estimaciones de cobertura':'Registros originales',
-        value:num(estimated||rawOriginal),
-        note:estimated?'Estimaciones separadas de '+num(rawOriginal)+' registros originales.':
-          'Registros originales identificados en el Atlas.'}
+      {icon:'bars',label:'Respuesta principal',value:major?pct(major.pct??(eligible?major.count/eligible*100:0))+' %':'Sin datos',
+        note:major?major.label:''},
+      {icon:'users',label:'Personas o unidades registradas',value:major?num(major.count):'—',
+        note:major?major.label:''},
+      {icon:'file',label:'Base del indicador',value:num(eligible)+' '+scope.shortUnit,note:''}
     ]);
     displayMetadata([
-      ['Nombre del indicador',q[1]],['Código de gráfica',id],
-      ['Dimensión',dim().nombre],['Área',area().nombre],
-      ['Serie visualizada',label(seriesName)],['Tipo de gráfica',visualization],
-      ['Unidad de medida','Frecuencia por categoría · '+scope.shortUnit],
-      ['Unidad de análisis',scope.unit],
-      ['Universo documental',scope.caption],['Base elegible',num(eligible)+' '+scope.shortUnit],
-      ['Registros originales',num(rawOriginal)],
-      ['Estimaciones de cobertura',num(estimated)],
-      ['Corte de la información','17–18/11/2026'],
-      ['Fuente','Atlas estadístico integral · tablas y JPG originales del notebook'],
-      ['Estado de validación',status],
-      ['Observaciones metodológicas',method]
+      ['Indicador',q[1]],['Código',id],['Dimensión',dim().nombre],
+      ['Área',area().nombre],['Serie',seriesLabel],['Base',num(eligible)+' '+scope.shortUnit],
+      ['Universo',scope.caption],['Fuente','Atlas estadístico integral de Subachoque'],
+      ...(estimated?[['Condición del dato',num(rawOriginal)+' registros originales; '+num(estimated)+' estimaciones']]:[])
     ]);
-    const first=major?
-      'En '+label(seriesName)+', la respuesta que más aparece es '+label(major[0])+
-      ', con '+num(major[1])+' registros'+(major[2]!=null?
-      ' ('+pct(major[2])+' % según la tabla original)':'')+'.':'No hay suficientes registros para destacar una respuesta.';
-    $('k23-insight').innerHTML='<p>'+esc(first)+'</p>'+
-      (second?'<p>Le sigue '+esc(label(second[0]))+', con '+num(second[1])+
-      ' registros. Estas cifras describen el conjunto documentado, no todo Subachoque.</p>':
-      '<p>Los resultados corresponden a la base observada y no representan por sí solos a toda la población municipal.</p>');
-    const total=valid.reduce((acc,v)=>acc+Number(v[1]),0);
-    const modeledMarks=valid.reduce((acc,v)=>acc+(Number(v[3])||0),0);
-    const privacy=valid.some(v=>Number(v[1])>0&&Number(v[1])<5);
-    displayTechnical([
-      ['Cobertura y denominador','Universo documental de '+scope.caption+
-        '; base elegible de '+num(eligible)+' '+scope.shortUnit+
-        '. Se visualizan '+num(valid.length)+' categorías con '+num(total)+
-        ' marcas en la serie '+label(seriesName)+'. Los porcentajes se conservan según el denominador usado por la fuente; no se recalculan para subgrupos.'],
-      ['Origen de la información',num(rawOriginal)+' registros originales y '+
-        num(estimated)+' estimaciones de cobertura en esta pregunta. '+
-        'Las marcas estimadas por categoría ('+num(modeledMarks)+
-        ') no son encuestas nuevas ni equivalen necesariamente a las estimaciones de cobertura.'],
-      ['Calidad y límites',status+'. '+method+
-        (t.classification?' '+t.classification:'')+
-        (privacy?' Existen categorías con frecuencias reducidas: no se publican desgloses personales.':'')],
-      ['Criterio gráfico','Se utiliza una única '+visualization+
-        ' original del notebook por su capacidad de comparar las categorías. '+
-        'Son datos transversales; no permiten calcular una regresión anual ni establecer relaciones causales.']
-    ]);
-    $('k23-meta').textContent='Atlas '+id+' · '+series.length+' serie(s).';
+    $('k23-insight').innerHTML=major?
+      '<p>La respuesta predominante es <strong>'+esc(major.label)+'</strong>, con <strong>'+num(major.count)+
+      '</strong> '+esc(scope.shortUnit)+(major.pct!=null?' ('+pct(major.pct)+' %).':'.')+'</p>':
+      '<p>No hay respuestas cuantificadas en esta serie.</p>';
+    displayTechnical(second?[
+      ['Distribución','La siguiente categoría es '+second.label+', con '+num(second.count)+
+      ' '+scope.shortUnit+(second.pct!=null?' ('+pct(second.pct)+' %).':'.')]
+    ]:[]);
+    $('k23-meta').textContent=id+' · '+num(eligible)+' '+scope.shortUnit;
   }
   function renderKoboBars(values,m){
-    if(!values.length)return '<div class="k23-no-published" role="status">'+
-      'No hay categorías publicables de al menos cinco respuestas para esta pregunta.</div>';
-    const ordered=values.slice().sort((a,b)=>b.count-a.count);
-    const max=Math.max(...ordered.map(x=>x.count),1);
-    const markup=ordered.map(v=>{
-      const width=Math.max(0,Math.min(100,v.count/max*100));
-      return '<div class="k23-one-bar"><div class="k23-one-bar-heading"><span>'+
-        esc(v.label)+'</span><strong>'+num(v.count)+' · '+pct(v.pct)+' %</strong></div>'+
-        '<div class="k23-one-bar-track" aria-label="'+esc(v.label)+': '+num(v.count)+
-        ' respuestas publicadas"><span class="k23-one-bar-fill" style="width:'+width.toFixed(3)+'%"></span></div></div>';
-    }).join('');
-    return '<div class="k23-one-chart-bars" role="img" aria-label="Barras horizontales basadas en los conteos agregados de KoBo">'+
-      markup+'</div><p class="k23-bar-caption">Las barras comparan conteos entre categorías publicadas. '+
-      'Los porcentajes se transcriben del agregado original; la longitud de cada barra se ajusta respecto al máximo observado.'+
-      (m.type==='multi'?' La pregunta permite respuestas múltiples: los porcentajes pueden sumar más de 100 %.':'')+
-      '</p>';
+    if(!values.length)return '<div class="k23-no-published" role="status">No hay categorías publicables para este indicador.</div>';
+    const rows=values.map(v=>({label:v.label,count:v.count,pct:v.pct}))
+      .sort((x,y)=>Number(y.count)-Number(x.count));
+    return '<div class="k23-modern-chart-heading"><h3>Distribución del indicador</h3></div>'+
+      verticalDistribution(rows,m.unit||'respuestas','auto');
   }
   function renderMetric(){
     const t=topic(),m=metric();
