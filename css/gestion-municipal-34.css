@@ -1,0 +1,87 @@
+/* 3.4 Gestion Municipal — estilo institucional claro, aislado del resto. */
+#desarrollo-gestion.gm34-panel{--gm-ink:#0a3553;--gm-cyan:#079bbc;--gm-soft:#e8faff;color:var(--gm-ink);background:#eaf6fb!important;padding:22px clamp(12px,2.2vw,36px) 40px!important;min-width:0;overflow:visible}
+#desarrollo-gestion .gm34-shell{width:100%;max-width:1720px;margin:auto;font:15px/1.48 Arial,Helvetica,sans-serif;color:#143751;min-width:0}
+#desarrollo-gestion .gm34-shell *{box-sizing:border-box}
+#desarrollo-gestion .gm34-banner{display:grid;grid-template-columns: minmax(240px,.85fr) minmax(290px,1.15fr) minmax(220px,.75fr);align-items:center;gap:25px;min-height:144px;padding:12px 6px 25px;overflow:hidden}
+#desarrollo-gestion .gm34-brand{border-right:1px solid #abc7d3;min-width:0}
+#desarrollo-gestion .gm34-brand h2{margin:0!important;font-size:clamp(28px,3.2vw,56px)!important;line-height:1.1!important;letter-spacing:-.04em;color:#164775!important;white-space:nowrap}
+#desarrollo-gestion .gm34-brand em{display:block;color:#7994a3;font-size:14px}
+#desarrollo-gestion .gm34-brand b{display:block;font-size:13px;letter-spacing:.15em;margin-top:6px;color:#174476}
+#desarrollo-gestion .gm34-flag{display:inline-block;width:45px;height:25px;margin-left:5px;background:linear-gradient(#229967 0 50%,#f4e800 50%);vertical-align:middle}
+#desarrollo-gestion .gm34-banner-copy h1{font-size:clamp(28px,2.8vw,48px)!important;font-weight:850!important;line-height:1.13!important;letter-spacing:-.025em;color:#083c63!important;margin:2px 0 7px!important}
+#desarrollo-gestion .gm34-banner-copy p{margin:0!important;color:#4c697d;font-size:16px}
+#desarrollo-gestion .gm34-kicker{font-size:11px;font-weight:800;color:#23829b;letter-spacing:.1em}
+#desarrollo-gestion .gm34-accent{display:block;width:58px;height:6px;border-radius:5px;background:#ffdb00;margin-top:13px}
+#desarrollo-gestion .gm34-banner-art{position:relative;align-self:stretch;min-height:126px;border-radius:75px 18px 0 18px;background:linear-gradient(130deg,rgba(0,65,86,.25),rgba(3,47,57,.2)),linear-gradient(155deg,#90c4a5 0%,#3f8e90 38%,#eff5d0 39%,#318a79 55%,#bbd6b2 65%,#195f63 90%);border-left:8px solid #ffdd00;overflow:hidden}
+#desarrollo-gestion .gm34-banner-art:before{content:'';position:absolute;left:40%;top:8%;width:20%;height:90%;background:linear-gradient(90deg,#e1c8ac,#fff1d5,#aa8f79);clip-path:polygon(50% 0,75% 21%,65% 21%,65% 100%,30% 100%,30% 20%,22% 20%);opacity:.86}
+#desarrollo-gestion .gm34-banner-art span{position:absolute;bottom:12px;right:15px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.18em;text-shadow:0 1px 5px #0009}
+#desarrollo-gestion .gm34-top{display:grid;grid-template-columns:minmax(300px,.95fr) minmax(0,2.05fr);gap:16px;margin:3px 0 17px}
+#desarrollo-gestion .gm34-total{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:206px;padding:20px 24px;background:linear-gradient(140deg,#0a5575,#07304b);color:#fff;border-radius:15px;box-shadow:0 8px 18px #16485b23}
+#desarrollo-gestion .gm34-total>div:first-child{min-width:0}
+#desarrollo-gestion .gm34-total span{display:block;font-size:16px;font-weight:750}
+#desarrollo-gestion .gm34-total strong{display:block;font-size:clamp(55px,5vw,83px);line-height:1.12}
+#desarrollo-gestion .gm34-total small{display:block;color:#ddf3fb}
+#desarrollo-gestion .gm34-total a{display:inline-block;margin-top:13px;padding:8px 14px;border-radius:30px;background:#ffdd00;color:#113b55;text-decoration:none;font-weight:800;font-size:12px}
+#desarrollo-gestion .gm34-donut{width:clamp(110px,12vw,180px);aspect-ratio:1;flex:0 1 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#00b4e3 0deg 96deg,#f58a1f 96deg 160deg,#ffc72d 160deg 242deg,#f1204b 242deg 290deg,#15c6ba 290deg 335deg,#b9d42a 335deg)}
+#desarrollo-gestion .gm34-donut:before{content:'';position:absolute}
+#desarrollo-gestion .gm34-donut span{display:grid;place-items:center;width:73%;aspect-ratio:1;background:#07516d;border-radius:50%;color:#fff;font-size:33px;font-weight:850}
+#desarrollo-gestion .gm34-donut small{font-size:10px;font-weight:750;margin-top:-22px}
+#desarrollo-gestion .gm34-overview{display:grid;grid-template-rows:1fr 1fr;gap:12px;min-width:0}
+#desarrollo-gestion .gm34-territory,#desarrollo-gestion .gm34-stats{display:grid;align-items:center;background:#fff;border:1px solid #d5e6ef;border-radius:14px;box-shadow:0 4px 13px #0b3a5115}
+#desarrollo-gestion .gm34-territory{grid-template-columns:repeat(5,minmax(0,1fr));padding:15px 5px}
+#desarrollo-gestion .gm34-territory>div{padding:0 12px;min-width:0;border-right:1px solid #d0dfe6}
+#desarrollo-gestion .gm34-territory>div:last-child{border:0}
+#desarrollo-gestion .gm34-territory span{display:block;font-size:10px;font-weight:850;color:#0a9bc0}
+#desarrollo-gestion .gm34-territory strong{display:block;font-size:clamp(12px,1.1vw,18px);color:#12395b}
+#desarrollo-gestion .gm34-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:transparent;border:0;box-shadow:none}
+#desarrollo-gestion .gm34-stats>div{height:100%;display:flex;justify-content:center;flex-direction:column;min-width:0;padding:12px 22px;border:1px solid #cfe4ed;border-radius:14px;background:linear-gradient(135deg,#f9ffff,#dcf6fc);box-shadow:0 4px 9px #08334b12}
+#desarrollo-gestion .gm34-stats span{font-size:12px;font-weight:750;color:#255773}
+#desarrollo-gestion .gm34-stats strong{font-size:clamp(22px,2vw,34px);font-weight:850;color:#148db5}
+#desarrollo-gestion .gm34-filter,#desarrollo-gestion .gm34-projects{padding:16px 18px;background:#fff;border:1px solid #d5e7ed;border-radius:17px;box-shadow:0 4px 13px #163e5415;margin:0 0 16px}
+#desarrollo-gestion .gm34-filter{display:flex;align-items:center;gap:23px;flex-wrap:wrap}
+#desarrollo-gestion .gm34-filter h3{font-size:17px!important;color:#143d60!important;margin:0!important;white-space:nowrap}
+#desarrollo-gestion .gm34-filter h3 span{color:#0a9dc0;font-size:25px;vertical-align:middle;margin-right:9px}
+#desarrollo-gestion .gm34-chips{display:flex;flex:1;flex-wrap:wrap;gap:7px}
+#desarrollo-gestion .gm34-chip{border:1px solid #d4e0e7;border-radius:25px;min-height:38px;white-space:nowrap;padding:7px 13px;background:#fff;color:#23445d;font-size:12px;font-weight:700;cursor:pointer}
+#desarrollo-gestion .gm34-chip i{font-size:17px;font-style:normal;color:#059fc2;margin-right:7px}
+#desarrollo-gestion .gm34-chip.active{background:linear-gradient(120deg,#0a5070,#087b96);color:white;border-color:#087b96}
+#desarrollo-gestion .gm34-chip.active i{color:#fff}
+#desarrollo-gestion .gm34-project-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 10px}
+#desarrollo-gestion .gm34-project-head>div:first-child{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#desarrollo-gestion .gm34-project-head h3{font-size:21px!important;color:#0c3d5d!important;margin:0!important}
+#desarrollo-gestion .gm34-count{background:#d9f5fd;border-radius:25px;color:#0489b0;padding:5px 13px;font-size:13px;font-weight:800}
+#desarrollo-gestion .gm34-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#desarrollo-gestion .gm34-search{border:1px solid #cbdde6;border-radius:9px;background:white;display:flex;align-items:center;gap:9px;padding:0 11px;min-height:39px;min-width:200px}
+#desarrollo-gestion .gm34-search span{font-size:26px;color:#40728a}
+#desarrollo-gestion .gm34-search input{background:transparent;border:0;outline:none;min-width:0;width:220px;color:#123d54;font:inherit;font-size:12px}
+#desarrollo-gestion .gm34-order{font-size:12px;color:#325a72;display:flex;align-items:center;gap:7px}
+#desarrollo-gestion .gm34-order select{background:#fff;border:1px solid #c8dfe6;padding:10px;border-radius:9px;color:#1c4660;max-width:180px}
+#desarrollo-gestion .gm34-download{background:#e9f7fa;border:1px solid #aacdd9;border-radius:9px;cursor:pointer;color:#0a506b;font-weight:800;padding:10px 12px;white-space:nowrap}
+#desarrollo-gestion .gm34-status{font-size:12px;color:#537284;margin:5px 0 14px!important;line-height:1.5}
+#desarrollo-gestion .gm34-table-viewport{width:100%;overflow-x:auto;border:1px solid #e2ebef;border-radius:10px}
+#desarrollo-gestion .gm34-table{width:100%;border-collapse:collapse;min-width:1250px;text-align:left;table-layout:auto;font-size:12px}
+#desarrollo-gestion .gm34-table thead{background:linear-gradient(110deg,#075572,#064159)}
+#desarrollo-gestion .gm34-table th{color:#fff;font-size:11px;text-transform:uppercase;padding:13px 12px;white-space:normal;line-height:1.25}
+#desarrollo-gestion .gm34-table td{padding:14px 12px;border-bottom:1px solid #dfebef;vertical-align:middle;color:#1d4057}
+#desarrollo-gestion .gm34-table tr:nth-child(even){background:#f7fbfd}
+#desarrollo-gestion .gm34-table tbody tr:hover{background:#ebf8fc}
+#desarrollo-gestion .gm34-table th:first-child{width:25%}
+#desarrollo-gestion .gm34-project-name{display:block;font-weight:760;color:#183b54;line-height:1.32;overflow-wrap:break-word}
+#desarrollo-gestion .gm34-sector-pill{display:inline-block;background:#eaf5f9;border-radius:10px;padding:7px 9px;color:#2f5264;font-size:11px}
+#desarrollo-gestion .gm34-money{font-weight:850;color:#0c314b!important;white-space:nowrap}
+#desarrollo-gestion .gm34-state{display:inline-flex;align-items:center;gap:8px;border-radius:25px;background:#dbf7e9;color:#145a39;padding:6px 10px;font-weight:750;white-space:nowrap}
+#desarrollo-gestion .gm34-state:before{content:'';width:8px;height:8px;border-radius:50%;background:#12a344}
+#desarrollo-gestion .gm34-contract{display:inline-block;background:#fff0f0;color:#c13231;padding:8px 12px;border-radius:12px;font-weight:720}
+#desarrollo-gestion .gm34-secop{border:1px solid #b4d1de;color:#0a80a3;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:850}
+#desarrollo-gestion .gm34-empty{text-align:center;padding:35px!important;color:#607786!important}
+#desarrollo-gestion .gm34-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;color:#375971;font-size:12px}
+#desarrollo-gestion .gm34-pagination nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#desarrollo-gestion .gm34-pagination button{border:1px solid #cee0e8;background:#f9fdff;color:#23546c;min-width:34px;min-height:34px;border-radius:8px;cursor:pointer}
+#desarrollo-gestion .gm34-pagination button.active{background:#05799b;color:#fff;border-color:#05799b}
+#desarrollo-gestion .gm34-pagination button:disabled{opacity:.35;cursor:default}
+#desarrollo-gestion .gm34-foot{text-align:right;font-size:12px;padding:8px}
+#desarrollo-gestion .gm34-foot a{color:#176986}
+#desarrollo-gestion .gm34-shell button:focus-visible,#desarrollo-gestion .gm34-shell a:focus-visible{outline:3px solid #ffc92d;outline-offset:2px}
+@media(max-width:1160px){#desarrollo-gestion .gm34-banner{grid-template-columns:1fr 1.4fr}#desarrollo-gestion .gm34-banner-art{display:none}#desarrollo-gestion .gm34-top{grid-template-columns:1fr}#desarrollo-gestion .gm34-overview{grid-template-rows:auto auto}#desarrollo-gestion .gm34-total{min-height:180px}#desarrollo-gestion .gm34-territory{min-height:80px}#desarrollo-gestion .gm34-stats{min-height:100px}}
+@media(max-width:720px){#desarrollo-gestion.gm34-panel{padding:12px 9px 28px!important}#desarrollo-gestion .gm34-banner{grid-template-columns:1fr;gap:10px;padding:10px 6px 20px}#desarrollo-gestion .gm34-brand{border:0}#desarrollo-gestion .gm34-brand h2{font-size:34px!important}#desarrollo-gestion .gm34-banner-copy h1{font-size:28px!important}#desarrollo-gestion .gm34-territory{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#desarrollo-gestion .gm34-territory>div{border-right:0;padding:6px}#desarrollo-gestion .gm34-stats{grid-template-columns:1fr}#desarrollo-gestion .gm34-total{padding:17px;gap:5px}#desarrollo-gestion .gm34-donut{width:120px}#desarrollo-gestion .gm34-donut span{font-size:22px}#desarrollo-gestion .gm34-filter,#desarrollo-gestion .gm34-projects{padding:13px}#desarrollo-gestion .gm34-filter{display:block}#desarrollo-gestion .gm34-filter h3{margin-bottom:12px!important}#desarrollo-gestion .gm34-search{width:100%}#desarrollo-gestion .gm34-search input{width:100%}#desarrollo-gestion .gm34-actions{width:100%}}
+@media print{#desarrollo-gestion .gm34-filter,#desarrollo-gestion .gm34-actions,#desarrollo-gestion .gm34-pagination{display:none!important}#desarrollo-gestion .gm34-table{min-width:0;font-size:8px}}
