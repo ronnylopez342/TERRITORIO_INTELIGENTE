@@ -258,13 +258,13 @@
     if(!valid.length)return '<div class="k23-no-published">No hay valores disponibles para este indicador.</div>';
     const count=valid.length;
     const useDots=mode==='dots'||(mode==='auto'&&count>=7&&count<=15);
-    const W=Math.max(760,count*100+120),H=480;
-    const left=78,right=32,top=63,bottom=126;
+    const W=Math.max(1100,count*160+160),H=600;
+    const left=100,right=45,top=88,bottom=125;
     const plotW=W-left-right,plotH=H-top-bottom;
     const max=Math.max(1,...valid.map(v=>Number(v.count)));
     const ceiling=Math.max(1,Math.ceil(max/4)*4);
     const step=plotW/count;
-    const barWidth=Math.min(76,step*.57);
+    const barWidth=Math.min(154,step*.55);
     const grid=Array.from({length:5},(_,i)=>{
       const val=ceiling*i/4,y=top+plotH-(plotH*i/4);
       return '<line x1="'+left+'" x2="'+(W-right)+'" y1="'+y+'" y2="'+y+'" stroke="#dbe8e8" stroke-width="1"/>'+
@@ -299,7 +299,7 @@
     return '<div class="k23-modern-chart '+(useDots?'k23-modern-dots':'k23-modern-columns')+'">'+
       '<div class="k23-modern-chart-scroll"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+
       esc('Distribución por respuesta en '+unit)+
-      '" xmlns="http://www.w3.org/2000/svg" style="min-width:'+Math.max(620,Math.min(W,1600))+'px">'+
+      '" xmlns="http://www.w3.org/2000/svg" style="min-width:'+W+'px">'+
       grid+axisY+axisX+marks+'</svg></div></div>';
   }
   function renderAtlas(t){
@@ -322,9 +322,7 @@
       '<select id="atlas-series" aria-label="Seleccionar la serie representada">'+
       series.map((entry,n)=>'<option value="'+n+'"'+(state.atlasSeries===n?' selected':'')+'>'+
       esc(String(entry[0]).replaceAll('_',' '))+'</option>').join('')+'</select></div>':'';
-    $('k23-chart').innerHTML='<div class="k23-modern-chart-heading"><h3>Distribución del indicador</h3>'+
-      '<p>'+esc(id+' | '+q[1])+'</p></div>'+
-      verticalDistribution(valid,scope.shortUnit,'auto');
+    $('k23-chart').innerHTML=verticalDistribution(valid,scope.shortUnit,'auto');
     $('k23-source-foot').textContent='Fuente: Atlas estadístico integral de Subachoque · '+id;
     displayFacts([
       {icon:'bars',label:'Respuesta principal',value:major?pct(major.pct??(eligible?major.count/eligible*100:0))+' %':'Sin datos',
@@ -353,8 +351,7 @@
     if(!values.length)return '<div class="k23-no-published" role="status">No hay categorías publicables para este indicador.</div>';
     const rows=values.map(v=>({label:v.label,count:v.count,pct:v.pct}))
       .sort((x,y)=>Number(y.count)-Number(x.count));
-    return '<div class="k23-modern-chart-heading"><h3>Distribución del indicador</h3></div>'+
-      verticalDistribution(rows,m.unit||'respuestas','auto');
+    return verticalDistribution(rows,m.unit||'respuestas','auto');
   }
   function renderMetric(){
     const t=topic(),m=metric();
@@ -455,6 +452,15 @@
   root.addEventListener('click',e=>{
     const btn=e.target.closest('button');
     if(!btn||!root.contains(btn))return;
+    if(btn.id==='k23-download'){
+      const current=topic();if(!current)return;
+      const oldTitle=document.title;
+      document.title='Territorio Inteligente - Caracterización - '+String(current.atlas?.[0]||current.id||'indicador');
+      document.documentElement.classList.add('k23-print-ficha');
+      window.print();
+      window.setTimeout(()=>{document.documentElement.classList.remove('k23-print-ficha');document.title=oldTitle;},1500);
+      return;
+    }
     if(btn.hasAttribute('data-k23-dim'))return gotoDim(btn.dataset.k23Dim);
     if(btn.hasAttribute('data-k23-area'))return gotoArea(btn.dataset.k23Area);
     if(btn.hasAttribute('data-k23-topic'))return gotoTopic(btn.dataset.k23Topic);
