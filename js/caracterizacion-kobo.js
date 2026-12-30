@@ -17,7 +17,7 @@
   const COLORS=['#edbe23','#56b8cc','#6497db','#8f84cd','#df9274','#4aa998','#738caa','#a4aeb9','#d7a65a','#ac8fb4'];
   const defaultId={social:'atlas-G13',economica:'2.2-1',ambiental:'3.1-1',percepcion:'per-gestion-gest'};
   const icon={social:'heart-pulse',economica:'chart',ambiental:'leaf',percepcion:'message'};
-  const state={dim:'social',area:'1.1',topic:'atlas-G13',metric:0,search:'',atlasView:0,atlasSeries:0,chartStyle:'bars'};
+  const state={dim:'social',area:'1.1',topic:'atlas-G13',metric:0,search:'',atlasView:0,atlasSeries:0,chartStyle:'bars',topicPage:0};
   let data=null;
   let atlasManifest=null;
   function allTopics(){
@@ -79,7 +79,7 @@
     const first=selectedArea?.temas.find(t=>t.atlas)||d.areas.flatMap(a=>a.temas).find(t=>t.atlas)||original||d.areas.flatMap(a=>a.temas)[0];
     const resolved=topicFor(first?.id);
     state.dim=id;state.area=resolved?.areaId||d.areas[0].id;state.topic=resolved?.id||'';
-    state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;
+    state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;state.topicPage=0;state.topicFollowSelection=true;state.topicPage=0;state.topicFollowSelection=true;
     setHash();render();
   }
   function gotoArea(id){
@@ -89,7 +89,7 @@
   }
   function gotoTopic(id){
     const t=topicFor(id);if(!t)return;
-    state.dim=t.dimId;state.area=t.areaId;state.topic=id;state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;
+    state.dim=t.dimId;state.area=t.areaId;state.topic=id;state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;state.topicFollowSelection=true;
     const searchPanel=root.querySelector('.k23-search-popover');
     if(searchPanel)searchPanel.open=false;
     setHash();render();
@@ -108,18 +108,51 @@
       '" data-k23-area="'+esc(a.id)+'">'+esc(a.nombre)+'</button>'
     ).join('');
   }
+  function topicLabel(t){
+    const code=/^[0-9]+[.][0-9]+-[0-9]+$/.test(t.id)?t.id.replace(/-([0-9]+)$/,'.$1'):'';
+    if(t.id==='atlas-G13')return 'Aseguramiento · G13';
+    if(t.id==='1.1-1')return 'Aseguramiento · KoBo';
+    return t.atlas?t.nombre:(code?code+' · ':'')+t.nombre;
+  }
+  function orderedTopics(){
+    return area()?.temas.slice().sort((a,b)=>Number(Boolean(b.atlas))-Number(Boolean(a.atlas)))||[];
+  }
+  function topicPageSize(topics){
+    const width=$('k23-topics')?.clientWidth||window.innerWidth||800;
+    // Only show three if every complete label on that page fits comfortably.
+    if(width<850)return 2;
+    const firstThree=topics.slice(state.topicPage*3,state.topicPage*3+3);
+    return firstThree.length===3&&firstThree.every(t=>topicLabel(t).length<=34)?3:2;
+  }
   function renderTopics(){
-    // Original notebook JPGs first; KoBo is still available as source-specific
-    // published numbers, never silently replaced with a reconstructed chart.
-    const ordered=area().temas.slice().sort((a,b)=>Number(Boolean(b.atlas))-Number(Boolean(a.atlas)));
-    $('k23-topics').innerHTML=ordered.length?ordered.map(t=>{
-      const code=/^[0-9]+[.][0-9]+-[0-9]+$/.test(t.id)?t.id.replace(/-([0-9]+)$/,'.$1'):'';
-      const label=t.id==='atlas-G13'?'Aseguramiento · G13 · JPG original':
-        t.id==='1.1-1'?'Aseguramiento · KoBo (datos directos)':
-        (t.atlas?t.nombre+' · JPG original':(code?code+'  ':'')+t.nombre+' · KoBo');
-      return '<button type="button" class="k23-topic'+(t.id===state.topic?' active':'')+'" aria-pressed="'+(t.id===state.topic)+
-        '" data-k23-topic="'+esc(t.id)+'"><span>'+esc(label)+'</span></button>';
-    }).join(''):'<span class="k23-no-topics">No hay indicadores publicados para esta área.</span>';
+    const topics=orderedTopics();
+    const host=$('k23-topics');
+    if(!topics.length){
+      host.innerHTML='<span class="k23-no-topics">No hay indicadores publicados para esta área.</span>';
+      $('k23-search').value=state.search;renderSearch();return;
+    }
+    // A page of at most three complete cards; long titles need two roomy cards.
+    const short=topics.every(t=>topicLabel(t).length<=34);
+    const perPage=host.clientWidth>=850&&short?3:2;
+    const pages=Math.ceil(topics.length/perPage);
+    const selected=topics.findIndex(t=>t.id===state.topic);
+    if(!Number.isInteger(state.topicPage)||state.topicPage<0)state.topicPage=0;
+    if(state.topicPage>=pages)state.topicPage=pages-1;
+    if(selected>=0&&Math.floor(selected/perPage)!==state.topicPage&&state.topicFollowSelection){
+      state.topicPage=Math.floor(selected/perPage);
+    }
+    const start=state.topicPage*perPage;
+    const displayed=topics.slice(start,start+perPage);
+    const arrow=(direction,disabled,label,shape)=>
+      '<button type="button" class="k23-topic-arrow" data-k23-topic-step="'+direction+'" '+
+      'aria-label="'+label+'" title="'+label+'"'+(disabled?' disabled':'')+'>'+
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+
+      '<path d="'+shape+'"/></svg></button>';
+    host.innerHTML=arrow('-1',state.topicPage===0,'Categorías anteriores','m15 18-6-6 6-6')+
+      '<div class="k23-topic-window" style="--k23-visible:'+perPage+'" aria-label="Categorías '+(start+1)+' a '+Math.min(start+perPage,topics.length)+' de '+topics.length+'">'+
+      displayed.map(t=>'<button type="button" class="k23-topic'+(t.id===state.topic?' active':'')+
+        '" aria-pressed="'+(t.id===state.topic)+'" data-k23-topic="'+esc(t.id)+'"><span>'+esc(topicLabel(t))+'</span></button>').join('')+
+      '</div>'+arrow('1',state.topicPage>=pages-1,'Categorías siguientes','m9 18 6-6-6-6');
     $('k23-search').value=state.search;
     renderSearch();
   }
@@ -455,10 +488,19 @@
 
   function render(){
     if(!data)return;
+    state.topicFollowSelection=true;
     renderDims();renderAreas();renderTopics();renderMetric();renderGaps();
     updateChartButtons();
     root.dataset.koboReady='true';
   }
+  let topicResizeTimer;
+  window.addEventListener('resize',()=>{
+    if(!data)return;
+    window.clearTimeout(topicResizeTimer);
+    topicResizeTimer=window.setTimeout(()=>{
+      state.topicFollowSelection=true;renderTopics();
+    },130);
+  });
   root.addEventListener('click',e=>{
     const btn=e.target.closest('button');
     if(!btn||!root.contains(btn))return;
@@ -474,6 +516,15 @@
       document.documentElement.classList.add('k23-print-ficha');
       window.print();
       window.setTimeout(()=>{document.documentElement.classList.remove('k23-print-ficha');document.title=oldTitle;},1500);
+      return;
+    }
+    if(btn.hasAttribute('data-k23-topic-step')){
+      const direction=Number(btn.dataset.k23TopicStep);
+      if(direction===-1||direction===1){
+        state.topicFollowSelection=false;
+        state.topicPage+=direction;
+        renderTopics();
+      }
       return;
     }
     if(btn.hasAttribute('data-k23-dim'))return gotoDim(btn.dataset.k23Dim);
