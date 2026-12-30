@@ -79,12 +79,12 @@
     const first=selectedArea?.temas.find(t=>t.atlas)||d.areas.flatMap(a=>a.temas).find(t=>t.atlas)||original||d.areas.flatMap(a=>a.temas)[0];
     const resolved=topicFor(first?.id);
     state.dim=id;state.area=resolved?.areaId||d.areas[0].id;state.topic=resolved?.id||'';
-    state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;state.topicPage=0;state.topicFollowSelection=true;state.topicPage=0;state.topicFollowSelection=true;
+    state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;state.topicPage=0;state.topicFollowSelection=true;
     setHash();render();
   }
   function gotoArea(id){
     const a=dim()?.areas.find(v=>v.id===id);if(!a)return;
-    state.area=id;state.topic=(a.temas.find(t=>t.atlas)||a.temas[0])?.id||'';state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;
+    state.area=id;state.topic=(a.temas.find(t=>t.atlas)||a.temas[0])?.id||'';state.metric=0;state.search='';state.atlasView=0;state.atlasSeries=0;state.topicPage=0;state.topicFollowSelection=true;
     setHash();render();
   }
   function gotoTopic(id){
@@ -117,44 +117,42 @@
   function orderedTopics(){
     return area()?.temas.slice().sort((a,b)=>Number(Boolean(b.atlas))-Number(Boolean(a.atlas)))||[];
   }
-  function topicPageSize(topics){
-    const width=$('k23-topics')?.clientWidth||window.innerWidth||800;
-    // Only show three if every complete label on that page fits comfortably.
-    if(width<850)return 2;
-    const firstThree=topics.slice(state.topicPage*3,state.topicPage*3+3);
-    return firstThree.length===3&&firstThree.every(t=>topicLabel(t).length<=34)?3:2;
+  function topicPages(topics,width){
+    const pages=[];
+    let cursor=0;
+    while(cursor<topics.length){
+      const next=topics.slice(cursor,cursor+3);
+      const canShowThree=width>=850&&next.length===3&&
+        next.every(t=>topicLabel(t).length<=34);
+      const amount=canShowThree?3:2;
+      pages.push(topics.slice(cursor,cursor+amount));
+      cursor+=amount;
+    }
+    return pages;
   }
   function renderTopics(){
-    const topics=orderedTopics();
-    const host=$('k23-topics');
+    const topics=orderedTopics(),host=$('k23-topics');
     if(!topics.length){
       host.innerHTML='<span class="k23-no-topics">No hay indicadores publicados para esta área.</span>';
       $('k23-search').value=state.search;renderSearch();return;
     }
-    // A page of at most three complete cards; long titles need two roomy cards.
-    const short=topics.every(t=>topicLabel(t).length<=34);
-    const perPage=host.clientWidth>=850&&short?3:2;
-    const pages=Math.ceil(topics.length/perPage);
-    const selected=topics.findIndex(t=>t.id===state.topic);
+    const pages=topicPages(topics,host.clientWidth||window.innerWidth);
     if(!Number.isInteger(state.topicPage)||state.topicPage<0)state.topicPage=0;
-    if(state.topicPage>=pages)state.topicPage=pages-1;
-    if(selected>=0&&Math.floor(selected/perPage)!==state.topicPage&&state.topicFollowSelection){
-      state.topicPage=Math.floor(selected/perPage);
-    }
-    const start=state.topicPage*perPage;
-    const displayed=topics.slice(start,start+perPage);
+    if(state.topicPage>=pages.length)state.topicPage=pages.length-1;
+    const selectedPage=pages.findIndex(page=>page.some(t=>t.id===state.topic));
+    if(selectedPage>=0&&state.topicFollowSelection)state.topicPage=selectedPage;
+    const displayed=pages[state.topicPage],start=pages.slice(0,state.topicPage).reduce((sum,page)=>sum+page.length,0);
     const arrow=(direction,disabled,label,shape)=>
       '<button type="button" class="k23-topic-arrow" data-k23-topic-step="'+direction+'" '+
       'aria-label="'+label+'" title="'+label+'"'+(disabled?' disabled':'')+'>'+
       '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+
       '<path d="'+shape+'"/></svg></button>';
     host.innerHTML=arrow('-1',state.topicPage===0,'Categorías anteriores','m15 18-6-6 6-6')+
-      '<div class="k23-topic-window" style="--k23-visible:'+perPage+'" aria-label="Categorías '+(start+1)+' a '+Math.min(start+perPage,topics.length)+' de '+topics.length+'">'+
+      '<div class="k23-topic-window" style="--k23-visible:'+displayed.length+'" aria-label="Categorías '+(start+1)+' a '+(start+displayed.length)+' de '+topics.length+'">'+
       displayed.map(t=>'<button type="button" class="k23-topic'+(t.id===state.topic?' active':'')+
         '" aria-pressed="'+(t.id===state.topic)+'" data-k23-topic="'+esc(t.id)+'"><span>'+esc(topicLabel(t))+'</span></button>').join('')+
-      '</div>'+arrow('1',state.topicPage>=pages-1,'Categorías siguientes','m9 18 6-6-6-6');
-    $('k23-search').value=state.search;
-    renderSearch();
+      '</div>'+arrow('1',state.topicPage>=pages.length-1,'Categorías siguientes','m9 18 6-6-6-6');
+    $('k23-search').value=state.search;renderSearch();
   }
   function renderSearch(){
     const results=$('k23-results');
