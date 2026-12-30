@@ -22,7 +22,7 @@
 #desarrollo-gestion .gm34-total strong{display:block;font-size:clamp(55px,5vw,83px);line-height:1.12}
 #desarrollo-gestion .gm34-total small{display:block;color:#ddf3fb}
 #desarrollo-gestion .gm34-total a{display:inline-block;margin-top:13px;padding:8px 14px;border-radius:30px;background:#ffdd00;color:#113b55;text-decoration:none;font-weight:800;font-size:12px}
-#desarrollo-gestion .gm34-donut{width:clamp(110px,12vw,180px);aspect-ratio:1;flex:0 1 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#00b4e3 0deg 96deg,#f58a1f 96deg 160deg,#ffc72d 160deg 242deg,#f1204b 242deg 290deg,#15c6ba 290deg 335deg,#b9d42a 335deg)}
+#desarrollo-gestion .gm34-donut{width:clamp(110px,12vw,180px);aspect-ratio:1;flex:0 1 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#00b4e3 0deg 360deg)}
 #desarrollo-gestion .gm34-donut:before{content:'';position:absolute}
 #desarrollo-gestion .gm34-donut span{display:grid;place-items:center;width:73%;aspect-ratio:1;background:#07516d;border-radius:50%;color:#fff;font-size:33px;font-weight:850}
 #desarrollo-gestion .gm34-donut small{font-size:10px;font-weight:750;margin-top:-22px}
