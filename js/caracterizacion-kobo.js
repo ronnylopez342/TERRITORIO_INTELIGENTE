@@ -262,7 +262,7 @@
     const left=100,right=45,top=88,bottom=125;
     const plotW=W-left-right,plotH=H-top-bottom;
     const max=Math.max(1,...valid.map(v=>Number(v.count)));
-    const rough=max*1.18,order=Math.pow(10,Math.floor(Math.log10(rough))),stepSize=[1,2,2.5,5,10].map(v=>v*order).find(v=>v>=rough/4)||10*order;
+    const rough=max*1.18,order=Math.pow(10,Math.floor(Math.log10(rough))),stepSize=[1,1.25,1.5,2,2.5,5,10].map(v=>v*order).find(v=>v>=rough/4)||10*order;
     const ceiling=Math.max(4,Math.ceil(rough/(4*stepSize))*4*stepSize);
     const step=plotW/count;
     const barWidth=Math.min(154,step*.55);
