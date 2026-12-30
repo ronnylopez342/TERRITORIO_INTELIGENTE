@@ -691,3 +691,34 @@
  html.k23-print-ficha .k23-ficha-dual{display:block!important}
  html.k23-print-ficha .k23-chart-panel,.k23-ficha-meta-panel{break-inside:avoid}
 }
+
+/* 2.3: barras completas y puntos conectados, con selector compacto en la cabecera. */
+#data-encuesta #k23-ficha-card .k23-chart-controls {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:16px!important;flex-wrap:wrap!important;margin:0 0 12px!important;
+}
+#data-encuesta #k23-ficha-card .k23-chart-controls h3 {margin:0!important}
+#data-encuesta #k23-ficha-card .k23-chart-modes{
+  display:flex;align-items:center;gap:5px;padding:4px;border:1px solid #bed8df;
+  border-radius:11px;background:#edf7fa;
+}
+#data-encuesta #k23-ficha-card .k23-chart-modes button {
+  min-height:35px;padding:7px 13px;border:1px solid transparent;border-radius:8px;
+  background:transparent;color:#315b6b;font:750 12px/1.2 Arial,Helvetica,sans-serif;
+  cursor:pointer;
+}
+#data-encuesta #k23-ficha-card .k23-chart-modes button.active,
+#data-encuesta #k23-ficha-card .k23-chart-modes button[aria-pressed="true"]{
+  background:#096b80!important;border-color:#096b80!important;color:#fff!important;
+}
+#data-encuesta #k23-ficha-card .k23-modern-chart svg text {
+  font-family:Arial,Helvetica,sans-serif;paint-order:stroke fill;stroke:#fff;stroke-width:2px;
+}
+@media(max-width:700px){
+ #data-encuesta #k23-ficha-card .k23-chart-controls{align-items:flex-start!important}
+ #data-encuesta #k23-ficha-card .k23-chart-modes{width:100%;justify-content:center}
+ #data-encuesta #k23-ficha-card .k23-chart-modes button{flex:1 1 auto}
+}
+@media print {
+ html.k23-print-ficha .k23-chart-modes{display:none!important}
+}
