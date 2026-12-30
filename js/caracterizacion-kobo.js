@@ -17,7 +17,7 @@
   const COLORS=['#edbe23','#56b8cc','#6497db','#8f84cd','#df9274','#4aa998','#738caa','#a4aeb9','#d7a65a','#ac8fb4'];
   const defaultId={social:'atlas-G13',economica:'2.2-1',ambiental:'3.1-1',percepcion:'per-gestion-gest'};
   const icon={social:'heart-pulse',economica:'chart',ambiental:'leaf',percepcion:'message'};
-  const state={dim:'social',area:'1.1',topic:'atlas-G13',metric:0,search:'',atlasView:0,atlasSeries:0};
+  const state={dim:'social',area:'1.1',topic:'atlas-G13',metric:0,search:'',atlasView:0,atlasSeries:0,chartStyle:'bars'};
   let data=null;
   let atlasManifest=null;
   function allTopics(){
@@ -257,12 +257,13 @@
     const valid=rows.filter(row=>Number.isFinite(Number(row.count))&&Number(row.count)>=0);
     if(!valid.length)return '<div class="k23-no-published">No hay valores disponibles para este indicador.</div>';
     const count=valid.length;
-    const useDots=mode==='dots'||(mode==='auto'&&count>=7&&count<=15);
+    const useDots=mode==='line';
     const W=Math.max(1100,count*160+160),H=600;
     const left=100,right=45,top=88,bottom=125;
     const plotW=W-left-right,plotH=H-top-bottom;
     const max=Math.max(1,...valid.map(v=>Number(v.count)));
-    const ceiling=Math.max(1,Math.ceil(max/4)*4);
+    const rough=max*1.18,order=Math.pow(10,Math.floor(Math.log10(rough))),stepSize=[1,2,2.5,5,10].map(v=>v*order).find(v=>v>=rough/4)||10*order;
+    const ceiling=Math.max(4,Math.ceil(rough/(4*stepSize))*4*stepSize);
     const step=plotW/count;
     const barWidth=Math.min(154,step*.55);
     const grid=Array.from({length:5},(_,i)=>{
@@ -271,10 +272,12 @@
         '<text x="'+(left-13)+'" y="'+(y+5)+'" text-anchor="end" font-size="15" fill="#647d84">'+
         esc(num(val))+'</text>';
     }).join('');
+    const points=valid.map((row,i)=>[left+step*(i+.5),top+plotH-(Number(row.count)/ceiling)*plotH]);
+    const trend=useDots&&count>1?'<polyline points="'+points.map(pair=>pair.map(v=>v.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="#0ea7b3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>':'';
     const marks=valid.map((row,i)=>{
       const value=Number(row.count),x=left+step*(i+.5);
       const y=top+plotH-(value/ceiling)*plotH;
-      const color=i===0?'#16715d':(i%2?'#337e8b':'#579f90');
+      const color=useDots?'#ffd044':'#147d83';
       const amount=num(value),percent=row.pct==null?'':pct(row.pct)+' %';
       const name=String(row.label||'').replaceAll('_',' ').trim();
       const words=name.split(/\s+/);
@@ -284,9 +287,8 @@
       const labelLines=lines.slice(0,3).map((line,n)=>
         '<tspan x="'+x+'" dy="'+(n===0?0:18)+'">'+esc(line)+'</tspan>').join('');
       const shape=useDots?
-        '<line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(top+plotH)+'" stroke="'+color+'" stroke-opacity=".25" stroke-width="4"/>'+
-        '<circle cx="'+x+'" cy="'+y+'" r="12" fill="'+color+'" stroke="#fff" stroke-width="4"/>':
-        '<rect x="'+(x-barWidth/2)+'" y="'+y+'" width="'+barWidth+'" height="'+Math.max(0,top+plotH-y)+'" rx="8" fill="'+color+'"/>';
+        '<circle cx="'+x+'" cy="'+y+'" r="11" fill="#ffcc32" stroke="#06465a" stroke-width="3"/>':
+        '<rect x="'+(x-barWidth/2)+'" y="'+y+'" width="'+barWidth+'" height="'+Math.max(0,top+plotH-y)+'" rx="7" fill="'+color+'"/>';
       const textY=Math.max(21,y-25);
       return '<g><title>'+esc(name+': '+amount+' '+unit+(percent?' ('+percent+')':''))+'</title>'+
         shape+
@@ -300,7 +302,7 @@
       '<div class="k23-modern-chart-scroll"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+
       esc('Distribución por respuesta en '+unit)+
       '" xmlns="http://www.w3.org/2000/svg" style="min-width:'+W+'px">'+
-      grid+axisY+axisX+marks+'</svg></div></div>';
+      grid+axisY+axisX+trend+marks+'</svg></div></div>';
   }
   function renderAtlas(t){
     const q=t.atlas,id=q[0],series=q[10]||[];
@@ -322,7 +324,7 @@
       '<select id="atlas-series" aria-label="Seleccionar la serie representada">'+
       series.map((entry,n)=>'<option value="'+n+'"'+(state.atlasSeries===n?' selected':'')+'>'+
       esc(String(entry[0]).replaceAll('_',' '))+'</option>').join('')+'</select></div>':'';
-    $('k23-chart').innerHTML=verticalDistribution(valid,scope.shortUnit,'auto');
+    $('k23-chart').innerHTML=verticalDistribution(valid,scope.shortUnit,state.chartStyle);
     $('k23-source-foot').textContent='Fuente: Atlas estadístico integral de Subachoque · '+id;
     displayFacts([
       {icon:'bars',label:'Respuesta principal',value:major?pct(major.pct??(eligible?major.count/eligible*100:0))+' %':'Sin datos',
@@ -351,7 +353,14 @@
     if(!values.length)return '<div class="k23-no-published" role="status">No hay categorías publicables para este indicador.</div>';
     const rows=values.map(v=>({label:v.label,count:v.count,pct:v.pct}))
       .sort((x,y)=>Number(y.count)-Number(x.count));
-    return verticalDistribution(rows,m.unit||'respuestas','auto');
+    return verticalDistribution(rows,m.unit||'respuestas',state.chartStyle);
+  }
+  function updateChartButtons(){
+    root.querySelectorAll('[data-k23-chart-style]').forEach(btn=>{
+      const selected=btn.dataset.k23ChartStyle===state.chartStyle;
+      btn.setAttribute('aria-pressed',String(selected));
+      btn.classList.toggle('active',selected);
+    });
   }
   function renderMetric(){
     const t=topic(),m=metric();
@@ -447,11 +456,17 @@
   function render(){
     if(!data)return;
     renderDims();renderAreas();renderTopics();renderMetric();renderGaps();
+    updateChartButtons();
     root.dataset.koboReady='true';
   }
   root.addEventListener('click',e=>{
     const btn=e.target.closest('button');
     if(!btn||!root.contains(btn))return;
+    if(btn.hasAttribute('data-k23-chart-style')) {
+      const next=btn.dataset.k23ChartStyle;
+      if(next==='bars'||next==='line'){state.chartStyle=next;renderMetric();updateChartButtons();}
+      return;
+    }
     if(btn.id==='k23-download'){
       const current=topic();if(!current)return;
       const oldTitle=document.title;
