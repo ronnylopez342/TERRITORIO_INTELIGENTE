@@ -371,7 +371,7 @@
       $('k23-keyfacts').replaceChildren();
       displayMetadata([['Estado','Sin indicador incorporado'],['Dimensión',dim().nombre],['Área',area().nombre]]);
       $('k23-insight').innerHTML='<p>No hay datos disponibles para explicar este indicador.</p>';
-      displayTechnical([['Alcance','No se presentan cifras, tendencias ni estimaciones sin evidencia registrada.']]);
+      displayTechnical([]);
       return;
     }
     state.metric=Math.min(state.metric,t.metrics.length-1);
@@ -390,15 +390,12 @@
       esc(entry.title)+'</option>').join('')+'</select></div>':'';
     $('k23-chart').innerHTML=renderKoboBars(values,m);
     $('k23-source-foot').textContent='Fuente: KoBo · encuesta agregada de caracterización · '+
-      'Pregunta '+code+' · Corte '+data.corte+'. Se excluyen respuestas individuales.';
+      'Pregunta '+code+' · '+data.corte+'.';
     displayFacts([
-      {icon:'bars',label:'Respuesta más frecuente',value:largest?
-        num(largest.count)+' registros':'Sin cifra',note:largest?
-        largest.label+' · '+pct(largest.pct)+' % de la base indicada':'Sin categoría publicable.'},
-      {icon:'users',label:'Base válida',value:num(m.n)+' registros',
-        note:unit+' · '+(m.universe||'denominador de la pregunta')},
-      {icon:'file',label:'Categorías publicadas',value:num(values.length),
-        note:'Se publican únicamente categorías con cinco o más registros.'}
+      {icon:'bars',label:'Respuesta principal',value:largest?
+        pct(largest.pct)+' %':'Sin cifra',note:largest?largest.label:''},
+      {icon:'users',label:'Respuestas de la categoría principal',value:largest?num(largest.count):'—',note:largest?largest.label:''},
+      {icon:'file',label:'Base válida',value:num(m.n)+' '+unit,note:m.universe||''}
     ]);
     displayMetadata([
       ['Nombre del indicador',t.nombre],['Código de pregunta',code],
@@ -407,37 +404,19 @@
       ['Unidad de medida',unit],['Base válida',num(m.n)],
       ['Universo de la pregunta',m.universe||'No detallado'],
       ['Tipo de respuesta',m.type==='multi'?'Selección múltiple':'Según el formulario original'],
-      ['Cobertura',m.coverage==='aproximada'?'Aproximación declarada':'Respuesta directa de KoBo'],
+      ...(m.coverage==='aproximada'?[['Tipo de dato','Aproximación declarada']]:[]),
       ['Corte de la información',data.corte],
-      ['Fuente','Encuesta municipal de caracterización KoBo · datos agregados'],
-      ['Observaciones',m.coverageNote||m.focusNote||m.privacyNote||'No se publican datos individuales.']
+      ['Fuente','Encuesta municipal de caracterización KoBo']
     ]);
     const highlighted=values.find(v=>v.label===m.focusCategory)||largest;
     $('k23-insight').innerHTML=highlighted?
-      '<p>Entre las respuestas publicadas, '+esc(highlighted.label)+
-      ' aparece '+num(highlighted.count)+' veces ('+pct(highlighted.pct)+
-      ' % según el agregado de la pregunta).</p>'+
-      (runner?'<p>Otra respuesta frecuente es '+esc(runner.label)+' ('+
-      num(runner.count)+' registros). Se trata de personas u hogares encuestados, no de un censo municipal.</p>':
-      '<p>Es una descripción de quienes respondieron, no una medición de todo el municipio.</p>'):
-      '<p>No hay categorías publicables suficientes para hacer una lectura comparativa.</p>';
-    const sum=values.reduce((acc,v)=>acc+v.count,0);
-    displayTechnical([
-      ['Cobertura y universo','La pregunta registra '+num(m.n)+' '+unit+
-        '. '+(m.universe||'El denominador corresponde a las respuestas válidas.')+
-        (m.hasFilter?' La pregunta era condicional y no se aplicó a todas las encuestas.':'')],
-      ['Tratamiento estadístico',num(values.length)+' categorías publicables y '+
-        num(sum)+' marcas en las frecuencias mostradas. '+
-        (m.type==='multi'?'Admite respuestas múltiples; no se deben sumar sus porcentajes como si fueran excluyentes.':
-        'Los porcentajes se conservan de la tabla agregada sin alterar sus denominadores.')],
-      ['Privacidad y comparabilidad','Los grupos con menos de cinco registros no se presentan en la gráfica. '+
-        (m.privacyNote||'No se muestran respuestas individuales ni identificadores.')+
-        ' La encuesta no es una muestra probabilística representativa de todo Subachoque.'],
-      ['Alcance metodológico',(m.coverageNote||m.focusNote||
-        (m.coverage==='aproximada'?'Es una aproximación declarada y no una medición técnica.':
-        'Se usan exclusivamente respuestas agregadas de KoBo.'))+
-        ' Es una comparación entre categorías, no una serie temporal; no corresponde ajustar una regresión anual.']
-    ]);
+      '<p>La respuesta <strong>'+esc(highlighted.label)+'</strong> registra <strong>'+
+      num(highlighted.count)+'</strong> '+esc(unit)+' ('+pct(highlighted.pct)+' %).</p>':
+      '<p>No hay categorías suficientes para comparar.</p>';
+    displayTechnical(runner?[
+      ['Comparación','La siguiente respuesta es '+runner.label+', con '+
+        num(runner.count)+' '+unit+' ('+pct(runner.pct)+' %).']
+    ]:[]);
     $('k23-meta').innerHTML='<div><strong>KoBo · '+esc(code)+
       '</strong><span>Base '+num(m.n)+' · '+esc(data.corte)+'</span></div>';
   }
