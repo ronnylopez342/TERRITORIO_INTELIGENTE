@@ -85,3 +85,142 @@
 @media(max-width:1160px){#desarrollo-gestion .gm34-banner{grid-template-columns:1fr 1.4fr}#desarrollo-gestion .gm34-banner-art{display:none}#desarrollo-gestion .gm34-top{grid-template-columns:1fr}#desarrollo-gestion .gm34-overview{grid-template-rows:auto auto}#desarrollo-gestion .gm34-total{min-height:180px}#desarrollo-gestion .gm34-territory{min-height:80px}#desarrollo-gestion .gm34-stats{min-height:100px}}
 @media(max-width:720px){#desarrollo-gestion.gm34-panel{padding:12px 9px 28px!important}#desarrollo-gestion .gm34-banner{grid-template-columns:1fr;gap:10px;padding:10px 6px 20px}#desarrollo-gestion .gm34-brand{border:0}#desarrollo-gestion .gm34-brand h2{font-size:34px!important}#desarrollo-gestion .gm34-banner-copy h1{font-size:28px!important}#desarrollo-gestion .gm34-territory{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#desarrollo-gestion .gm34-territory>div{border-right:0;padding:6px}#desarrollo-gestion .gm34-stats{grid-template-columns:1fr}#desarrollo-gestion .gm34-total{padding:17px;gap:5px}#desarrollo-gestion .gm34-donut{width:120px}#desarrollo-gestion .gm34-donut span{font-size:22px}#desarrollo-gestion .gm34-filter,#desarrollo-gestion .gm34-projects{padding:13px}#desarrollo-gestion .gm34-filter{display:block}#desarrollo-gestion .gm34-filter h3{margin-bottom:12px!important}#desarrollo-gestion .gm34-search{width:100%}#desarrollo-gestion .gm34-search input{width:100%}#desarrollo-gestion .gm34-actions{width:100%}}
 @media print{#desarrollo-gestion .gm34-filter,#desarrollo-gestion .gm34-actions,#desarrollo-gestion .gm34-pagination{display:none!important}#desarrollo-gestion .gm34-table{min-width:0;font-size:8px}}
+
+/* 2027-01-01: contrast audit. High specificity beats the global petroleum
+   theme, which previously made light cards/text unreadable on desktop/tablet. */
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion.gm34-panel {
+  background:#eaf6fb!important;color:#143751!important;overflow:visible!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-shell {
+  background:transparent!important;color:#143751!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion :is(.gm34-filter,.gm34-projects,.gm34-territory) {
+  background:#fff!important;color:#143751!important;border-color:#c9dce7!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stats>div {
+  background:linear-gradient(135deg,#f8ffff,#dcf6fc)!important;
+  color:#0b3756!important;border-color:#cfe4ed!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-total{
+  background:linear-gradient(140deg,#0a5575,#07304b)!important;color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-total :is(span,strong,small){
+  color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-total a{
+  color:#103951!important;background:#ffdb00!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-banner-copy h1,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-project-head h3,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-filter h3,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-brand h2{
+  color:#0b3a5c!important;text-shadow:none!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-banner-copy p,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-status,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-pagination,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-foot{
+  color:#365b70!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory span {
+  color:#067fa9!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory strong {
+  color:#12395b!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stats span{
+  color:#24536d!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stats strong {
+  color:#078cb4!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-chip,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-order select,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-search,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-search input {
+  background:#fff!important;color:#143b52!important;border-color:#c4dce5!important;
+  opacity:1!important;-webkit-text-fill-color:#143b52!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-search input::placeholder {
+  color:#5f7a8a!important;opacity:1!important;-webkit-text-fill-color:#5f7a8a!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-chip i{
+  color:#097b9a!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-chip.active{
+  background:#075b79!important;color:#fff!important;border-color:#075b79!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-chip.active i{
+  color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-count,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-sector-pill {
+  display:inline-flex!important;align-items:center!important;
+  background:#d9f2fa!important;color:#075b79!important;
+  -webkit-text-fill-color:#075b79!important;
+  border:1px solid #b5dce8!important;
+  font-weight:800!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-download {
+  background:#e6f4fa!important;color:#0d5270!important;border-color:#afd0db!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table thead,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table thead tr,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table th{
+  background:#084b65!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table tbody tr,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table tbody td{
+  background:#fff!important;color:#153c54!important;
+  -webkit-text-fill-color:#153c54!important;border-color:#dae9ef!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table tbody tr:nth-child(even) td{
+  background:#f0f8fb!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table tbody tr:hover td{
+  background:#e3f3fa!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table .gm34-project-name,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table .gm34-money {
+  color:#103b54!important;-webkit-text-fill-color:#103b54!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table .gm34-sector-pill{
+  color:#155470!important;-webkit-text-fill-color:#155470!important;
+  background:#e4f3f8!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table .gm34-state{
+  background:#d6f6e5!important;color:#13623c!important;
+  -webkit-text-fill-color:#13623c!important;
+  border:1px solid #a8dec2!important;font-weight:850!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table .gm34-contract{
+  background:#fff0ef!important;color:#aa292e!important;
+  -webkit-text-fill-color:#aa292e!important;
+  border:1px solid #f0c6c6!important;font-weight:850!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table .gm34-secop{
+  background:#e3f5fb!important;color:#075b79!important;
+  -webkit-text-fill-color:#075b79!important;border-color:#add8e4!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-pagination button{
+  background:#f4fbff!important;color:#134d6a!important;border-color:#c4dce7!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-pagination button.active{
+  background:#06698d!important;color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-status a,
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-foot a{
+  color:#056d94!important;font-weight:800!important;text-decoration:underline!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-missing-link{
+  color:#527185!important;font-weight:700!important;
+}
+@media(max-width:960px){
+ #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-shell{min-width:0!important}
+ #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table-viewport{
+  overflow-x:auto!important;max-width:100%!important;
+  overscroll-behavior-x:contain!important;
+ }
+}
