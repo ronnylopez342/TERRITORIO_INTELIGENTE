@@ -224,3 +224,26 @@
   overscroll-behavior-x:contain!important;
  }
 }
+
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-official-button{
+  display:inline-flex!important;align-items:center;min-height:35px!important;
+  padding:7px 12px!important;border:1px solid #a2cfdf!important;
+  border-radius:10px!important;background:#e2f5fc!important;
+  color:#075c7f!important;-webkit-text-fill-color:#075c7f!important;
+  text-decoration:none!important;font-size:12px!important;font-weight:800!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-official-button:hover{
+  background:#ccecf7!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-data-status strong{
+  color:#0a4761!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-missing-link{
+  display:inline-flex!important;align-items:center!important;white-space:nowrap;
+  padding:5px 8px!important;border-radius:8px!important;border:1px solid #c9dce5!important;
+  color:#44677b!important;background:#f1f7fa!important;
+  -webkit-text-fill-color:#44677b!important;font-size:11px!important;font-weight:700!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table td .gm34-secop{
+  display:inline-flex!important;white-space:nowrap!important;
+}
