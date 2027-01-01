@@ -107,13 +107,13 @@ id('gm34-sort').addEventListener('change',e=>{sort=e.target.value;page=0;view()}
 // The full registry is optional; use validated JSON only, never placeholders.
 // Deploy data/gestion-municipal-subachoque.json with all rows to activate it.
 fetch('data/gestion-municipal-subachoque.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
- if(!Array.isArray(data?.projects)||data.projects.length<records.length)return;
+ if(!Array.isArray(data?.projects)||data.projects.length<153)return;
  const parsed=data.projects.filter(r=>r&&typeof r.name==='string'&&r.name.trim()).map(r=>({
   name:String(r.name),sector:String(r.sector||''),entity:String(r.entity||''),
   investment:r.investment,year:r.year,executor:String(r.executor||''),
   status:String(r.status||''),model:String(r.model||''),secop:safeLink(r.secop)
  }));
- if(parsed.length<records.length)return;
+ if(parsed.length<153)return;
  records=parsed;verified=true;page=0;drawSectors();view();
 }).catch(()=>{});
 })();
