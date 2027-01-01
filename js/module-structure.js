@@ -32,7 +32,7 @@ function restoreModuleSection() {
     'data-caracterizacion':['data-encuesta',''],
     'data-publicaciones':['data-conoce','']
   };
-  const legacyPlan=route==='desarrollo' && /^desarrollo-(accion|contratacion)-202[456]$/.test(original||'') ? original.replace(/-202[456]$/,'') : (route==='desarrollo' && original==='desarrollo-gestion' ? 'desarrollo-cumplimos' : null);
+  const legacyPlan=route==='desarrollo' && /^desarrollo-(accion|contratacion)-202[456]$/.test(original||'') ? original.replace(/-202[456]$/,'') : null;
   const alias=route==='data'?aliases[original]:(legacyPlan?[legacyPlan,'']:null);
   const requested=alias?alias[0]:original;
   if(alias){
