@@ -40,7 +40,7 @@ panel.innerHTML=
  '</section>'+
  '<section class="gm34-filter" aria-labelledby="gm34-filter-title"><h3 id="gm34-filter-title"><span>▽</span> Filtrar por sector</h3><div id="gm34-sectors" class="gm34-chips" role="group" aria-label="Filtrar proyectos por sector"></div></section>'+
  '<section class="gm34-projects" aria-labelledby="gm34-project-title">'+
-  '<div class="gm34-project-head"><div><h3 id="gm34-project-title">▤ Proyectos de Gestión Municipal</h3><span id="gm34-count" class="gm34-count"></span></div>'+
+  '<div class="gm34-project-head"><div><h3 id="gm34-project-title">▤ Proyectos de Gestión Municipal</h3><span id="gm34-count" class="gm34-count"></span><a class="gm34-official-button" href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">Ver todos en la Gobernación ↗</a></div>'+
    '<div class="gm34-actions"><label class="gm34-search"><span>⌕</span><input id="gm34-search" type="search" placeholder="Buscar proyecto..." aria-label="Buscar proyecto por nombre"/></label>'+
     '<label class="gm34-order">Ordenar <select id="gm34-sort" aria-label="Orden de proyectos"><option value="year-desc">Año más reciente</option><option value="value-desc">Mayor inversión</option><option value="value-asc">Menor inversión</option><option value="name">Nombre A–Z</option></select></label>'+
     '<button id="gm34-download" type="button" class="gm34-download">⇩ Descargar CSV</button></div></div>'+
@@ -70,11 +70,11 @@ function view(){
    '<td>'+escape(r.executor||'—')+'</td>'+
    '<td><span class="gm34-state">'+escape(r.status||'—')+'</span></td>'+
    '<td><span class="gm34-contract">'+escape(r.model||'—')+'</span></td>'+
-   '<td>'+(url?'<a class="gm34-secop" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir SECOP de '+escape(r.name)+'">↗</a>':'<span aria-label="Sin enlace verificado">—</span>')+'</td></tr>';
+   '<td>'+(url?'<a class="gm34-secop" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir enlace SECOP de '+escape(r.name)+'">Ver SECOP ↗</a>':'<span class="gm34-missing-link" title="La URL específica de SECOP aún no se ha publicado en esta ficha">Pendiente</span>')+'</td></tr>';
  }).join(''):'<tr><td colspan="9" class="gm34-empty">No hay proyectos disponibles para esta búsqueda.</td></tr>';
  const start=result.length?page*pageSize+1:0,end=Math.min(result.length,(page+1)*pageSize);
- id('gm34-count').textContent=verified?format.format(records.length)+' proyectos disponibles':format.format(records.length)+' registros verificados';
- id('gm34-data-status').textContent=verified?'Registros cargados desde la base completa de proyectos.':'La fuente pública reporta 153 proyectos. Por ahora se muestran cuatro registros verificables; el resto no se ha importado y no se presenta como si estuviera disponible.';
+ id('gm34-count').textContent=verified?format.format(records.length)+' proyectos disponibles':format.format(records.length)+' registros disponibles';
+ id('gm34-data-status').innerHTML=verified?'Listado de proyectos importado. Enlaces SECOP disponibles cuando constan en la fuente.':'La referencia de la Gobernación reporta <strong>153 proyectos</strong>. Esta tabla contiene <strong>4 registros transcritos</strong> de la captura. Los demás y sus enlaces SECOP no están importados. <a href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">Consultar el listado oficial completo ↗</a>';
  id('gm34-range').textContent='Mostrando '+start+'–'+end+' de '+result.length+' resultados';
  const nav=id('gm34-pages'),last=pages-1;
  const pageButtons=[...new Set([0,...Array.from({length:5},(_,i)=>Math.max(0,Math.min(last,page-2+i))),last])].sort((a,b)=>a-b);
