@@ -9,7 +9,8 @@ const PDF="https://subachoquecundinamarca.micolombiadigital.gov.co/sites/subacho
 const data=[
  ['desarrollo-conoce','3.1','Conoce el Plan de Desarrollo','CONOCE EL<br>PLAN DE<br>DESARROLLO','Consulta las prioridades, objetivos y principales componentes del plan municipal.','Bienestar · Territorio · Equidad · Sostenibilidad','El Plan de Desarrollo es la hoja de ruta que orienta la gestión municipal, sus programas, metas y proyectos.','Conoce el Plan de Desarrollo en video','Qué es, cómo se estructura y cómo contribuye al desarrollo del municipio.'],
  ['desarrollo-cumplimos','3.2','Así cumplimos','ASÍ<br>CUMPLIMOS','Conoce los instrumentos de seguimiento, evaluación y rendición de cuentas previstos por el plan.','Seguimiento · Evaluación · Transparencia','El cumplimiento requiere informes oficiales; el acuerdo de adopción no demuestra por sí solo resultados ejecutados.'],
- ['desarrollo-accion','3.3','Planes de acción','PLANES<br>DE ACCIÓN','Explora las líneas estratégicas y el camino de los programas a las acciones.','Planeación · Programas · Dependencias','Las matrices anuales de cada dependencia deben publicarse y verificarse antes de reportar avances.']
+ ['desarrollo-accion','3.3','Planes de acción','PLANES<br>DE ACCIÓN','Explora las líneas estratégicas y el camino de los programas a las acciones.','Planeación · Programas · Dependencias','Las matrices anuales de cada dependencia deben publicarse y verificarse antes de reportar avances.'],
+ ['desarrollo-gestion','3.4','Gestión Municipal','GESTIÓN<br>MUNICIPAL','Proyectos e inversión pública de Subachoque.','Proyectos · Inversión · Sectores','Seguimiento de la gestión municipal.']
 ];
 const lines=[
  ['Gobernanza','Gestión pública, participación y transparencia.',10],
@@ -67,6 +68,7 @@ function other(p){
 }
 function panel(p,i){
  const [id,number,name,title,lead,scope,importance,videoName,videoLead]=p;
+ if(id==='desarrollo-gestion')return '<section id="desarrollo-gestion" class="module-panel gm34-panel" data-panel-group="desarrollo" role="tabpanel" aria-labelledby="tab-desarrollo-gestion" hidden></section>';
  return '<section id="'+id+'" class="module-panel ti-conoce pd-panel'+(i===0?' active':'')+'" data-panel-group="desarrollo" role="tabpanel" aria-labelledby="tab-'+id+'"'+(i===0?'':' hidden')+'>'+
  '<section class="cn-hero" aria-label="Portada de '+escape(name)+'"><div class="cn-photo" aria-hidden="true"></div><div class="cn-hero-copy"><p class="cn-breadcrumb">Plan de Desarrollo&nbsp; / &nbsp;'+number+' '+escape(name)+'</p><h1 class="pd-main-title" tabindex="-1">'+title+'</h1><p class="pd-definition">'+escape(lead)+'</p><p class="cn-scope">'+escape(scope)+'</p><span class="cn-rule"></span><p class="cn-importance">'+escape(importance)+'</p></div><span class="pd-photo-label">Subachoque, Cundinamarca</span></section>'+
  (i===0?'<section class="cn-video-section" aria-label="Presentación audiovisual"><h2>'+escape(videoName)+'</h2><p>'+escape(videoLead)+'</p><div class="cn-video-placeholder" role="img" aria-label="Video explicativo todavía no incorporado"><span class="cn-play" aria-hidden="true">▶</span><strong>Espacio para video explicativo</strong><span>VIDEO POR INCORPORAR</span></div></section>':'')+
