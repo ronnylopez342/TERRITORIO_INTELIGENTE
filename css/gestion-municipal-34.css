@@ -247,3 +247,45 @@
 #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-table td .gm34-secop{
   display:inline-flex!important;white-space:nowrap!important;
 }
+
+/* Catalogo completo: se presenta dentro de 3.4, sin redirigir al usuario.
+   Cuando se importa el JSON validado de 153 registros, se muestra la tabla
+   nativa y su filtro sectorial en lugar de esta integracion. */
+#desarrollo-gestion .gm34-live-results {
+  width:100%;border:1px solid #c8e1ec;border-radius:16px;
+  overflow:hidden;background:#fff;padding:clamp(12px,1.8vw,24px);
+  box-shadow:0 7px 20px #07374d1a;
+}
+#desarrollo-gestion .gm34-live-head {
+  display:flex;justify-content:space-between;gap:16px;align-items:center;
+  flex-wrap:wrap;margin-bottom:15px;
+}
+#desarrollo-gestion .gm34-live-head>div{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+#desarrollo-gestion .gm34-live-head h3{
+  margin:0!important;color:#0a3958!important;font-size:clamp(19px,1.7vw,26px)!important;
+}
+#desarrollo-gestion .gm34-live-head p{
+  margin:0!important;color:#345d70!important;font-size:13px!important;
+}
+#desarrollo-gestion .gm34-live-count{
+  display:inline-flex;align-items:center;padding:6px 13px;
+  border-radius:30px;background:#d7f3fa!important;color:#08668b!important;
+  font-weight:850!important;
+}
+#desarrollo-gestion .gm34-live-frame{
+  width:100%;height:clamp(860px,105vh,1450px);
+  border:1px solid #d1e3ea;border-radius:12px;overflow:hidden;
+  background:#fff;
+}
+#desarrollo-gestion .gm34-live-frame iframe{
+  display:block;border:0;width:100%;height:100%;background:#fff;
+}
+#desarrollo-gestion .gm34-native-results[hidden],
+#desarrollo-gestion .gm34-live-results[hidden]{display:none!important}
+#desarrollo-gestion .gm34-filter:has(~ .gm34-live-results:not([hidden])){
+  display:none!important;
+}
+@media(max-width:700px){
+ #desarrollo-gestion .gm34-live-frame{height:1050px}
+ #desarrollo-gestion .gm34-live-results{padding:10px}
+}
