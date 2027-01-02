@@ -411,3 +411,26 @@
  #mainContent#mainContent#mainContent #desarrollo-gestion .gm34-embed-viewport{height:1250px!important}
  #mainContent#mainContent#mainContent #desarrollo-gestion .gm34-embed-controls input{width:110px!important}
 }
+
+/* 3.4 definitivo: únicamente la tabla de la fuente pública.
+   Recorte del iframe; el CSS del anfitrión NO puede cambiar columnas internas. */
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion.gm34-table-only{
+  padding:0!important;margin:0!important;background:#eaf6fb!important;
+  width:100%!important;max-width:none!important;overflow:hidden!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion.gm34-table-only .gm34-crop{
+  position:relative!important;width:100%!important;max-width:100%!important;
+  min-height:1200px!important;height:calc(100vh + 600px)!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;
+  background:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion.gm34-table-only .gm34-crop iframe{
+  position:absolute!important;left:0!important;top:-650px!important;
+  width:100%!important;height:3600px!important;
+  border:0!important;display:block!important;background:#fff!important;
+  max-width:none!important;min-width:0!important;
+}
+@media(max-width:750px){
+ #mainContent#mainContent#mainContent .app-view #desarrollo-gestion.gm34-table-only .gm34-crop{height:1350px!important;min-height:1350px!important}
+ #mainContent#mainContent#mainContent .app-view #desarrollo-gestion.gm34-table-only .gm34-crop iframe{top:-650px!important;height:3200px!important;min-width:950px!important}
+}
