@@ -18,7 +18,7 @@ const format=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
 const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;'}[c]));
 const safeLink=x=>{try{const v=new URL(String(x));return ['https:','http:'].includes(v.protocol)?v.href:''}catch{return ''}};
 let records=seed.slice(),sector='Todos',search='',page=0,sort='year-desc',pageSize=10,verified=false;
-const money=n=>Number.isFinite(Number(n))?'$ '+format.format(Number(n)):'—';
+const money=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))?'$ '+format.format(Number(n)):'—';
 const id=x=>panel.querySelector('#'+x);
 const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 panel.classList.add('gm34-panel');
@@ -30,7 +30,7 @@ panel.innerHTML=
   '<div class="gm34-banner-art" aria-hidden="true"><span>SUBACHOQUE</span></div>'+
  '</header>'+
  '<section class="gm34-top" aria-label="Información del municipio">'+
-  '<div class="gm34-total"><div><span>Total de proyectos reportados</span><strong>153</strong><small>En la fuente de referencia</small><a href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">Consultar listado oficial ↗</a></div><div class="gm34-donut" role="img" aria-label="Resumen gráfico de proyectos"><span>153<small>PROYECTOS</small></span></div></div>'+
+  '<div class="gm34-total"><div><span>Total de proyectos reportados</span><strong>153</strong><small>En la referencia municipal</small></div><div class="gm34-donut" role="img" aria-label="Resumen gráfico de proyectos"><span>153<small>PROYECTOS</small></span></div></div>'+
   '<div class="gm34-overview">'+
    '<div class="gm34-territory">'+
     '<div><span>♧ POBLACIÓN</span><strong>19.078</strong></div><div><span>◭ ÁREA</span><strong>212 km²</strong></div><div><span>⌁ ALTITUD</span><strong>2.663 msnm</strong></div><div><span>☼ TEMPERATURA</span><strong>13 °C</strong></div><div><span>▣ GENTILICIO</span><strong>Subachoqueño</strong></div>'+
@@ -39,17 +39,13 @@ panel.innerHTML=
   '</div>'+
  '</section>'+
  '<section class="gm34-filter" aria-labelledby="gm34-filter-title"><h3 id="gm34-filter-title"><span>▽</span> Filtrar por sector</h3><div id="gm34-sectors" class="gm34-chips" role="group" aria-label="Filtrar proyectos por sector"></div></section>'+
- '<section class="gm34-live-results" aria-labelledby="gm34-live-title">'+
- '<div class="gm34-live-head"><div><h3 id="gm34-live-title">▤ Proyectos de Gestión Municipal</h3><span class="gm34-live-count">153 proyectos</span></div><p>Consulta íntegra de proyectos, inversión y enlaces SECOP.</p></div>'+
- '<div class="gm34-live-frame"><iframe id="gm34-official-frame" title="Proyectos de Subachoque, enlaces SECOP y datos publicados por la Gobernación" src="'+SOURCE+'" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'+
- '</section>'+
- '<section class="gm34-projects gm34-native-results" id="gm34-native-results" aria-labelledby="gm34-project-title" hidden>'+
+ '<section class="gm34-projects gm34-native-results" id="gm34-native-results" aria-labelledby="gm34-project-title">'+
   '<div class="gm34-project-head"><div><h3 id="gm34-project-title">▤ Proyectos de Gestión Municipal</h3><span id="gm34-count" class="gm34-count"></span></div>'+
-   '<div class="gm34-actions"><label class="gm34-search"><span>⌕</span><input id="gm34-search" type="search" placeholder="Buscar proyecto..." aria-label="Buscar proyecto por nombre"/></label>'+
+   '<div class="gm34-actions"><button id="gm34-import" type="button" class="gm34-download">Importar Excel / CSV</button><input id="gm34-file" type="file" accept=".xlsx,.xls,.csv,.tsv,.json" hidden/><label class="gm34-search"><span>⌕</span><input id="gm34-search" type="search" placeholder="Buscar proyecto..." aria-label="Buscar proyecto por nombre"/></label>'+
     '<label class="gm34-order">Ordenar <select id="gm34-sort" aria-label="Orden de proyectos"><option value="year-desc">Año más reciente</option><option value="value-desc">Mayor inversión</option><option value="value-asc">Menor inversión</option><option value="name">Nombre A–Z</option></select></label>'+
     '<button id="gm34-download" type="button" class="gm34-download">⇩ Descargar CSV</button></div></div>'+
   '<p id="gm34-data-status" class="gm34-status" role="status"></p>'+
-  '<div class="gm34-table-viewport"><table class="gm34-table"><thead><tr><th>Proyecto</th><th>Sector</th><th>Entidad</th><th>Inversión</th><th>Año</th><th>Responsable de ejecución</th><th>Estado</th><th>Modelo contractual</th><th>SECOP</th></tr></thead><tbody id="gm34-rows"></tbody></table></div>'+
+  '<div class="gm34-table-viewport"><table class="gm34-table"><thead><tr><th>Proyecto</th><th>Sector</th><th>Inversión</th><th>Año</th><th>Responsable de ejecución</th><th>Estado</th><th>Modelo contractual</th><th>SECOP</th></tr></thead><tbody id="gm34-rows"></tbody></table></div>'+
   '<div class="gm34-pagination"><span id="gm34-range"></span><nav id="gm34-pages" aria-label="Páginas de proyectos"></nav></div>'+
  '</section>'+
 
@@ -68,17 +64,17 @@ function view(){
   const url=safeLink(r.secop);
   return '<tr><td><span class="gm34-project-name">'+escape(r.name)+'</span></td>'+
    '<td><span class="gm34-sector-pill">'+escape(r.sector||'—')+'</span></td>'+
-   '<td>'+escape(r.entity||'—')+'</td>'+
+
    '<td class="gm34-money">'+money(r.investment)+'</td>'+
    '<td>'+escape(r.year||'—')+'</td>'+
    '<td>'+escape(r.executor||'—')+'</td>'+
    '<td><span class="gm34-state">'+escape(r.status||'—')+'</span></td>'+
    '<td><span class="gm34-contract">'+escape(r.model||'—')+'</span></td>'+
    '<td>'+(url?'<a class="gm34-secop" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir enlace SECOP de '+escape(r.name)+'">Ver SECOP ↗</a>':'<span class="gm34-missing-link" title="La URL específica de SECOP aún no se ha publicado en esta ficha">Pendiente</span>')+'</td></tr>';
- }).join(''):'<tr><td colspan="9" class="gm34-empty">No hay proyectos disponibles para esta búsqueda.</td></tr>';
+ }).join(''):'<tr><td colspan="8" class="gm34-empty">No hay proyectos disponibles para esta búsqueda.</td></tr>';
  const start=result.length?page*pageSize+1:0,end=Math.min(result.length,(page+1)*pageSize);
  id('gm34-count').textContent=verified?format.format(records.length)+' proyectos disponibles':format.format(records.length)+' registros disponibles';
- id('gm34-data-status').textContent=verified?'Proyectos cargados y disponibles para búsqueda y filtro por sector.':'Vista local disponible cuando se sincronice el catálogo completo.';
+ id('gm34-data-status').textContent=verified?'Catálogo de proyectos cargado. El filtro y los enlaces SECOP corresponden al archivo importado.':'Esta tabla contiene solamente cuatro registros disponibles; la fuente de la Gobernación reporta 153. Importa el archivo Excel o CSV completo para consultar todas las filas y sus enlaces SECOP.';
  id('gm34-range').textContent='Mostrando '+start+'–'+end+' de '+result.length+' resultados';
  const nav=id('gm34-pages'),last=pages-1;
  const pageButtons=[...new Set([0,...Array.from({length:5},(_,i)=>Math.max(0,Math.min(last,page-2+i))),last])].sort((a,b)=>a-b);
@@ -90,15 +86,17 @@ function view(){
  html+='<button type="button" data-gm-page="'+(page+1)+'" '+(page===last?'disabled':'')+' aria-label="Página siguiente">›</button>';
  nav.innerHTML=html;
 }
+try{const local=JSON.parse(localStorage.getItem('ti-gm34-local-catalog')||'null');if(Array.isArray(local)&&local.length){records=local;verified=true}}catch{}
 drawSectors();view();
 panel.addEventListener('click',e=>{
  const btn=e.target.closest('button');if(!btn||!panel.contains(btn))return;
+ if(btn.id==='gm34-import'){id('gm34-file').click();return;}
  if(btn.hasAttribute('data-gm-sector')){sector=btn.dataset.gmSector;page=0;drawSectors();view();}
  if(btn.hasAttribute('data-gm-page')){page=Number(btn.dataset.gmPage);view();}
  if(btn.id==='gm34-download'){
   const data=records.filter(r=>sector==='Todos'||norm(r.sector)===norm(sector)).filter(r=>!search||norm(r.name+' '+r.executor+' '+r.model).includes(norm(search)));
-  const headers=['Proyecto','Sector','Entidad','Inversión','Año','Responsable de ejecución','Estado','Modelo contractual','SECOP'];
-  const cols=['name','sector','entity','investment','year','executor','status','model','secop'];
+  const headers=['Proyecto','Sector','Inversión','Año','Responsable de ejecución','Estado','Modelo contractual','SECOP'];
+  const cols=['name','sector','investment','year','executor','status','model','secop'];
   const csv=[headers,...data.map(r=>cols.map(col=>String(r[col]??'')))].map(row=>row.map(v=>'"'+v.replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob),anchor=document.createElement('a');
@@ -106,6 +104,85 @@ panel.addEventListener('click',e=>{
   setTimeout(()=>URL.revokeObjectURL(url),500);
  }
 });
+
+  function parseCSV(text,separator){
+    let records=[],row=[],cell='',quoted=false;
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(quoted){
+        if(ch==='"'&&text[i+1]==='"'){cell+='"';i++}
+        else if(ch==='"')quoted=false;
+        else cell+=ch;
+      }else if(ch==='"')quoted=true;
+      else if(ch===separator){row.push(cell);cell=''}
+      else if(ch==='\n'){row.push(cell.replace(/\r$/,''));records.push(row);row=[];cell=''}
+      else cell+=ch;
+    }
+    row.push(cell);if(row.some(x=>x.trim()))records.push(row);
+    const [head,...body]=records;
+    return body.map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
+  }
+  const canonical=v=>norm(v).replace(/[_\s]+/g,' ').replace(/[^\w ]/g,'');
+  const fieldNames={
+    name:['proyecto','nombre proyecto','nombre del proyecto','objeto','nombre'],
+    sector:['sector','categoria sector'],
+    investment:['inversion','valor inversion','valor del proyecto','valor','presupuesto'],
+    year:['ano','año','vigencia'],
+    executor:['responsable de ejecucion','responsable','ejecutor'],
+    status:['estado','estado proyecto'],
+    model:['modelo contractual','tipo de contrato','modalidad contractual'],
+    secop:['secop','enlace secop','url secop','link secop','enlace']
+  };
+  function normalizeRows(rows){
+    return rows.map(row=>{
+      if(!row||typeof row!=='object')return null;
+      const get=key=>{
+        const aliases=fieldNames[key].map(canonical);
+        const name=Object.keys(row).find(k=>aliases.includes(canonical(k)));
+        return name===undefined?'':row[name];
+      };
+      const name=String(get('name')).trim();if(!name)return null;
+      const raw=String(get('investment')).replace(/[^\d,.-]/g,'');
+      const cleaned=/^\d{1,3}([.,]\d{3})+$/.test(raw)?raw.replace(/[.,]/g,''):raw.replace(/,/g,'');
+      const year=String(get('year')).match(/20\d{2}/);
+      return {name,sector:String(get('sector')||'Sin clasificar'),investment:cleaned===''?null:Number(cleaned),
+        year:year?Number(year[0]):null,executor:String(get('executor')||''),
+        status:String(get('status')||''),model:String(get('model')||''),secop:safeLink(get('secop'))};
+    }).filter(Boolean);
+  }
+  function applyImport(rows){
+    const imported=normalizeRows(rows);
+    if(imported.length<1)throw Error('No se encontraron registros válidos. Revisa los nombres de columnas.');
+    records=imported;verified=true;page=0;sector='Todos';search='';
+    id('gm34-search').value='';drawSectors();view();
+    try{localStorage.setItem('ti-gm34-local-catalog',JSON.stringify(imported))}catch{}
+  }
+  async function readImport(file){
+    const buffer=await file.arrayBuffer();
+    if(/\.json$/i.test(file.name)){
+      const j=JSON.parse(new TextDecoder().decode(buffer));
+      return Array.isArray(j)?j:(j.projects||j.data||[]);
+    }
+    if(/\.(xlsx|xls)$/i.test(file.name)){
+      if(typeof XLSX==='undefined')throw Error('El lector de Excel no está disponible. Exporta el archivo como CSV.');
+      const book=XLSX.read(buffer,{type:'array'}),sheet=book.Sheets[book.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false});
+      const headers=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''})[0]||[];
+      const index=headers.findIndex(h=>fieldNames.secop.map(canonical).includes(canonical(h)));
+      if(index>=0)rows.forEach((row,i)=>{const cell=sheet[XLSX.utils.encode_cell({r:i+1,c:index})];if(cell?.l?.Target)row[headers[index]]=cell.l.Target;});
+      return rows;
+    }
+    const text=new TextDecoder().decode(buffer).replace(/^\uFEFF/,'');
+    const head=text.split(/\r?\n/)[0]||'';
+    return parseCSV(text,/\.tsv$/i.test(file.name)?'\t':(head.split(';').length>head.split(',').length?';':','));
+  }
+  id('gm34-file').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{applyImport(await readImport(file))}
+    catch(error){id('gm34-data-status').textContent='No se pudo importar: '+error.message}
+    e.target.value='';
+  });
+
 id('gm34-search').addEventListener('input',e=>{search=e.target.value;page=0;view()});
 id('gm34-sort').addEventListener('change',e=>{sort=e.target.value;page=0;view()});
 // The full registry is optional; use validated JSON only, never placeholders.
@@ -118,6 +195,6 @@ fetch('data/gestion-municipal-subachoque.json',{cache:'no-store'}).then(r=>r.ok?
   status:String(r.status||''),model:String(r.model||''),secop:safeLink(r.secop)
  }));
  if(parsed.length<153)return;
- records=parsed;verified=true;page=0;id('gm34-native-results').hidden=false;panel.querySelector('.gm34-live-results').hidden=true;drawSectors();view();
+ records=parsed;verified=true;page=0;id('gm34-native-results').hidden=false;drawSectors();view();
 }).catch(()=>{});
 })();
