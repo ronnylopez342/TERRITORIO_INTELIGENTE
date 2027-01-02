@@ -20,8 +20,57 @@
   };
   let rows=[],activeSector='Todos',page=0,loading=false,failed=false;
   panel.classList.add('gm34-panel','gm34-official-table');
+  const introHtml = `<section class="gm34-intro" aria-labelledby="gm34-intro-title">
+  <div class="gm34-intro-hero">
+    <div class="gm34-intro-content">
+      <p class="gm34-eyebrow"><span class="gm34-eyebrow-dot" aria-hidden="true"></span> 03.04 / PLAN DE DESARROLLO</p>
+      <p class="gm34-location">SUBACHOQUE · SABANA OCCIDENTE</p>
+      <h2 id="gm34-intro-title">Gestión Municipal<br><span>en nuestro territorio</span></h2>
+      <p class="gm34-intro-lead">Conoce los proyectos asociados a Subachoque, cuánto se invierte en ellos, quiénes los ejecutan y cuál es su estado.</p>
+      <button id="gm34-explore" type="button" class="gm34-explore">Explorar proyectos <span aria-hidden="true">↓</span></button>
+    </div>
+    <div class="gm34-intro-photo" aria-hidden="true">
+      <div class="gm34-photo-tag"><span class="gm34-photo-tag-dot"></span> Subachoque, Cundinamarca</div>
+    </div>
+  </div>
+  <div class="gm34-territory">
+    <div class="gm34-territory-stat">
+      <span class="gm34-stat-label">POBLACIÓN · DANE 2026</span>
+      <strong class="gm34-stat-number">18.259</strong>
+      <span class="gm34-stat-unit">habitantes proyectados</span>
+    </div>
+    <div class="gm34-territory-stat">
+      <span class="gm34-stat-label">EXTENSIÓN</span>
+      <strong class="gm34-stat-number">212 <small>km²</small></strong>
+      <span class="gm34-stat-unit">superficie municipal</span>
+    </div>
+    <div class="gm34-territory-stat">
+      <span class="gm34-stat-label">ALTITUD</span>
+      <strong class="gm34-stat-number">2.663 <small>m</small></strong>
+      <span class="gm34-stat-unit">metros sobre el nivel del mar</span>
+    </div>
+    <div class="gm34-territory-stat">
+      <span class="gm34-stat-label">TEMPERATURA MEDIA</span>
+      <strong class="gm34-stat-number">13 <small>°C</small></strong>
+      <span class="gm34-stat-unit">clima de montaña</span>
+    </div>
+  </div>
+  <div class="gm34-guide">
+    <div class="gm34-guide-description">
+      <span class="gm34-guide-kicker">PARA ENTENDER LA GESTIÓN</span>
+      <h3>¿Qué puedes consultar aquí?</h3>
+      <p>Una forma sencilla de conocer las inversiones y hacer seguimiento a los proyectos que se desarrollan en el municipio.</p>
+    </div>
+    <div class="gm34-guide-steps" aria-label="Cómo consultar los proyectos">
+      <div class="gm34-guide-step"><span class="gm34-step-index">01</span><div><strong>Explora</strong><span>Filtra los proyectos por sector.</span></div></div>
+      <div class="gm34-guide-step"><span class="gm34-step-index">02</span><div><strong>Comprende</strong><span>Revisa inversión, responsable y estado.</span></div></div>
+      <div class="gm34-guide-step"><span class="gm34-step-index">03</span><div><strong>Verifica</strong><span>Abre el enlace SECOP cuando esté disponible.</span></div></div>
+    </div>
+  </div>
+</section>`;
   panel.innerHTML=
     '<div class="gm34-wrap">'+
+      introHtml+
       '<section class="gm34-data-card" aria-label="Listado de proyectos de gestión municipal">'+
         '<div class="gm34-toolbar">'+
           '<label for="gm34-sector-select" class="gm34-sector-label">Sector</label>'+
@@ -131,5 +180,8 @@
     panel.querySelector('.gm34-data-card')?.scrollIntoView({behavior:'auto',block:'nearest'});
   });
   byId('gm34-retry').addEventListener('click',load);
+  byId('gm34-explore').addEventListener('click',()=>{
+    panel.querySelector('.gm34-data-card')?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
   load();
 })();
