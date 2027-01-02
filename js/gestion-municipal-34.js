@@ -24,7 +24,7 @@
   <div class="gm34-intro-hero">
     <div class="gm34-intro-content">
       <p class="gm34-eyebrow">Plan de Desarrollo &nbsp;/&nbsp; 3.4 Gestión Municipal</p>
-      <p class="gm34-location">SUBACHOQUE · SABANA OCCIDENTE</p>
+      <p class="gm34-location">Proyectos · Inversión · Sectores · Contratación</p>
       <h2 id="gm34-intro-title">GESTIÓN<br>MUNICIPAL</h2>
       <p class="gm34-intro-lead">Conoce los proyectos asociados a Subachoque, cuánto se invierte en ellos, quiénes los ejecutan y cuál es su estado.</p><span class="gm34-title-rule" aria-hidden="true"></span>
       <button id="gm34-explore" type="button" class="gm34-explore">Explorar proyectos <span aria-hidden="true">↓</span></button>
