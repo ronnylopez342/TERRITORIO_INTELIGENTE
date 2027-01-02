@@ -23,10 +23,10 @@
   const introHtml = `<section class="gm34-intro" aria-labelledby="gm34-intro-title">
   <div class="gm34-intro-hero">
     <div class="gm34-intro-content">
-      <p class="gm34-eyebrow"><span class="gm34-eyebrow-dot" aria-hidden="true"></span> 03.04 / PLAN DE DESARROLLO</p>
+      <p class="gm34-eyebrow">Plan de Desarrollo &nbsp;/&nbsp; 3.4 Gestión Municipal</p>
       <p class="gm34-location">SUBACHOQUE · SABANA OCCIDENTE</p>
-      <h2 id="gm34-intro-title">Gestión Municipal<br><span>en nuestro territorio</span></h2>
-      <p class="gm34-intro-lead">Conoce los proyectos asociados a Subachoque, cuánto se invierte en ellos, quiénes los ejecutan y cuál es su estado.</p>
+      <h2 id="gm34-intro-title">GESTIÓN<br>MUNICIPAL</h2>
+      <p class="gm34-intro-lead">Conoce los proyectos asociados a Subachoque, cuánto se invierte en ellos, quiénes los ejecutan y cuál es su estado.</p><span class="gm34-title-rule" aria-hidden="true"></span>
       <button id="gm34-explore" type="button" class="gm34-explore">Explorar proyectos <span aria-hidden="true">↓</span></button>
     </div>
     <div class="gm34-intro-photo" aria-hidden="true">
