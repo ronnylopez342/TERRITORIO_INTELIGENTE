@@ -5,7 +5,9 @@ export default async function handler(req,res){
  chunk1:'chunk-7CSILJDZ.js',
  chunk2:'chunk-LMHVDDAW.js',
  chunk3:'chunk-TFBZP7A5.js',
- html:'municipio/Subachoque'
+ html:'municipio/Subachoque',
+ municipio:'chunk-ZSDMHP7M.js',
+ home:'chunk-PL5CF3G7.js'
  };
  const key=String(req.query.file||'main');
  if(!assets[key])return res.status(400).json({error:'Invalid asset'});
