@@ -1,11 +1,27 @@
-// Temporary public-source inspection: metadata only, no credentials.
+// Temporary inspector for the fixed public Ando Cumpliendo JS bundle.
 export default async function handler(req,res){
-  const url='https://archivodigital.cundinamarca.gov.co/andocumpliendo/municipio/Subachoque';
-  try {
-    const response=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(12000),headers:{'user-agent':'Mozilla/5.0 (compatible; TerritorioInteligente/1.0)','accept':'text/html,application/xhtml+xml'}});
-    const body=await response.text();
-    const scripts=[...body.matchAll(/<script[^>]*src=['"]([^'"]+)/ig)].map(x=>x[1]).slice(0,30);
-    const links=[...body.matchAll(/<link[^>]*href=['"]([^'"]+)/ig)].map(x=>x[1]).slice(0,30);
-    return res.status(200).json({status:response.status,url:response.url,length:body.length,head:body.slice(0,2400),scripts,links,contentType:response.headers.get('content-type'),xframe:response.headers.get('x-frame-options'),csp:response.headers.get('content-security-policy')});
-  }catch(e){return res.status(200).json({error:String(e),stack:''})}
+ const assets={
+ main:'main-JV65MUD5.js',
+ chunk1:'chunk-7CSILJDZ.js',
+ chunk2:'chunk-LMHVDDAW.js',
+ chunk3:'chunk-TFBZP7A5.js',
+ html:'municipio/Subachoque'
+ };
+ const key=String(req.query.file||'main');
+ if(!assets[key])return res.status(400).json({error:'Invalid asset'});
+ const url='https://archivodigital.cundinamarca.gov.co/andocumpliendo/'+assets[key];
+ try{
+  const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+  const body=await r.text();
+  const pat=/(https?:\/\/[^"'\x60\s\\<>]{6,180}|api\/[a-zA-Z][\w\/?=&.-]{2,160}|(?<![a-zA-Z])(?:proyectos?|secop|municipios?|inversiones?|endpoint|baseurl|graphql|apiUrl|httpClient|assets\/data|\.json\b))/gi;
+  const needles=['proyectos','proyecto','secop','httpclient','endpoint','baseurl','municipio','api/','supabase','/v1/','/v2/','.json'];
+  const urls=[...new Set([...body.matchAll(/https?:\/\/[^"' \x60<>)\\]{6,220}/gi)].map(x=>x[0]))].slice(0,65);
+  const matches=[];
+  for(const n of needles){
+   let pos=0,k=0;while((pos=body.toLowerCase().indexOf(n,pos))>=0 && k<18){matches.push({term:n,index:pos,text:body.slice(Math.max(0,pos-155),Math.min(body.length,pos+280))});pos+=n.length;k++}
+  }
+  const start=Math.max(0,Math.min(body.length-1,Number(req.query.start)||0));
+  const length=Math.max(0,Math.min(4000,Number(req.query.length)||0));
+  return res.status(200).json({file:key,status:r.status,length:body.length,head:body.slice(0,500),urls,matches,segment:length?body.slice(start,start+length):undefined});
+ }catch(e){return res.status(200).json({error:String(e),file:key})}
 }
