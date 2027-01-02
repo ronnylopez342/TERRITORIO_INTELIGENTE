@@ -262,3 +262,253 @@
   justify-content:center!important;
  }
 }
+
+
+/* 2027-01-01 — Resumen editorial municipal previo a la tabla oficial 3.4.
+   Reutiliza una fotografía real que ya existe en el repositorio.
+   La tabla, sector, paginación y SECOP mantienen su código y estilos. */
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro{
+  display:flex!important;flex-direction:column!important;
+  gap:14px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0 0 21px!important;padding:0!important;background:transparent!important;
+  color:#173b53!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-hero{
+  display:grid!important;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr)!important;
+  min-height:296px!important;overflow:hidden!important;position:relative!important;
+  background:#092f45!important;border:1px solid #23556d!important;
+  border-radius:19px!important;box-shadow:0 10px 25px rgba(7,46,69,.13)!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-content{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:0!important;
+  position:relative!important;z-index:1!important;min-width:0!important;
+  padding:clamp(24px,3vw,45px) clamp(22px,3.2vw,51px)!important;
+  background:linear-gradient(105deg,#082e45 0%,#0d405b 100%)!important;
+  color:#fff!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-content:after{
+  content:"";position:absolute;left:clamp(22px,3.2vw,51px);bottom:0;
+  width:88px;height:5px;background:#ffdb20;border-radius:9px 9px 0 0;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-eyebrow{
+  display:inline-flex!important;align-items:center!important;gap:8px!important;
+  font-size:10px!important;font-weight:850!important;letter-spacing:.12em!important;
+  color:#a5e8f7!important;-webkit-text-fill-color:#a5e8f7!important;
+  margin:0 0 14px!important;line-height:1.45!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-eyebrow-dot{
+  display:inline-block!important;flex-shrink:0!important;width:8px!important;height:8px!important;
+  border-radius:50%!important;background:#ffde2d!important;
+  box-shadow:0 0 0 4px rgba(255,222,45,.12)!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-location{
+  margin:0 0 7px!important;color:#b9d6e5!important;-webkit-text-fill-color:#b9d6e5!important;
+  font-size:11px!important;letter-spacing:.075em!important;font-weight:700!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-content h2{
+  margin:0!important;padding:0!important;
+  font-size:clamp(28px,3.25vw,53px)!important;
+  letter-spacing:-.027em!important;line-height:1.09!important;
+  text-transform:none!important;font-weight:800!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  text-shadow:none!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-content h2 span{
+  display:inline-block!important;color:#e4f5fc!important;-webkit-text-fill-color:#e4f5fc!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-lead{
+  margin:15px 0 17px!important;padding:0!important;
+  color:#d8eaf2!important;-webkit-text-fill-color:#d8eaf2!important;
+  max-width:560px!important;line-height:1.58!important;
+  font-size:clamp(12px,1.12vw,15px)!important;font-weight:460!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-explore{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:14px!important;min-height:40px!important;
+  padding:9px 17px!important;margin:0!important;
+  border:1px solid #ffdd33!important;border-radius:25px!important;
+  color:#12354a!important;-webkit-text-fill-color:#12354a!important;
+  background:#ffe13d!important;cursor:pointer!important;
+  font-size:12px!important;font-weight:820!important;line-height:1.2!important;
+  box-shadow:none!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-explore:hover{
+  background:#ffef7e!important;border-color:#ffef7e!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-explore span{
+  color:#12354a!important;-webkit-text-fill-color:#12354a!important;
+  font-size:15px!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-photo{
+  display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;
+  min-width:0!important;min-height:100%!important;position:relative!important;
+  padding:22px!important;overflow:hidden!important;
+  background-image:linear-gradient(130deg,rgba(6,36,55,.25),rgba(6,36,55,.08) 45%,rgba(5,30,47,.4)),url("../assets/img/editorial/territorio-aereo.jpg")!important;
+  background-size:cover!important;background-position:center!important;
+  border-left:1px solid rgba(255,255,255,.12)!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-photo:after{
+  content:"";position:absolute!important;inset:0!important;pointer-events:none!important;
+  box-shadow:inset 22px 0 32px rgba(6,40,55,.1)!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-photo-tag{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  position:relative!important;z-index:1!important;
+  padding:8px 12px!important;border-radius:25px!important;
+  background:rgba(5,37,53,.82)!important;
+  border:1px solid rgba(203,237,246,.42)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:11px!important;font-weight:740!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-photo-tag-dot{
+  display:inline-block!important;width:6px!important;height:6px!important;
+  background:#ffe34d!important;border-radius:50%!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:12px!important;background:transparent!important;border:0!important;
+  box-shadow:none!important;padding:0!important;margin:0!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory-stat{
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:flex-start!important;
+  gap:3px!important;min-width:0!important;min-height:118px!important;
+  padding:18px 22px!important;
+  border:1px solid #c9e0ea!important;border-radius:14px!important;
+  background:#fff!important;color:#1e506a!important;
+  box-shadow:0 3px 12px rgba(19,63,84,.045)!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory-stat:before{
+  content:"";position:absolute!important;left:0!important;top:21px!important;
+  width:4px!important;height:25px!important;
+  background:#09a3c5!important;border-radius:0 5px 5px 0!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stat-label{
+  color:#187593!important;-webkit-text-fill-color:#187593!important;
+  font-size:10px!important;font-weight:850!important;letter-spacing:.085em!important;
+  line-height:1.35!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stat-number{
+  margin:0!important;display:block!important;white-space:nowrap!important;
+  color:#0b3e5a!important;-webkit-text-fill-color:#0b3e5a!important;
+  font-size:clamp(26px,2.3vw,38px)!important;
+  line-height:1.13!important;font-weight:850!important;letter-spacing:-.032em!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stat-number small{
+  font-size:.53em!important;font-weight:760!important;color:#356981!important;
+  -webkit-text-fill-color:#356981!important;letter-spacing:0!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stat-unit{
+  color:#68849a!important;-webkit-text-fill-color:#68849a!important;
+  font-size:11px!important;line-height:1.4!important;font-weight:550!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide{
+  display:grid!important;grid-template-columns:minmax(250px,.77fr) minmax(0,1.23fr)!important;
+  gap:30px!important;align-items:center!important;
+  min-width:0!important;
+  padding:24px 28px!important;border-radius:14px!important;
+  background:#dff2fa!important;border:1px solid #c0e2ed!important;
+  color:#10445e!important;box-shadow:none!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-description{
+  min-width:0!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-kicker{
+  display:block!important;color:#137d9c!important;-webkit-text-fill-color:#137d9c!important;
+  font-size:10px!important;font-weight:900!important;letter-spacing:.09em!important;margin:0 0 4px!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-description h3{
+  color:#0a3e5a!important;-webkit-text-fill-color:#0a3e5a!important;
+  margin:0 0 7px!important;font-size:clamp(17px,1.45vw,22px)!important;
+  font-weight:830!important;line-height:1.2!important;text-transform:none!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-description p{
+  margin:0!important;font-size:12px!important;
+  color:#3c687e!important;-webkit-text-fill-color:#3c687e!important;
+  line-height:1.55!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-steps{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0!important;min-width:0!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-step{
+  display:flex!important;align-items:flex-start!important;gap:11px!important;
+  min-width:0!important;padding:6px 15px!important;
+  border-left:1px solid #b4d6e2!important;background:transparent!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-step-index{
+  display:grid!important;place-items:center!important;flex-shrink:0!important;
+  width:31px!important;height:31px!important;border-radius:9px!important;
+  background:#0b698b!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:10px!important;font-weight:850!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-step div{
+  display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-step strong{
+  display:block!important;color:#164761!important;-webkit-text-fill-color:#164761!important;
+  font-size:12px!important;font-weight:800!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-step div>span{
+  display:block!important;color:#527488!important;-webkit-text-fill-color:#527488!important;
+  font-size:11px!important;line-height:1.45!important;
+}
+#mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-data-card{
+  scroll-margin-top:100px!important;
+}
+@media(max-width:1050px){
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-hero{
+    grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide{
+    grid-template-columns:1fr!important;gap:16px!important;padding:20px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-step:first-child{
+    border-left:0!important;padding-left:0!important;
+  }
+}
+@media(max-width:760px){
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro{gap:9px!important;margin-bottom:13px!important}
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-hero{
+    display:flex!important;flex-direction:column!important;min-height:0!important;border-radius:14px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-content{
+    padding:25px 22px 29px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-content h2{
+    font-size:clamp(27px,6vw,37px)!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-lead{
+    font-size:13px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-intro-photo{
+    min-height:132px!important;padding:11px 13px!important;
+    background-position:center 46%!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory-stat{
+    min-height:100px!important;padding:13px 16px!important;border-radius:10px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stat-number{
+    font-size:29px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide{
+    padding:17px!important;border-radius:12px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-steps{
+    grid-template-columns:1fr!important;gap:10px!important;
+  }
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-guide-step{
+    border-left:0!important;border-top:1px solid #b5d7e5!important;
+    padding:10px 0 0!important;
+  }
+}
+@media(max-width:375px){
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stat-label{font-size:9px!important}
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-stat-number{font-size:26px!important}
+  #mainContent#mainContent#mainContent .app-view #desarrollo-gestion .gm34-territory-stat{padding:12px!important}
+}
