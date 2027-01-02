@@ -289,3 +289,62 @@
  #desarrollo-gestion .gm34-live-frame{height:1050px}
  #desarrollo-gestion .gm34-live-results{padding:10px}
 }
+
+/* 3.4 - vista propia de ocho columnas. El iframe externo se eliminó. */
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-top,
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-banner-art,
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-live-results{
+  display:none!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-banner {
+  display:grid!important;grid-template-columns:minmax(180px,.65fr) minmax(0,1.35fr)!important;
+  min-height:100px!important;margin:0 0 14px!important;padding:6px 9px 16px!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-projects {
+  width:100%!important;max-width:none!important;display:block!important;
+  border:1px solid #b9d9e7!important;background:#fff!important;
+  padding:clamp(12px,1.8vw,23px)!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-filter {
+  display:block!important;background:#f0f9fc!important;border:1px solid #d1e6ee!important;
+  box-shadow:none!important;margin:12px 0!important;padding:12px 14px!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-filter h3{
+  margin:0 0 10px!important;font-size:15px!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-table{
+  min-width:970px!important;table-layout:auto!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-table th:first-child{
+  min-width:220px!important;width:25%!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-table td {
+  white-space:normal!important;word-break:normal!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-missing-link{
+  white-space:nowrap;color:#456679!important;-webkit-text-fill-color:#456679!important;
+}
+#mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-status{
+  font-size:12px!important;line-height:1.4!important;
+  padding:9px 12px!important;border-radius:9px!important;
+  border:1px solid #d4e7ef!important;background:#f6fbfe!important;
+  color:#3a6075!important;
+}
+@media(max-width:700px){
+ #mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-banner{
+   grid-template-columns:1fr!important;
+ }
+ #mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-project-head,
+ #mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-actions{
+   align-items:stretch!important;
+ }
+ #mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-actions{
+   display:grid!important;grid-template-columns:1fr 1fr!important;
+ }
+ #mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-search{
+   grid-column:1/-1!important;
+ }
+ #mainContent#mainContent#mainContent #desarrollo-gestion.gm34-native-only .gm34-order{
+   grid-column:1/-1!important;
+ }
+}
