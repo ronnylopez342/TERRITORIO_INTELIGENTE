@@ -39,8 +39,12 @@ panel.innerHTML=
   '</div>'+
  '</section>'+
  '<section class="gm34-filter" aria-labelledby="gm34-filter-title"><h3 id="gm34-filter-title"><span>▽</span> Filtrar por sector</h3><div id="gm34-sectors" class="gm34-chips" role="group" aria-label="Filtrar proyectos por sector"></div></section>'+
- '<section class="gm34-projects" aria-labelledby="gm34-project-title">'+
-  '<div class="gm34-project-head"><div><h3 id="gm34-project-title">▤ Proyectos de Gestión Municipal</h3><span id="gm34-count" class="gm34-count"></span><a class="gm34-official-button" href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">Ver todos en la Gobernación ↗</a></div>'+
+ '<section class="gm34-live-results" aria-labelledby="gm34-live-title">'+
+ '<div class="gm34-live-head"><div><h3 id="gm34-live-title">▤ Proyectos de Gestión Municipal</h3><span class="gm34-live-count">153 proyectos</span></div><p>Consulta íntegra de proyectos, inversión y enlaces SECOP.</p></div>'+
+ '<div class="gm34-live-frame"><iframe id="gm34-official-frame" title="Proyectos de Subachoque, enlaces SECOP y datos publicados por la Gobernación" src="'+SOURCE+'" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'+
+ '</section>'+
+ '<section class="gm34-projects gm34-native-results" id="gm34-native-results" aria-labelledby="gm34-project-title" hidden>'+
+  '<div class="gm34-project-head"><div><h3 id="gm34-project-title">▤ Proyectos de Gestión Municipal</h3><span id="gm34-count" class="gm34-count"></span></div>'+
    '<div class="gm34-actions"><label class="gm34-search"><span>⌕</span><input id="gm34-search" type="search" placeholder="Buscar proyecto..." aria-label="Buscar proyecto por nombre"/></label>'+
     '<label class="gm34-order">Ordenar <select id="gm34-sort" aria-label="Orden de proyectos"><option value="year-desc">Año más reciente</option><option value="value-desc">Mayor inversión</option><option value="value-asc">Menor inversión</option><option value="name">Nombre A–Z</option></select></label>'+
     '<button id="gm34-download" type="button" class="gm34-download">⇩ Descargar CSV</button></div></div>'+
@@ -48,7 +52,7 @@ panel.innerHTML=
   '<div class="gm34-table-viewport"><table class="gm34-table"><thead><tr><th>Proyecto</th><th>Sector</th><th>Entidad</th><th>Inversión</th><th>Año</th><th>Responsable de ejecución</th><th>Estado</th><th>Modelo contractual</th><th>SECOP</th></tr></thead><tbody id="gm34-rows"></tbody></table></div>'+
   '<div class="gm34-pagination"><span id="gm34-range"></span><nav id="gm34-pages" aria-label="Páginas de proyectos"></nav></div>'+
  '</section>'+
- '<div class="gm34-foot"><a href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">Ver los proyectos en Ando Cumpliendo — Gobernación de Cundinamarca ↗</a></div>'+
+
 '</div>';
 function drawSectors(){
  const host=id('gm34-sectors');
@@ -74,7 +78,7 @@ function view(){
  }).join(''):'<tr><td colspan="9" class="gm34-empty">No hay proyectos disponibles para esta búsqueda.</td></tr>';
  const start=result.length?page*pageSize+1:0,end=Math.min(result.length,(page+1)*pageSize);
  id('gm34-count').textContent=verified?format.format(records.length)+' proyectos disponibles':format.format(records.length)+' registros disponibles';
- id('gm34-data-status').innerHTML=verified?'Listado de proyectos importado. Enlaces SECOP disponibles cuando constan en la fuente.':'La referencia de la Gobernación reporta <strong>153 proyectos</strong>. Esta tabla contiene <strong>4 registros transcritos</strong> de la captura. Los demás y sus enlaces SECOP no están importados. <a href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">Consultar el listado oficial completo ↗</a>';
+ id('gm34-data-status').textContent=verified?'Proyectos cargados y disponibles para búsqueda y filtro por sector.':'Vista local disponible cuando se sincronice el catálogo completo.';
  id('gm34-range').textContent='Mostrando '+start+'–'+end+' de '+result.length+' resultados';
  const nav=id('gm34-pages'),last=pages-1;
  const pageButtons=[...new Set([0,...Array.from({length:5},(_,i)=>Math.max(0,Math.min(last,page-2+i))),last])].sort((a,b)=>a-b);
@@ -114,6 +118,6 @@ fetch('data/gestion-municipal-subachoque.json',{cache:'no-store'}).then(r=>r.ok?
   status:String(r.status||''),model:String(r.model||''),secop:safeLink(r.secop)
  }));
  if(parsed.length<153)return;
- records=parsed;verified=true;page=0;drawSectors();view();
+ records=parsed;verified=true;page=0;id('gm34-native-results').hidden=false;panel.querySelector('.gm34-live-results').hidden=true;drawSectors();view();
 }).catch(()=>{});
 })();
